@@ -16,7 +16,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<?> handleXRSizeCustomException(XRSizeCustomException ex) {
         XRSizeErrorCode errorCode = ex.getErrorCode();
 
-        return ResponseEntity.status(errorCode.getStatus()).body(errorCode.getMessage());
+        return ResponseEntity.status(errorCode.getStatus()).body(errorCode.getStatus() + " " + errorCode.getMessage());
     }
 
 }
