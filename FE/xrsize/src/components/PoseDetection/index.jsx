@@ -20,7 +20,7 @@ function PoseDetection() {
         });
 
         pose.setOptions({
-            modelComplexity: 1,
+            modelComplexity: 2, // 0~2 설정 가능, 숫자가 커질수록 정확도, 부하 증가
             smoothLandmarks: true,
             minDetectionConfidence: 0.5,
             minTrackingConfidence: 0.5
