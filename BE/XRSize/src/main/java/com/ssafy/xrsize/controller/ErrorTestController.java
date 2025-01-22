@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class ErrorTestController {
 
-    @GetMapping("/error")
+    @GetMapping("/error-test")
     public ResponseEntity<?> errorTest() {
         throw new XRSizeCustomException(XRSizeErrorCode.INVALID_LOGIN_VALUE);
     }
