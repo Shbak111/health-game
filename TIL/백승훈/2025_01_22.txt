@@ -1,2 +1,7 @@
 1. ERD 상세 수정
-2. websocket 테스트 코드 작성 시작
+- 테이블 이름 변경, 컬럼 수정, 참조 관계 수정
+2. DDL, DML 작성
+- ddl.sql, dml.sql을 작성하여 db initialize 진행
+3. websocket 코드 작성 시작
+- websocket 테스트 코드 작성
+
