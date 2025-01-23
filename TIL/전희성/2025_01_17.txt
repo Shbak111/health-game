@@ -1,0 +1,7 @@
+스크럼 주관
+전일 작성하던 기능 명세서 내용 정리 및 확정
+모델 최종 선택(Openpose -> Mediapipe)
+모델 선택에 따른 Python FastAPI 관련 학습
+FastAPI 데이터 전송에 따른 API 엔드포인트 설계
+스프린트 회고록 취합 및 제출
+팀원 Jira 관리

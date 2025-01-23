@@ -1,0 +1,18 @@
+.pose-detection {
+    position: relative;
+    width: 640px;
+    height: 480px;
+    margin: 0 auto;
+}
+
+.input-video {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+.output-canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}

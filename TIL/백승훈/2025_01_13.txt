@@ -1,0 +1,7 @@
+TIL
+
+1. 스프링 부트 프로젝트 생성
+2. Spring aop logger 생성
+3. custom error code, custom exception 및 exception handler 생성
+4. CORS 설정 추가
+5. application.properties에 datasource 연결

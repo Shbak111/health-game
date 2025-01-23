@@ -1,0 +1,21 @@
+React 강의 듣기
+
+- 실무 중심! FE 입문자를 위한 React(인프런)
+
+    - Chapter 03 컴포넌트
+        - 3-5 스터디파이 강의 컴포넌트 만들기
+
+    - Chapter 04 LifeCycle과 Hooks
+        - 4-1 Hooks 종류
+        - 4-2 React 렌더링 과정
+        - 4-3 아코디언 컴포넌트 만들기
+
+    - Chapter 05 이벤트 핸들링
+        - 5-1 이벤트 연결하기
+        - 5-2 이벤트 종류
+        - 5-3 Form
+        - 5-4 설문조사 만들기
+
+    - Chapter 06 React 환경 설정
+        - 6-1 Node.js, VSCode 설치
+        - 6-2 create-react-app 프로젝트 생성성
