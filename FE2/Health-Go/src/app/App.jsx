@@ -1,16 +1,13 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import Login from "../features/auth/login/Login"; // 로그인 페이지 컴포넌트 가져오기
+import "../app/App.css"; // 전역 스타일
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-      
-    </>
-  )
+    <div className="app-container">
+      {/* 로그인 페이지 렌더링 */}
+      <Login />
+    </div>
+  );
 }
 
-export default App
+export default App;
