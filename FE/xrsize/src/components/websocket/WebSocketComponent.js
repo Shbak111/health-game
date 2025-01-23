@@ -12,16 +12,17 @@ const WebSocketComponent = () => {
       onConnect: (frame) => {
         console.log('Connected: ' + frame);
 
-        // 2. 특정 토픽 구독
-        stompClient.subscribe('/topic/hello', (message) => {
-          console.log('Message from server:', message.body);
-        });
-
         // 3. 서버로 메시지 전송
         stompClient.publish({
           destination: '/game/solo/hello',
           body: JSON.stringify({ content: 'Hello, Server!' }),
         });
+
+        // 2. 특정 토픽 구독
+        stompClient.subscribe('/topic/hello', (message) => {
+          console.log('Message from server:', message.body);
+        });
+
       },
       onDisconnect: () => {
         console.log('Disconnected');
