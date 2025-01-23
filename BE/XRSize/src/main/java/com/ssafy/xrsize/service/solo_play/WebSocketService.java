@@ -9,26 +9,28 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class WebSocketService {
 
+    private static final ConcurrentHashMap<String, Player> players = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<Integer, RoomStatus> rooms = new ConcurrentHashMap<>();
 
     public ConcurrentHashMap<Integer, RoomStatus> getRooms() {
         return rooms;
     }
+    public ConcurrentHashMap<String, Player> getPlayers() {
+        return players;
+    }
 
-    public void SoloGenerateAndjoin(Player player) {
+    public void addPlayer(Player player) {
+        players.put(player.getNickname(), player);
+    }
+
+    public void SoloGenerateAndjoin(int roomId, Player player) {
         // 1. 방 생성
-        int roomId = 100; // db 연결 안되서 아직 임의의 roomID
-        int roomId2 = 201;
-
-        RoomStatus room = rooms.computeIfAbsent(roomId, id -> RoomStatus.builder().roomId(id).build());
-        RoomStatus room2 = rooms.computeIfAbsent(roomId2, id -> RoomStatus.builder().roomId(id).build());
+        RoomStatus room = rooms.computeIfAbsent(roomId, id -> RoomStatus.builder().roomId(id).status("WAIT").build());
         System.out.println("player: " + player);
         // 2. 해당 방에 플레이어 추가
         room.getPlayers().put(player.getNickname(), player);
-        room2.getPlayers().put(player.getNickname(), player);
         // 3. rooms에 추가
         rooms.put(roomId, room);
-        rooms.put(roomId2, room2);
 
         System.out.println(room);
     }

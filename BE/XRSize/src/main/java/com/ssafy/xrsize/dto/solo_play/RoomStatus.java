@@ -18,6 +18,7 @@ public class RoomStatus {
     private Monster monster;
     private int spendTime = 0;
     private int actionTime = 30;
+    private String status = "WAIT";
 
     @Override
     public String toString() {
@@ -27,6 +28,7 @@ public class RoomStatus {
                 ", monster=" + monster +
                 ", spendTime=" + spendTime +
                 ", actionTime=" + actionTime +
+                ", status='" + status + '\'' +
                 '}';
     }
 }

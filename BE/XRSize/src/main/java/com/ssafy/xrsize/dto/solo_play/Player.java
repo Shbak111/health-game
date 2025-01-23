@@ -16,7 +16,8 @@ public class Player {
     private int accuracy = 0;
     private int currentAction = -1;
     private int count = 0;
-    private String status;
+    // WAIT, UNREADY, READY, INGAME, RESULT
+    private String status = "WAIT";
 
     @Override
     public String toString() {

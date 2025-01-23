@@ -29,20 +29,26 @@ public class WebSocketController {
     private final WebSocketService socketService;
     private final ExecutorService executorService = Executors.newCachedThreadPool();
 
-    // 웹소켓 연결 시, 즉 게임 참가 시.
+    // 웹소켓 연결 시
     @MessageMapping("/game/solo/hello")
     @SendTo("/topic/hello")
     public ResponseEntity<?> gameHello(Map<String, Object> request) {
-        // 요청에서 content 필드 추출
-        String content = (String) request.get("content");
-        System.out.println("Received: " + content);
+        Player player = Player.builder().nickname((String) request.get("nickname")).build();
 
-        // 예시 용 player 생성 및 임시 방 생성과 참가
-        Player player = Player.builder().nickname("user1").build();
-        socketService.SoloGenerateAndjoin(player);
-
+        socketService.addPlayer(player);
+        System.out.println(player);
         // 클라이언트로 보낼 메시지
-        return ResponseEntity.ok("Hello! You entered the game. Your message: " + content);
+        return ResponseEntity.ok("Hello! You entered the game");
+    }
+
+    // 게임 시작
+    @MessageMapping("/game/solo/ingame")
+    public ResponseEntity<?> startGame(Map<String, Object> request) {
+        int roomId = (int) request.get("roomId");
+        
+        socketService.getRooms().get(roomId).setStatus("INGAME");
+
+        return ResponseEntity.ok("game start");
     }
 
     // 게임 세션 시작 후 game status 정기 업데이트 (현재는 시간만. 0123 승훈)
@@ -55,22 +61,25 @@ public class WebSocketController {
     }
 
     public void updateStatus(Integer roomId, RoomStatus roomStatus) {
-        Map<String, Object> response = new HashMap<>();
-        response.put("status", roomStatus);
+        // 방이 대기 상태이면 증가 시키지 않음. 인게임 일 때만 증가시킴
+        if("INGAME".equals(roomStatus.getStatus())) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("status", roomStatus);
 
-        // 클라이언트로 메시지 전송
-        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+            // 클라이언트로 메시지 전송
+            simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
 
-        // 타이머 감소
-        if (roomStatus.getActionTime() > 0) {
-            roomStatus.setActionTime(roomStatus.getActionTime() - 1);
-        } else {
-            roomStatus.setActionTime(30); // 시간이 0이 되면 다시 초기화
+            // 타이머 감소
+            if (roomStatus.getActionTime() > 0) {
+                roomStatus.setActionTime(roomStatus.getActionTime() - 1);
+            } else {
+                roomStatus.setActionTime(30); // 시간이 0이 되면 다시 초기화
+            }
+
+            // 전체 소요 시간 증가
+            roomStatus.setSpendTime(roomStatus.getSpendTime() + 1);
+
+            System.out.println("Broadcasting time for Room " + roomId + ": " + roomStatus);
         }
-
-        // 전체 소요 시간 증가
-        roomStatus.setSpendTime(roomStatus.getSpendTime() + 1);
-
-        System.out.println("Broadcasting time for Room " + roomId + ": " + roomStatus);
     }
 }
