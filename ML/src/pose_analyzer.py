@@ -51,8 +51,18 @@ class PoseAnalyzer:
             
         return self._extract_frame_data(results.pose_landmarks, EXERCISE_KEYPOINTS[exercise_type])
 
-    def _calculate_angle(self, p1, p2, p3):
+    def _calculate_angle(self, landmarks, p1_name, p2_name, p3_name):
         """세 점 사이의 각도를 계산합니다."""
+        # 키포인트 인덱스 가져오기
+        p1_idx = self.mp_pose.PoseLandmark[p1_name].value
+        p2_idx = self.mp_pose.PoseLandmark[p2_name].value
+        p3_idx = self.mp_pose.PoseLandmark[p3_name].value
+        
+        # 랜드마크 가져오기
+        p1 = landmarks.landmark[p1_idx]
+        p2 = landmarks.landmark[p2_idx]
+        p3 = landmarks.landmark[p3_idx]
+
         if not all([p1, p2, p3]) or any(p.visibility < 0.5 for p in [p1, p2, p3]):
             return None
             
@@ -83,15 +93,7 @@ class PoseAnalyzer:
         
         # 각도 계산
         for angle_name, points in exercise_config['angles']:
-            p1_idx = self.mp_pose.PoseLandmark[points[0]].value
-            p2_idx = self.mp_pose.PoseLandmark[points[1]].value
-            p3_idx = self.mp_pose.PoseLandmark[points[2]].value
-            
-            angle = self._calculate_angle(
-                landmarks.landmark[p1_idx],
-                landmarks.landmark[p2_idx],
-                landmarks.landmark[p3_idx]
-            )
+            angle = self._calculate_angle(landmarks, points[0], points[1], points[2])
             
             if angle is not None:
                 frame_info[angle_name] = angle

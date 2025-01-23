@@ -285,24 +285,24 @@ def generate_angle_reference():
                 'description': '발목 각도'
             }
         },
-        'SIDE_STEP': {
-            'hip_knee_angle': {
-                'min': 150,
-                'max': 180,
+        'LUNGE': {
+            'front_knee_angle': {
+                'min': 85,
+                'max': 95,
                 'weight': 1.0,
-                'description': '엉덩이-무릎 각도'
+                'description': '앞다리 무릎 각도'
             },
-            'step_width': {
-                'min': 45,
-                'max': 90,
+            'back_knee_angle': {
+                'min': 85,
+                'max': 95,
                 'weight': 1.0,
-                'description': '스텝 너비'
+                'description': '뒷다리 무릎 각도'
             },
-            'knee_angle': {
+            'hip_angle': {
                 'min': 150,
                 'max': 180,
                 'weight': 0.8,
-                'description': '무릎 각도'
+                'description': '엉덩이 각도'
             }
         },
         'MOUNTAIN_CLIMBER': {

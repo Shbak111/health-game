@@ -1,3 +1,12 @@
+# mid_hip을 left/right_hip을 이용해 계산합니다.
+def calculate_mid_hip(left_hip, right_hip):
+    return {
+        'x': (left_hip.x + right_hip.x) / 2,
+        'y': (left_hip.y + right_hip.y) / 2,
+        'z': (left_hip.z + right_hip.z) / 2,
+        'visibility': min(left_hip.visibility, right_hip.visibility)
+    }
+
 EXERCISE_KEYPOINTS = {
     'BURPEE': {
         'keypoints': [
@@ -23,11 +32,10 @@ EXERCISE_KEYPOINTS = {
             'LEFT_HIP', 'RIGHT_HIP',          # 23, 24
             'LEFT_KNEE', 'RIGHT_KNEE',        # 25, 26
             'LEFT_ANKLE', 'RIGHT_ANKLE',      # 27, 28
-            'LEFT_FOOT_INDEX', 'RIGHT_FOOT_INDEX',  # 31, 32
-            'SPINE_MID'                       # 12
+            'LEFT_FOOT_INDEX', 'RIGHT_FOOT_INDEX'  # 31, 32
         ],
         'angles': [
-            ('hip_angle', ('SPINE_MID', 'LEFT_HIP', 'LEFT_KNEE')),
+            ('hip_angle', ('LEFT_HIP', 'RIGHT_HIP', 'LEFT_KNEE')),
             ('knee_angle', ('LEFT_HIP', 'LEFT_KNEE', 'LEFT_ANKLE')),
             ('ankle_angle', ('LEFT_KNEE', 'LEFT_ANKLE', 'LEFT_FOOT_INDEX')),
             ('jump_height', ('NOSE', 'LEFT_ANKLE', 'LEFT_FOOT_INDEX'))
@@ -113,27 +121,26 @@ EXERCISE_KEYPOINTS = {
             'LEFT_HIP', 'RIGHT_HIP',          # 23, 24
             'LEFT_KNEE', 'RIGHT_KNEE',        # 25, 26
             'LEFT_ANKLE', 'RIGHT_ANKLE',      # 27, 28
-            'LEFT_FOOT_INDEX', 'RIGHT_FOOT_INDEX',  # 31, 32
-            'SPINE_MID'                       # 12
+            'LEFT_FOOT_INDEX', 'RIGHT_FOOT_INDEX'  # 31, 32
         ],
         'angles': [
-            ('hip_angle', ('SPINE_MID', 'LEFT_HIP', 'LEFT_KNEE')),
+            ('hip_angle', ('LEFT_HIP', 'RIGHT_HIP', 'LEFT_KNEE')),
             ('knee_angle', ('LEFT_HIP', 'LEFT_KNEE', 'LEFT_ANKLE')),
             ('ankle_angle', ('LEFT_KNEE', 'LEFT_ANKLE', 'LEFT_FOOT_INDEX'))
         ]
     },
-    'SIDE_STEP': {
+    'LUNGE': {
         'keypoints': [
-            'LEFT_HIP', 'RIGHT_HIP',          # 23, 24
-            'LEFT_KNEE', 'RIGHT_KNEE',        # 25, 26
-            'LEFT_ANKLE', 'RIGHT_ANKLE',      # 27, 28
-            'LEFT_FOOT_INDEX', 'RIGHT_FOOT_INDEX',  # 31, 32
-            'SPINE_MID'                       # 12
+            'NOSE',                          # 0
+            'LEFT_HIP', 'RIGHT_HIP',        # 23, 24
+            'LEFT_KNEE', 'RIGHT_KNEE',      # 25, 26
+            'LEFT_ANKLE', 'RIGHT_ANKLE',    # 27, 28
+            'LEFT_FOOT_INDEX', 'RIGHT_FOOT_INDEX'  # 31, 32
         ],
         'angles': [
-            ('hip_knee_angle', ('LEFT_HIP', 'LEFT_KNEE', 'LEFT_ANKLE')),
-            ('step_width', ('LEFT_ANKLE', 'RIGHT_HIP', 'RIGHT_ANKLE')),
-            ('knee_angle', ('LEFT_HIP', 'LEFT_KNEE', 'LEFT_ANKLE'))
+            ('front_knee_angle', ('LEFT_HIP', 'LEFT_KNEE', 'LEFT_ANKLE')),
+            ('back_knee_angle', ('RIGHT_HIP', 'RIGHT_KNEE', 'RIGHT_ANKLE')),
+            ('hip_angle', ('LEFT_HIP', 'RIGHT_HIP', 'LEFT_KNEE'))
         ]
     },
     'MOUNTAIN_CLIMBER': {
