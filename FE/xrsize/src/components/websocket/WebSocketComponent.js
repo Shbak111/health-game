@@ -1,28 +1,30 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 
 const WebSocketComponent = () => {
+  const stompClientRef = useRef(null); // STOMP 클라이언트 객체 관리
+  const [actionTime, setActionTime] = useState(30); // UI에 표시할 상태
+
   useEffect(() => {
     // 1. WebSocket 엔드포인트에 연결
     const socket = new SockJS('http://localhost:8080/ws');
     const stompClient = new Client({
       webSocketFactory: () => socket, // WebSocket 연결 생성
-      debug: (str) => console.log(str), // 디버그 로그 활성화
       onConnect: (frame) => {
         console.log('Connected: ' + frame);
 
-        // 3. 서버로 메시지 전송
-        stompClient.publish({
-          destination: '/game/solo/hello',
-          body: JSON.stringify({ content: 'Hello, Server!' }),
-        });
-
         // 2. 특정 토픽 구독
         stompClient.subscribe('/topic/hello', (message) => {
-          console.log('Message from server:', message.body);
+          console.log('Message from /topic/hello:', message.body);
         });
 
+        stompClient.subscribe('/topic/status', (message) => {
+          console.log(JSON.parse(message.body).time)
+          setActionTime(JSON.parse(message.body).time)
+          // const serverTime = JSON.parse(message.body);
+          // setActionTime(serverTime);
+        });
       },
       onDisconnect: () => {
         console.log('Disconnected');
@@ -31,11 +33,12 @@ const WebSocketComponent = () => {
 
     // WebSocket 연결 시작
     stompClient.activate();
+    stompClientRef.current = stompClient;
 
-    // 컴포넌트가 언마운트될 때 WebSocket 연결 종료
+    // 컴포넌트가 언마운트될 때 WebSocket 연결 종료 및 Interval 정리
     return () => {
-      if (stompClient) {
-        stompClient.deactivate();
+      if (stompClientRef.current) {
+        stompClientRef.current.deactivate();
         console.log('WebSocket connection closed');
       }
     };
@@ -44,6 +47,7 @@ const WebSocketComponent = () => {
   return (
     <div>
       <h1>WebSocket STOMP Example</h1>
+      <h2>{actionTime}</h2>
     </div>
   );
 };
