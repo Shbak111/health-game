@@ -3,6 +3,8 @@ package com.ssafy.xrsize.service;
 import com.ssafy.xrsize.repository.UserRepository;
 import com.ssafy.xrsize.config.UserDetailsImpl;
 import com.ssafy.xrsize.entity.User;
+import com.ssafy.xrsize.exception.XRSizeCustomException;
+import com.ssafy.xrsize.exception.XRSizeErrorCode;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,7 +19,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = userRepository.findByLoginId(username)
-                .orElseThrow(() -> new UsernameNotFoundException("사용자를 찾을 수 없습니다."));
+                .orElseThrow(() -> new XRSizeCustomException(XRSizeErrorCode.USER_NOT_FOUND));
 
         return new UserDetailsImpl(user);
     }

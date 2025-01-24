@@ -1,5 +1,6 @@
 package com.ssafy.xrsize.service;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.*;
@@ -12,6 +13,12 @@ import com.ssafy.xrsize.dto.LoginReqDto;
 import com.ssafy.xrsize.dto.JwtTokenDto;
 import com.ssafy.xrsize.config.JwtTokenProvider;
 import com.ssafy.xrsize.dto.LoginResDto;
+import com.ssafy.xrsize.dto.SignUpResDto;
+
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.Cookie;
+import com.ssafy.xrsize.exception.XRSizeCustomException;
+import com.ssafy.xrsize.exception.XRSizeErrorCode;
 
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -24,44 +31,96 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     @Override
-    public Long signup(SignUpReqDto signUpReqDto) throws Exception {
+    public SignUpResDto signup(SignUpReqDto signUpReqDto) {
         if(userRepository.findByLoginId(signUpReqDto.getLoginId()).isPresent()) {
-            throw new Exception("이미 존재하는 사용자입니다.");
+            throw new XRSizeCustomException(XRSizeErrorCode.DUPLICATE_USER);
         }
 
         if(!signUpReqDto.getPassword().equals(signUpReqDto.getCheckPassword())) {
-            throw new Exception("비밀번호가 일치하지 않습니다.");
+            throw new XRSizeCustomException(XRSizeErrorCode.PASSWORD_NOT_MATCH);
         }
 
         signUpReqDto.setPassword(passwordEncoder.encode(signUpReqDto.getPassword()));
-        
-        User user = userRepository.save(signUpReqDto.toEntity());
-        return user.getId();
+        User savedUser = userRepository.save(signUpReqDto.toEntity());
+        return SignUpResDto.from(savedUser);
     }
 
     @Transactional
     @Override
-    public LoginResDto login(LoginReqDto loginReqDto) throws Exception {
+    public LoginResDto login(LoginReqDto loginReqDto, HttpServletResponse response) {
+        // 1. 로그인 ID로 사용자 찾기
         User user = userRepository.findByLoginId(loginReqDto.getLoginId())
-            .orElseThrow(() -> new Exception("존재하지 않는 사용자입니다."));
+            .orElseThrow(() -> new XRSizeCustomException(XRSizeErrorCode.USER_NOT_FOUND));
 
+        // 2. 비밀번호 확인
         if (!passwordEncoder.matches(loginReqDto.getPassword(), user.getPassword())) {
-            throw new Exception("비밀번호가 일치하지 않습니다.");
+            throw new XRSizeCustomException(XRSizeErrorCode.PASSWORD_NOT_MATCH);
         }
 
-        // LoginResDto로 변환하여 반환
-        return LoginResDto.builder()
-                .id(user.getId())
-                .loginId(user.getLoginId())
-                .nickname(user.getNickname())
-                .build();
+        try {
+            // 3. 토큰 생성
+            String accessToken = jwtTokenProvider.createAccessToken(user.getLoginId());
+            String refreshToken = jwtTokenProvider.createRefreshToken(user.getLoginId());
+            
+            // 4. Refresh 토큰 저장
+            user.setRefreshToken(refreshToken);
+            userRepository.save(user);
+
+            // 5. Refresh 토큰을 쿠키에 저장
+            Cookie refreshTokenCookie = new Cookie("refreshToken", refreshToken);
+            refreshTokenCookie.setHttpOnly(true);
+            refreshTokenCookie.setSecure(true);
+            refreshTokenCookie.setPath("/");
+            refreshTokenCookie.setMaxAge((int) jwtTokenProvider.getRefreshTokenValidTime());
+            response.addCookie(refreshTokenCookie);
+
+            // 6. 응답 생성
+            return LoginResDto.builder()
+                    .id(user.getId())
+                    .loginId(user.getLoginId())
+                    .nickname(user.getNickname())
+                    .accessToken(accessToken)
+                    .build();
+                
+        } catch (Exception e) {
+            throw new XRSizeCustomException(XRSizeErrorCode.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @Transactional
+    @Override
+    public String refreshAccessToken(HttpServletRequest request) {
+        String refreshToken = null;
+        if (request.getCookies() != null) {
+            for (Cookie cookie : request.getCookies()) {
+                if (cookie.getName().equals("refreshToken")) {
+                    refreshToken = cookie.getValue();
+                    break;
+                }
+            }
+        }
+
+        if (refreshToken == null) {
+            throw new XRSizeCustomException(XRSizeErrorCode.REFRESH_TOKEN_NOT_FOUND);
+        }
+
+        // DB에서 Refresh Token 유효성 확인
+        String loginId = jwtTokenProvider.getLoginIdFromRefreshToken(refreshToken);
+        User user = userRepository.findByLoginId(loginId)
+            .orElseThrow(() -> new XRSizeCustomException(XRSizeErrorCode.USER_NOT_FOUND));
+        
+        if (!user.getRefreshToken().equals(refreshToken)) {
+            throw new XRSizeCustomException(XRSizeErrorCode.INVALID_REFRESH_TOKEN);
+        }
+        
+        return jwtTokenProvider.createAccessToken(loginId);
     }
 
     @Override
     public JwtTokenDto createToken(LoginResDto loginResDto) {
         // JWT 토큰 생성 로직 구현
         return JwtTokenDto.builder()
-                .accessToken(jwtTokenProvider.createToken(loginResDto.getLoginId()))
+                .accessToken(jwtTokenProvider.createAccessToken(loginResDto.getLoginId()))
                 .refreshToken(jwtTokenProvider.createRefreshToken(loginResDto.getLoginId()))
                 .build();
     }

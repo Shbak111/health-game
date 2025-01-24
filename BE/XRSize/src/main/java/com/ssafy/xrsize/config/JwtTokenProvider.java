@@ -25,8 +25,8 @@ public class JwtTokenProvider {
     @Value("${jwt.secret}")
     private String secretKey;
 
-    @Value("${jwt.token-validity-in-seconds}")
-    private long tokenValidTime;
+    @Value("${jwt.access-token-validity-in-seconds}")
+    private long accessTokenValidTime;
 
     @Value("${jwt.refresh-token-validity-in-seconds}")
     private long refreshTokenValidTime;
@@ -44,13 +44,15 @@ public class JwtTokenProvider {
     }
 
     // JWT 토큰 생성
-    public String createToken(String loginId) {
+    public String createAccessToken(String loginId) {
         Date now = new Date();
         
         return Jwts.builder()
+                .header().add("typ", "JWT")
+                .and()
                 .subject(loginId)
                 .issuedAt(now)
-                .expiration(new Date(now.getTime() + tokenValidTime * 1000))
+                .expiration(new Date(now.getTime() + accessTokenValidTime * 1000))
                 .signWith(Keys.hmacShaKeyFor(secretKey.getBytes()))
                 .compact();
     }
@@ -59,11 +61,22 @@ public class JwtTokenProvider {
         Date now = new Date();
         
         return Jwts.builder()
+                .header().add("typ", "JWT")
+                .and()
                 .subject(loginId)
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + refreshTokenValidTime * 1000))
                 .signWith(Keys.hmacShaKeyFor(secretKey.getBytes()))
                 .compact();
+    }
+
+    public String getLoginIdFromRefreshToken(String refreshToken) {
+        return Jwts.parser()
+                .verifyWith(Keys.hmacShaKeyFor(secretKey.getBytes()))
+                .build()
+                .parseSignedClaims(refreshToken)
+                .getPayload()
+                .getSubject();
     }
 
     // JWT 토큰에서 인증 정보 조회
@@ -116,5 +129,51 @@ public class JwtTokenProvider {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    public long getRefreshTokenValidTime() {
+        return refreshTokenValidTime;
+    }
+
+    public boolean isTokenExpired(String token) {
+        try {
+            var claims = Jwts.parser()
+                    .verifyWith(Keys.hmacShaKeyFor(secretKey.getBytes()))
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+            return claims.getExpiration().before(new Date());
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    // Access Token 재발급
+    public String reissueAccessToken(String refreshToken) {
+        // Refresh Token 검증
+        if (!validateToken(refreshToken) || isTokenExpired(refreshToken)) {
+            throw new IllegalArgumentException("Invalid or expired refresh token");
+        }
+        
+        // Refresh Token에서 loginId 추출
+        String loginId = getLoginIdFromRefreshToken(refreshToken);
+        
+        // DB에 저장된 Refresh Token과 비교 로직이 필요합니다
+        User user = userRepository.findByLoginId(loginId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                
+        if (!refreshToken.equals(user.getRefreshToken())) {
+            throw new IllegalArgumentException("Refresh token does not match");
+        }
+        
+        // Refresh Token이 만료되었다면 DB에서도 제거
+        if (isTokenExpired(refreshToken)) {
+            user.updateRefreshToken(null);
+            userRepository.save(user);
+            throw new IllegalArgumentException("Refresh token has expired");
+        }
+        
+        // 새로운 Access Token 발급
+        return createAccessToken(loginId);
     }
 }

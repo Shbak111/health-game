@@ -12,6 +12,8 @@ public class LoginResDto implements Serializable {
     private Long id;
     private String loginId;
     private String nickname;
+    private String accessToken;
+
 
 }
 

@@ -18,15 +18,16 @@ import java.time.LocalDateTime;
 public class User implements Serializable {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(unique = true)
     private Long id;
 
-    @Column(name = "login_id", nullable = false)
+    @Column(name = "login_id", nullable = false, unique = true)
     private String loginId;
 
     @Column(nullable = false)
     private String password;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String nickname;
 
     @Column(name = "max_diff")
@@ -62,6 +63,10 @@ public class User implements Serializable {
 
     @Column(name = "refresh_token")
     private String refreshToken;
+
+    public void updateRefreshToken(String refreshToken) {
+        this.refreshToken = refreshToken;
+    }
 
     public void encodePassword(BCryptPasswordEncoder passwordEncoder) {
         this.password = passwordEncoder.encode(this.password);

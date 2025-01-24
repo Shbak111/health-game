@@ -13,7 +13,6 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import com.ssafy.xrsize.repository.UserRepository;
 import com.ssafy.xrsize.service.CustomUserDetailsService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 
 @Configuration
 @RequiredArgsConstructor
@@ -78,10 +77,5 @@ public class SecurityConfig {
     @Bean
     public UserDetailsService userDetailsService(UserRepository userRepository) {
         return new CustomUserDetailsService(userRepository);
-    }
-
-    @Bean
-    public WebSecurityCustomizer webSecurityCustomizer() {
-        return (web) -> web.ignoring().requestMatchers(AUTH_WHITELIST);
     }
 }
