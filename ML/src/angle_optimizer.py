@@ -1,126 +1,146 @@
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
+import tensorflow as tf
+from tensorflow.keras.models import Sequential, save_model, load_model
+from tensorflow.keras.layers import LSTM, Dense
+from tensorflow.keras.layers import Dropout
+from tensorflow.keras.optimizers import Adam
 import numpy as np
 import pandas as pd
 import json
+import os
 from exercise_keypoints import EXERCISE_KEYPOINTS
 
 class AngleOptimizer:
-    def __init__(self, exercise_type):
-        self.exercise_type = exercise_type
-        self.models = {}
-        self.scalers = {}
-        self.optimal_angles = {}
+   def __init__(self, exercise_type):
+    self.exercise_type = exercise_type
+    self.models = {}
+    self.scalers = {}
+    self.optimal_angles = {}
+    self.sequence_length = 20
 
-    def train(self, frame_data):
-        """프레임 데이터를 사용하여 각도별 모델을 학습시킵니다."""
+   def _prepare_sequences(self, X_data, y_data=None):
+        if y_data is not None:
+            X, y = [], []
+            for i in range(len(X_data) - self.sequence_length):
+                X.append(X_data[i:i + self.sequence_length])
+                y.append(y_data[i + self.sequence_length])
+            return np.array(X), np.array(y)
+        else:
+            X = []
+            for i in range(len(X_data) - self.sequence_length + 1):
+                X.append(X_data[i:i + self.sequence_length])
+            return np.array(X)
+
+   def fit(self, frame_data):
         if frame_data.empty:
             raise ValueError("No frame data provided")
             
-        # 학습에 사용할 키포인트 컬럼 선택
-        keypoint_columns = [
-            col for col in frame_data.columns 
-            if any(kp in col for kp in EXERCISE_KEYPOINTS[self.exercise_type]['keypoints'])
-        ]
-        
-        # 각도 컬럼
+        keypoint_columns = [col for col in frame_data.columns 
+                        if any(kp in col for kp in EXERCISE_KEYPOINTS[self.exercise_type]['keypoints'])]
         angle_columns = [angle[0] for angle in EXERCISE_KEYPOINTS[self.exercise_type]['angles']]
         
-        # 각 각도별로 모델 학습
         for target_angle in angle_columns:
-            # 결측치가 있는 행 제거
             valid_data = frame_data.dropna(subset=[target_angle] + keypoint_columns)
-            
-            if len(valid_data) < 10:  # 최소 데이터 수 확인
+            if len(valid_data) < self.sequence_length + 10:
                 continue
-                
-            X = valid_data[keypoint_columns]
-            y = valid_data[target_angle]
+
+            X = valid_data[keypoint_columns].values
+            y = valid_data[target_angle].values
             
-            # 데이터 분할
-            X_train, X_test, y_train, y_test = train_test_split(
-                X, y, test_size=0.2, random_state=42
-            )
-            
-            # 스케일링
             scaler = StandardScaler()
-            X_train_scaled = scaler.fit_transform(X_train)
-            X_test_scaled = scaler.transform(X_test)
+            X_scaled = scaler.fit_transform(X)
             
-            # 모델 학습
-            rf_model = RandomForestRegressor(
-                n_estimators=100,
-                max_depth=None,
-                min_samples_split=5,
-                random_state=42
+            X_seq, y_seq = self._prepare_sequences(X_scaled, y)
+            
+            model = Sequential([
+                LSTM(128, return_sequences=True, input_shape=(self.sequence_length, len(keypoint_columns))),
+                BatchNormalization(),
+                LSTM(64, return_sequences=True),
+                BatchNormalization(), 
+                LSTM(32),
+                Dense(32, activation='relu'),
+                Dense(len(angle_columns))  # 모든 각도를 한번에 예측
+            ])
+
+            model.compile(
+                optimizer=Adam(learning_rate=0.001),
+                loss='mse',
+                metrics=['accuracy']
             )
-            rf_model.fit(X_train_scaled, y_train)
+            model.fit(X_seq, y_seq, epochs=100, batch_size=32, validation_split=0.2, verbose=0)
             
-            # 모델과 스케일러 저장
-            self.models[target_angle] = rf_model
+            self.models[target_angle] = model
             self.scalers[target_angle] = scaler
             
-            # 최적 각도 계산 (이상치 제외)
-            predictions = rf_model.predict(X_test_scaled)
-            q1, q3 = np.percentile(predictions, [25, 75])
-            iqr = q3 - q1
-            valid_preds = predictions[
-                (predictions >= q1 - 1.5 * iqr) & 
-                (predictions <= q3 + 1.5 * iqr)
-            ]
-            
-            self.optimal_angles[target_angle] = {
-                'mean': float(np.mean(valid_preds)),
-                'std': float(np.std(valid_preds)),
-                'min': float(np.min(valid_preds)),
-                'max': float(np.max(valid_preds))
-            }
+            train_predictions = model.predict(X_seq)
+            self._calculate_optimal_angles(train_predictions, target_angle)
 
-    def get_optimal_angles(self):
-        """학습된 최적 각도를 반환합니다."""
-        return self.optimal_angles
+   def _calculate_optimal_angles(self, predictions, target_angle):
+       q1, q3 = np.percentile(predictions, [25, 75])
+       iqr = q3 - q1
+       valid_preds = predictions[
+           (predictions >= q1 - 1.5 * iqr) & 
+           (predictions <= q3 + 1.5 * iqr)
+       ]
+       
+       self.optimal_angles[target_angle] = {
+           'mean': float(np.mean(valid_preds)),
+           'std': float(np.std(valid_preds)),
+           'min': float(np.min(valid_preds)),
+           'max': float(np.max(valid_preds))
+       }
 
-    def predict(self, frame_data):
-        """새로운 프레임 데이터에 대해 각도를 예측하고 평가합니다."""
-        if not self.models:
-            raise ValueError("Models not trained yet")
-            
-        results = {}
-        
-        for angle_name, model in self.models.items():
-            keypoint_columns = [
-                col for col in frame_data.columns 
-                if any(kp in col for kp in EXERCISE_KEYPOINTS[self.exercise_type]['keypoints'])
-            ]
-            
-            X = frame_data[keypoint_columns]
-            X_scaled = self.scalers[angle_name].transform(X)
-            
-            predictions = model.predict(X_scaled)
-            optimal = self.optimal_angles[angle_name]
-            
-            for i, pred in enumerate(predictions):
-                deviation = abs(pred - optimal['mean']) / optimal['std']
-                
-                results[f"{angle_name}_frame_{i}"] = {
-                    'predicted': float(pred),
-                    'optimal_mean': optimal['mean'],
-                    'deviation_score': float(deviation),
-                    'is_outlier': bool(deviation > 2.0)  # 2 표준편차 이상 차이나면 이상치
-                }
-        
-        return results
+   @tf.function(reduce_retracing = True)
+   def predict(self, frame_data):
+       if not self.models:
+           raise ValueError("Models not trained yet")
+           
+       results = {}
+       for angle_name, model in self.models.items():
+           keypoint_columns = [col for col in frame_data.columns 
+                             if any(kp in col for kp in EXERCISE_KEYPOINTS[self.exercise_type]['keypoints'])]
+           
+           X = frame_data[keypoint_columns]
+           X_scaled = self.scalers[angle_name].transform(X)
+           
+           if len(X_scaled) >= self.sequence_length:
+               X_seq = np.array([X_scaled[-self.sequence_length:]])
+               pred = float(model.predict(X_seq)[0])
+               
+               optimal = self.optimal_angles[angle_name]
+               deviation = abs(pred - optimal['mean']) / optimal['std']
+               
+               results[angle_name] = {
+                   'predicted': pred,
+                   'optimal_mean': optimal['mean'],
+                   'deviation_score': float(deviation),
+                   'is_outlier': bool(deviation > 2.0)
+               }
+       
+       return results
+
+   def get_optimal_angles(self):
+       return self.optimal_angles
 
 def save_optimal_angles(optimal_angles, output_path):
-    """최적 각도를 JSON 파일로 저장합니다."""
-    with open(output_path, 'w') as f:
-        json.dump(optimal_angles, f, indent=4)
+    try:
+        directory = os.path.dirname(output_path)
+        if not os.path.exists(directory):
+            os.makedirs(directory)
+            
+        with open(output_path, 'w') as f:
+            json.dump(optimal_angles, f, indent=4)
+            f.flush()
+            os.fsync(f.fileno())
+            
+        return os.path.exists(output_path)
+    except Exception as e:
+        print(f"Error saving angles: {str(e)}")
+        return False
 
 def load_optimal_angles(input_path):
-    """저장된 최적 각도를 불러옵니다."""
-    with open(input_path, 'r') as f:
-        return json.load(f)
+   with open(input_path, 'r') as f:
+       return json.load(f)
 
 def generate_angle_reference():
     """각 운동별 올바른 자세에서의 각도 범위를 정의합니다."""
