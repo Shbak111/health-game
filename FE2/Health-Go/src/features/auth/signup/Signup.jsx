@@ -37,14 +37,10 @@ const Signup = () => {
             placeholder="닉네임"
             className="signup-input"
           />
-          <button type="submit" className="signup-button">
-            회원가입
+          <button type="submit" className="next-button">
+            다음
           </button>
         </form>
-        <div className="signup-footer">
-          <span>이미 계정이 있으신가요?</span>
-          <button className="login-button">로그인</button>
-        </div>
       </div>
     </div>
   );
