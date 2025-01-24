@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Player {
+    private String sessionId;
     private String nickname;
     private String type = "";
     private int hp = 1000;
@@ -22,7 +23,8 @@ public class Player {
     @Override
     public String toString() {
         return "Player{" +
-                "nickname='" + nickname + '\'' +
+                "sessionId='" + sessionId + '\'' +
+                ", nickname='" + nickname + '\'' +
                 ", type='" + type + '\'' +
                 ", hp=" + hp +
                 ", accuracy=" + accuracy +

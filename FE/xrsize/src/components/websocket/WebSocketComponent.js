@@ -64,7 +64,7 @@ const WebSocketComponent = () => {
     generateRoomId();
   }, []);
 
-  useEffect(() => {
+  const onJoinClick = () => {
     if (roomId && isConnected) {
       // 동적 publish
       stompClientRef.current.publish({
@@ -75,11 +75,7 @@ const WebSocketComponent = () => {
         }),
       });
       console.log(`Published to /game/solo/join with roomId: ${roomId}`);
-    }
-  }, [roomId, isConnected]);
 
-  useEffect(() => {
-    if (roomId && isConnected) {
       // 동적 구독
       stompClientRef.current.subscribe(`/topic/${roomId}/status`, (message) => {
         const data = JSON.parse(message.body);
@@ -92,7 +88,7 @@ const WebSocketComponent = () => {
       });
       console.log(`Subscribed to /topic/${roomId}/status`);
     }
-  }, [roomId, isConnected]);
+  }
 
   const onGameStart = () => {
     if (roomId && isConnected) {
@@ -110,6 +106,7 @@ const WebSocketComponent = () => {
       <h1>WebSocket STOMP Example</h1>
       <h2>제한시간: {actionTime}</h2>
       <h2>소요시간: {spendTime}</h2>
+      <button onClick={onJoinClick}>방 참가</button>
       <button onClick={onGameStart}>게임 시작</button>
     </div>
   );
