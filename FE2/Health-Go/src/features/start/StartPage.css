@@ -41,7 +41,7 @@ body {
 /* 커스텀 폰트 */
 @font-face {
   font-family: "BinggraeBold";
-  src: url("../../../assets/fonts/BINGGRAEII-BOLD.TTF") format("truetype");
+  src: url("../../assets/fonts/BINGGRAEII-BOLD.TTF") format("truetype");
   font-weight: normal;
   font-style: normal;
 }
@@ -54,7 +54,7 @@ body {
   width: 20%;
   height: 10%;
   border-radius: 30px;
-  font-size: 1.5rem;
+  font-size: clamp(1.5rem, 2.5vw, 3rem);
   font-family: "BinggraeBold";
   background-color: #FFFFFF;
   color: black;
@@ -72,7 +72,7 @@ body {
   .start-button {
     width: 150px;
     height: 50px;
-    font-size: 1.2rem;
+    font-size: 1.5rem;
     bottom: 30px;
     right: 30px;
   }
