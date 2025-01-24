@@ -1,0 +1,25 @@
+package com.ssafy.xrsize.config;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.messaging.simp.config.MessageBrokerRegistry;
+import org.springframework.web.socket.config.annotation.*;
+
+@Configuration
+@EnableWebSocketMessageBroker
+public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
+
+    @Override
+    public void registerStompEndpoints(StompEndpointRegistry registry) {
+        // STOMP 환경 상에서 * 특수 문자로 설정이 불가능
+        registry.addEndpoint("/ws").setAllowedOrigins("http://localhost:3000").withSockJS();
+    }
+
+    @Override
+    public void configureMessageBroker(MessageBrokerRegistry registry) {
+        // server -> client, use like subscribe("/topic/status")
+        registry.enableSimpleBroker("/topic", "/queue");
+        // client -> server, use like publish("/game/hello")
+        registry.setUserDestinationPrefix("/game");
+    }
+}
