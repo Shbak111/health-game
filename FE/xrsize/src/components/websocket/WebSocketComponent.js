@@ -1,63 +1,116 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
+import axios from 'axios';
 
 const WebSocketComponent = () => {
-  const stompClientRef = useRef(null); // STOMP 클라이언트 객체 관리
-  const [actionTime, setActionTime] = useState(30); // UI에 표시할 상태
+  const stompClientRef = useRef(null);
+  const [isConnected, setIsConnected] = useState(false); // 연결 상태
+  const [actionTime, setActionTime] = useState(30);
   const [spendTime, setSpendTime] = useState(0);
+  const [roomId, setRoomId] = useState(null);
 
   useEffect(() => {
-    // 1. WebSocket 엔드포인트에 연결
+    // WebSocket 연결 설정
     const socket = new SockJS('http://localhost:8080/ws');
     const stompClient = new Client({
-      webSocketFactory: () => socket, // WebSocket 연결 생성
-      onConnect: (frame) => {
-        console.log('Connected: ' + frame);
+      webSocketFactory: () => socket,
+      onConnect: () => {
+        console.log('Connected');
+        setIsConnected(true); // 연결 상태 업데이트
+        stompClientRef.current = stompClient;
 
-        stompClient.publish({
-          destination: '/game/solo/hello',
-          body: JSON.stringify({content: "hello, server"})
-        })
-
-        // 2. 특정 토픽 구독
+        // 기본 구독
         stompClient.subscribe('/topic/hello', (message) => {
           console.log('Message from /topic/hello:', message.body);
         });
 
-        stompClient.subscribe('/topic/100/status', (message) => {
-          console.log(JSON.parse(message.body))
-          const acTime = JSON.parse(message.body).status.actionTime;
-          const spTime = JSON.parse(message.body).status.spendTime;
-          setActionTime(acTime);
-          setSpendTime(spTime)
-
-          console.log(acTime + " " + spTime)
+        // 기본 메시지 전송
+        stompClient.publish({
+          destination: '/game/solo/hello',
+          body: JSON.stringify({ nickname: 'user1' }),
         });
+        console.log('Published to /game/solo/hello');
       },
       onDisconnect: () => {
         console.log('Disconnected');
+        setIsConnected(false); // 연결 상태 초기화
       },
     });
 
-    // WebSocket 연결 시작
+    // WebSocket 활성화
     stompClient.activate();
-    stompClientRef.current = stompClient;
 
-    // 컴포넌트가 언마운트될 때 WebSocket 연결 종료 및 Interval 정리
     return () => {
       if (stompClientRef.current) {
         stompClientRef.current.deactivate();
         console.log('WebSocket connection closed');
       }
     };
-  }, []); // 빈 배열로 전달하여 컴포넌트가 처음 렌더링될 때만 실행
+  }, []);
+
+  useEffect(() => {
+    // 방 번호 생성
+    const generateRoomId = async () => {
+      try {
+        const res = await axios.get('http://localhost:8080/room/generate');
+        setRoomId(res.data.roomId);
+        console.log('Generated Room ID:', res.data.roomId);
+      } catch (error) {
+        console.error('Error generating room ID:', error);
+      }
+    };
+
+    generateRoomId();
+  }, []);
+
+  useEffect(() => {
+    if (roomId && isConnected) {
+      // 동적 publish
+      stompClientRef.current.publish({
+        destination: '/game/solo/join',
+        body: JSON.stringify({
+          roomid: roomId,
+          nickname: 'user1',
+        }),
+      });
+      console.log(`Published to /game/solo/join with roomId: ${roomId}`);
+    }
+  }, [roomId, isConnected]);
+
+  useEffect(() => {
+    if (roomId && isConnected) {
+      // 동적 구독
+      stompClientRef.current.subscribe(`/topic/${roomId}/status`, (message) => {
+        const data = JSON.parse(message.body);
+        console.log(`Message from /topic/${roomId}/status:`, data);
+
+        if (data.status) {
+          setActionTime(data.status.actionTime);
+          setSpendTime(data.status.spendTime);
+        }
+      });
+      console.log(`Subscribed to /topic/${roomId}/status`);
+    }
+  }, [roomId, isConnected]);
+
+  const onGameStart = () => {
+    if (roomId && isConnected) {
+      stompClientRef.current.publish({
+        destination: '/game/solo/start_game',
+        body: JSON.stringify({
+          roomid: roomId,
+        }),
+      });
+    }
+  }
 
   return (
     <div>
       <h1>WebSocket STOMP Example</h1>
       <h2>제한시간: {actionTime}</h2>
       <h2>소요시간: {spendTime}</h2>
+      <button onClick={onGameStart}>게임 시작</button>
     </div>
   );
 };

@@ -13,7 +13,7 @@ import java.util.Map;
 @NoArgsConstructor
 @AllArgsConstructor
 public class RoomStatus {
-    private int roomId;
+    private String roomId;
     private final Map<String, Player> players = new HashMap<>();
     private Monster monster;
     private int spendTime = 0;
