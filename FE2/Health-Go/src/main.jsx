@@ -5,12 +5,26 @@ import * as React from 'react';
 import {createBrowserRouter, RouterProvider} from 'react-router-dom';
 import "./app/index.css";
 import App from './app/App.jsx'
-// import Login from './features/auth/login/Login.jsx';
+import Login from './features/auth/login/Login.jsx';
+import Signup from './features/auth/signup/Signup.jsx'; 
+import CharacterSelect from './features/auth/signup/CharacterSelect.jsx';
 
 const router = createBrowserRouter([
   {
     path: '/',
     element: <App />
+  },
+  {
+    path:'/login',
+    element: <Login />
+  },
+  {
+    path:'/signup',
+    element: <Signup /> 
+  },
+  {
+    path:'/characterselect',
+    element: <CharacterSelect />
   }
 ])
 

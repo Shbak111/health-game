@@ -1,8 +1,13 @@
-# React + Vite
+# 2025/01/26 변경사항
+### router 기능 추가, 회원가입 페이지 구현
+- main.jsx 에서 원하는 path와 element 정의하면 됨.
+- Link 대신 navigate 기능으로 이동하는거 구현했음.
+-> link로 하니까 a태그로 구역이 지정돼서 css 깨짐.
+-> 앞으로도 navigate로 페이지 이동하면 좋을 듯
+- 캐릭터들 px 크기가 달라서 통일해서 넣어놨음
+- 더미 데이터로 뭐 하는건 아직 못해봄.
+- CSS 최대한 px 안쓰고 해놨음.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+### 구현해야 할 것
+- 나머지 페이지들 (메인 화면 이후~)
+- 로그인, 회원가입시 BE로 데이터 주고받는 로직(토큰 포함)

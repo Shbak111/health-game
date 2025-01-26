@@ -1,6 +1,14 @@
 import "./Signup.css";
+import { useNavigate } from "react-router-dom";
 
 const Signup = () => {
+  const navigate = useNavigate(); // useNavigate 훅 사용
+
+  const handleNext = (e) => {
+    e.preventDefault(); // 기본 폼 제출 동작 방지
+    navigate('/characterselect'); // '/characterselect' 페이지로 이동
+  };
+
   return (
     <div className="signup-container">
       <div className="signup-box">
@@ -16,7 +24,7 @@ const Signup = () => {
             갑니다 헬스장
           </h1>
         </div>
-        <form className="signup-form">
+        <form className="signup-form" onSubmit={handleNext}>
           <input
             type="text"
             placeholder="아이디"
