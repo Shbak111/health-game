@@ -21,6 +21,7 @@ import org.springframework.web.socket.messaging.SessionConnectedEvent;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
@@ -67,26 +68,8 @@ public class WebSocketController {
         String roomId = (String) request.get("roomid");
         String nickname = (String) request.get("nickname");
 
-        // 최대 대기 시간 설정 (예: 5초)
-        int maxWaitTime = 5000; // 밀리초
-        int waitedTime = 0;
-
         // 대기하면서 플레이어를 검색
-        Player player = null;
-        while (waitedTime < maxWaitTime) {
-            player = socketService.getPlayerByNickname(nickname);
-            if (player != null) {
-                break;
-            }
-            try {
-                Thread.sleep(100); // 100ms 대기
-                waitedTime += 100;
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                        .body("Error while waiting for player to be added.");
-            }
-        }
+        Player player = socketService.getPlayerByNickname(nickname);
 
         if (player == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -96,6 +79,9 @@ public class WebSocketController {
         System.out.println("try join game: " + roomId + " " + nickname);
         System.out.println(player);
 
+        // 싱글 플레이 기준 방 생성자는 항상 MANAGER 임
+        player.setGrant("MANAGER");
+        // 방 참가
         socketService.SoloGenerateAndjoin(roomId, player);
 
         return ResponseEntity.ok(roomId + " join success");
@@ -105,7 +91,9 @@ public class WebSocketController {
     @MessageMapping("/game/solo/start_game")
     public void startGame(Map<String, Object> request) {
         String roomId = (String) request.get("roomid");
-        
+
+        // 게임을 시작하기 위한 초기 게임값으로 세팅
+        socketService.SetFirstType(roomId);
         socketService.getRooms().get(roomId).setStatus("INGAME");
 
         simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", "game start");
@@ -134,6 +122,11 @@ public class WebSocketController {
             // 전체 소요 시간 증가
             roomStatus.setSpendTime(roomStatus.getSpendTime() + 1);
         } else {
+            // 30초 마다 공/방을 바꿔줘야 함.
+            socketService.ChangePlayerType(roomId);
+            // 추가로, 30초 는 1턴을 의미하기 때문에 데미지 계산을 하고 반영해 줘야 함.
+            socketService.CalculateDamage();
+
             roomStatus.setActionTime(30); // 시간이 0이 되면 다시 초기화
         }
 
