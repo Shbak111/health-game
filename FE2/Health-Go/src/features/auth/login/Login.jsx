@@ -4,6 +4,11 @@ import "./Login.css";
 const Login = () => {
   const navigate = useNavigate(); // useNavigate 훅 사용
 
+  const handleMain = (e) => {
+    e.preventDefault();
+    navigate("/main");
+  }
+
   const handleSignup = () => {
     navigate("/signup"); // '/signup' 페이지로 이동
   };
@@ -23,7 +28,7 @@ const Login = () => {
             갑니다 헬스장
           </h1>
         </div>
-        <form className="login-form">
+        <form className="login-form" onClick={handleMain}>
           <input type="text" placeholder="아이디" className="login-input" />
           <input
             type="password"

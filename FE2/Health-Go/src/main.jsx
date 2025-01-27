@@ -8,6 +8,8 @@ import App from './app/App.jsx'
 import Login from './features/auth/login/Login.jsx';
 import Signup from './features/auth/signup/Signup.jsx'; 
 import CharacterSelect from './features/auth/signup/CharacterSelect.jsx';
+import MainPage from './features/main/MainPage.jsx';
+
 
 const router = createBrowserRouter([
   {
@@ -25,6 +27,10 @@ const router = createBrowserRouter([
   {
     path:'/characterselect',
     element: <CharacterSelect />
+  },
+  {
+    path:'/main',
+    element: <MainPage />
   }
 ])
 
