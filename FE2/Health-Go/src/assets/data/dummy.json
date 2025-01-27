@@ -1,0 +1,8 @@
+{
+    "users": [
+      { "id": 1, "name": "패션근육", "login_id": "fashionmuscle", "password": "ssafy123!", "character_img": "", "guild_id": "", "multi_win": 0, "multi_lose": 0, "multi_point": 0, "accuracy": 91, "created_at": "2025-01-27", "updated_at": "2025-01-27", "refreshtoken": "", "max_diff": "" },
+      { "id": 2, "name": "뉴비입니다", "login_id": "iamnewbie", "password": "ssafy123!", "character_img": "", "guild_id": "", "multi_win": 19, "multi_lose": 3, "multi_point": 0, "accuracy": 91, "created_at": "2025-01-27", "updated_at": "2025-01-27", "refreshtoken": "", "max_diff": "" },
+      { "id": 3, "name": "개고수", "login_id": "gaegosu", "password": "ssafy123!", "character_img": "", "guild_id": "", "multi_win": 24, "multi_lose": 5, "multi_point": 0, "accuracy": 95, "created_at": "2025-01-27", "updated_at": "2025-01-27", "refreshtoken": "", "max_diff": "" }
+    ]
+  }
+  
