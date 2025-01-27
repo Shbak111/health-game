@@ -9,6 +9,10 @@ import Login from './features/auth/login/Login.jsx';
 import Signup from './features/auth/signup/Signup.jsx'; 
 import CharacterSelect from './features/auth/signup/CharacterSelect.jsx';
 import MainPage from './features/main/MainPage.jsx';
+import SinglePlayPage from './features/single/SinglePlayPage.jsx';
+import MultiPlayPage from './features/multi/MultiPlayPage.jsx';
+import RankingPage from './features/main/RankingPage.jsx';
+
 
 
 const router = createBrowserRouter([
@@ -31,6 +35,18 @@ const router = createBrowserRouter([
   {
     path:'/main',
     element: <MainPage />
+  },
+  {
+    path:'/single',
+    element: <SinglePlayPage />
+  },
+  {
+    path:'/multi',
+    element: <MultiPlayPage />
+  },
+  {
+    path:'/ranking',
+    element: <RankingPage />
   }
 ])
 
