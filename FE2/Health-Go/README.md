@@ -11,3 +11,34 @@
 ### 구현해야 할 것
 - 나머지 페이지들 (메인 화면 이후~)
 - 로그인, 회원가입시 BE로 데이터 주고받는 로직(토큰 포함)
+
+
+# 2025/01/26 변경사항
+### 메인 페이지 구현 중
+- 메인 페이지에서 싱글 플레이, 멀티 플레이, 랭킹 페이지로 이동할 수 있도록 구현중
+- 하지만 생각보다 할 시간이 많이 나지 않아서 얼마 하지 못했음...
+
+### 더미데이터 해보는 중
+- src/assets/data에 dummy.json으로 json 형식으로 한 번 더미 데이터 만들어봤음
+- 데이터가 필요한 곳에서 import 해서 사용해주면 됨
+```javascript
+import dummy from '../../assets/data/dummy.json';
+const users = dummy.users;
+
+const MainPage = () => {
+  return (
+    <div className="mainpage">
+      <img
+        src="../../src/assets/images/logo.png"
+        alt="logo"
+        className="logo-image"
+      />
+      
+      <h1>{users[0].name}</h1>
+  )
+}
+```
+
+### 수정해야 하는 것
+- 메인 페이지에서 다른 페이지로 이동할 때 Link가 아니라 navigate로 다시 변경해야함
+- 설 연휴 내에 메인 페이지 작성해보도록 하겠음...
