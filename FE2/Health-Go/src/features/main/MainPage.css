@@ -1,0 +1,175 @@
+/* 기본 스타일 초기화 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+/* 전체 화면 레이아웃 */
+.mainpage {
+  position: relative;  
+  width: 100%;
+  height: 100vh;
+  background: url("../../assets/backgrounds/basicbackground.png") no-repeat center center;
+  background-size: cover;
+}
+
+/* 로고 이미지 (우측 상단 고정) */
+.main-logo {
+  position: absolute;
+  left: 5%;
+  top: 50%; /* 화면 높이의 50% 위치 */
+  transform: translateY(-50%); /* 자기 자신 높이의 절반만큼 위로 이동 */
+  max-width: 50%;
+  height: auto;
+}
+
+.button-container{
+  position: absolute;
+  right: 10%;
+  top: 15%;
+  display: flex;
+  flex-direction: column;
+  justify-content:space-around;
+  width: 30%;
+  height: 80%;
+}
+
+/* 버튼 공통 스타일 */
+.single-button, .multi-button, .ranking-button {
+  height: 15%;
+  font-family: "BinggraeBold", sans-serif;
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-align: center;
+  background: white;
+  border: 4px solid black;
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+/* 버튼의 둥근 스크롤 효과 */
+.single-button::before, .multi-button::before, .ranking-button::before,
+.single-button::after, .multi-button::after, .ranking-button::after {
+  content: "";
+  position: absolute;
+  width: 15px;
+  height: 50%;
+  background: white;
+  border: 4px solid black;
+  border-radius: 20px;
+}
+
+.single-button::before, .multi-button::before, .ranking-button::before {
+  left: -20px;
+}
+
+.single-button::after, .multi-button::after, .ranking-button::after {
+  right: -20px;
+}
+
+
+
+/* 커스텀 폰트 */
+@font-face {
+  font-family: "BinggraeBold";
+  src: url("../../assets/fonts/BINGGRAEII-BOLD.TTF") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* 상단 설정 버튼 컨테이너 */
+.setting-button {
+  position: absolute;
+  top: 2%;
+  right: 3%;
+  display: flex;
+  gap: 1.5vw; /* 아이콘 간격을 화면 너비 기준으로 조정 */
+  align-items: center;
+  width: 15vw; /* 아이콘 컨테이너 크기를 화면 너비의 15%로 설정 */
+  justify-content: space-between;
+}
+
+/* 설정 아이콘 스타일 (상대적인 크기 유지) */
+.setting-icon {
+  width: 3vw; /* 뷰포트 너비(Viewport Width)를 기준으로 설정 */
+  height: auto; /* 가로 비율에 맞춰 자동 조정 */
+  max-width: 50px; /* 최대 크기 제한 */
+  min-width: 30px; /* 최소 크기 제한 */
+  cursor: pointer;
+  transition: transform 0.2s ease-in-out;
+}
+
+/* 아이콘 hover 효과 */
+.setting-icon:hover {
+  transform: scale(1.1);
+}
+
+
+/* 음량 버튼과 모달을 감싸는 컨테이너 */
+.volume-container {
+  position: relative; /* 버튼을 기준으로 모달을 배치하기 위해 필요 */
+  display: inline-block;
+}
+
+/* 모달 스타일 (버튼 아래에 위치) */
+.modal {
+  position: absolute;
+  top: 100%; /* 버튼 아래에 배치 */
+  left: 50%;
+  transform: translateX(-50%); /* 가운데 정렬 */
+  width: 300%;
+  background: white;
+  border: 2px solid black;
+  border-radius: 1.5rem;
+  padding: 15%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
+  z-index: 10; /* 다른 요소보다 위에 표시 */
+}
+
+/* 모달 내부의 볼륨 슬라이더 */
+.modal-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* 볼륨 슬라이더 */
+.volume-slider {
+  width: 80%;
+}
+
+
+/* 볼륨 슬라이더 컨테이너 (양쪽에 아이콘 배치) */
+.volume-slider-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 3%;
+}
+
+/* 볼륨 조절 아이콘 (음소거 & 최대 볼륨) */
+.volume-icon {
+  width: 10%;
+  height: 10%;
+}
+
+/* 볼륨 슬라이더 */
+.volume-slider {
+  width: 80%;
+}
