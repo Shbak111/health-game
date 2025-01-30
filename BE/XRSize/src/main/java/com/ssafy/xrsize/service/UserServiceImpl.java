@@ -19,6 +19,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Cookie;
 import com.ssafy.xrsize.exception.XRSizeCustomException;
 import com.ssafy.xrsize.exception.XRSizeErrorCode;
+import com.ssafy.xrsize.util.SecurityUtil;
+import com.ssafy.xrsize.dto.UserUpdateReqDto;
 
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -123,5 +125,60 @@ public class UserServiceImpl implements UserService {
                 .accessToken(jwtTokenProvider.createAccessToken(loginResDto.getLoginId()))
                 .refreshToken(jwtTokenProvider.createRefreshToken(loginResDto.getLoginId()))
                 .build();
+    }
+
+    @Transactional
+    @Override
+    public void logout(HttpServletRequest request, HttpServletResponse response) throws Exception {
+        // 리프레시 토큰 쿠키 삭제
+        Cookie cookie = new Cookie("refreshToken", null);
+        cookie.setMaxAge(0);
+        cookie.setPath("/");
+        response.addCookie(cookie);
+
+        // DB에서 리프레시 토큰 제거
+        String loginId = SecurityUtil.getLoginUserId();
+        User user = userRepository.findByLoginId(loginId)
+            .orElseThrow(() -> new XRSizeCustomException(XRSizeErrorCode.USER_NOT_FOUND));
+        user.updateRefreshToken(null);
+        userRepository.save(user);
+    }
+
+    @Transactional
+    @Override
+    public void deleteUser(String loginId) throws Exception {
+        User user = userRepository.findByLoginId(loginId)
+            .orElseThrow(() -> new XRSizeCustomException(XRSizeErrorCode.USER_NOT_FOUND));
+        userRepository.delete(user);
+    }
+
+    @Transactional
+    @Override
+    public void updateUser(String loginId, UserUpdateReqDto userUpdateReqDto) throws Exception {
+        User user = userRepository.findByLoginId(loginId)
+            .orElseThrow(() -> new XRSizeCustomException(XRSizeErrorCode.USER_NOT_FOUND));
+
+        // 닉네임 변경 시 중복 체크
+        if (userUpdateReqDto.getNickname() != null && !user.getNickname().equals(userUpdateReqDto.getNickname())) {
+            if (userRepository.findByNickname(userUpdateReqDto.getNickname()).isPresent()) {
+                throw new XRSizeCustomException(XRSizeErrorCode.DUPLICATE_NICKNAME);
+            }
+            user.setNickname(userUpdateReqDto.getNickname());
+        }
+
+        // 비밀번호 변경
+        if (userUpdateReqDto.getPassword() != null) {
+            if (!userUpdateReqDto.getPassword().equals(userUpdateReqDto.getCheckPassword())) {
+                throw new XRSizeCustomException(XRSizeErrorCode.PASSWORD_NOT_MATCH);
+            }
+            user.setPassword(passwordEncoder.encode(userUpdateReqDto.getPassword()));
+        }
+
+        // 캐릭터 이미지 변경
+        if (userUpdateReqDto.getCharacterImg() != null) {
+            user.setCharacterImg(userUpdateReqDto.getCharacterImg());
+        }
+
+        userRepository.save(user);
     }
 }

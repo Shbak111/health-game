@@ -12,6 +12,8 @@ import com.ssafy.xrsize.dto.SignUpReqDto;
 import com.ssafy.xrsize.dto.LoginReqDto;
 import com.ssafy.xrsize.dto.LoginResDto;
 import com.ssafy.xrsize.dto.SignUpResDto;
+import com.ssafy.xrsize.dto.UserUpdateReqDto;
+import com.ssafy.xrsize.util.SecurityUtil;
 
 @RestController
 @RequiredArgsConstructor
@@ -36,5 +38,25 @@ public class UserController {
     @ResponseStatus(HttpStatus.OK)
     public String refreshAccessToken(HttpServletRequest request) throws Exception {
         return userService.refreshAccessToken(request);
+    }
+
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.OK)
+    public void logout(HttpServletRequest request, HttpServletResponse response) throws Exception {
+        userService.logout(request, response);
+    }
+
+    @DeleteMapping("/")
+    @ResponseStatus(HttpStatus.OK)
+    public void deleteUser() throws Exception {
+        String loginId = SecurityUtil.getLoginUserId();
+        userService.deleteUser(loginId);
+    }
+
+    @PutMapping("/")
+    @ResponseStatus(HttpStatus.OK)
+    public void updateUser(@Valid @RequestBody UserUpdateReqDto userUpdateReqDto) throws Exception {
+        String loginId = SecurityUtil.getLoginUserId();
+        userService.updateUser(loginId, userUpdateReqDto);
     }
 }

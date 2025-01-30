@@ -2,6 +2,7 @@ package com.ssafy.xrsize.exception;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import org.springframework.http.HttpStatus;
 
 /**
  * 커스텀 에러코드를 위한 enum
@@ -26,7 +27,10 @@ public enum XRSizeErrorCode {
     INVALID_INPUT_VALUE(400, "V001", "잘못된 입력값입니다."),
     
     // 서버 에러 (500-599)
-    INTERNAL_SERVER_ERROR(500, "S001", "서버 내부 오류가 발생했습니다.");
+    INTERNAL_SERVER_ERROR(500, "S001", "서버 내부 오류가 발생했습니다."),
+
+    // 닉네임 관련 에러 (400-499)
+    DUPLICATE_NICKNAME(HttpStatus.CONFLICT, "이미 사용 중인 닉네임입니다.");
 
     private final int status;
     private final String code;
