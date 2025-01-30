@@ -9,13 +9,13 @@ import Login from './features/auth/login/Login.jsx';
 import Signup from './features/auth/signup/Signup.jsx'; 
 import CharacterSelect from './features/auth/signup/CharacterSelect.jsx';
 import MainPage from './features/main/MainPage.jsx';
-import SinglePlayPage from './features/single/SinglePlayPage.jsx';
-import MultiPlayPage from './features/multi/MultiPlayPage.jsx';
+import SinglePlayPage from './features/game/single/SinglePlayPage.jsx';
+import MultiPlayPage from './features/game/multi/MultiPlayPage.jsx';
 import RankingPage from './features/main/RankingPage.jsx';
 import Profile from './features/auth/profile/Profile.jsx';
 import CameraSetting from './features/main/CameraSetting.jsx';
-
-
+import StageMode from './features/game/single/StageMode.jsx';
+import ChallengeMode from './features/game/single/ChallengeMode.jsx';
 
 const router = createBrowserRouter([
   {
@@ -47,7 +47,7 @@ const router = createBrowserRouter([
     element: <MultiPlayPage />
   },
   {
-    path:'/ranking',  // 랭핑 페이지
+    path:'/ranking',  // 랭킹킹 페이지
     element: <RankingPage />
   },
   {
@@ -58,6 +58,14 @@ const router = createBrowserRouter([
     path:'/profile',  // 프로필 페이지
     element: <Profile />
   },
+  {
+    path:'/stage-mode',  // 스테이지 모드 페이지
+    element: <StageMode />  
+  },
+  {
+    path:'/challenge-mode',  // 챌린지 모드 페이지
+    element: <ChallengeMode />
+  }
 ])
 
 ReactDOM.createRoot(document.getElementById('root')).render(
