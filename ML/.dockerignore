@@ -1,0 +1,17 @@
+# 도커 이미지 파일에 업로드 되면 안되는 파일들 정보!!
+
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.env
+.env.*
+!.env.example
+venv/
+.git/
+.gitignore
+tests/
+*.mp4
+*.gif
+data/

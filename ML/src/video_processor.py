@@ -4,18 +4,16 @@ import imageio
 import numpy as np
 import os
 
-def download_youtube_video(youtube_url, output_path):
-    """YouTube 영상을 다운로드합니다."""
+def download_youtube_video(url, output_path):
     ydl_opts = {
-        'format': 'best[height<=1080]',
+        'format': 'best[ext=mp4]',
         'outtmpl': output_path,
-        'quiet': True,
-        'no_warnings': True,
+        'quiet': True
     }
-    
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            ydl.download([youtube_url])
+            ydl.download([url])
+        return True
     except Exception as e:
         raise Exception(f"Failed to download video: {str(e)}")
 

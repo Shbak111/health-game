@@ -4,15 +4,24 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 from exercise_keypoints import EXERCISE_KEYPOINTS
-
+import tensorflow as tf
 class PoseAnalyzer:
     def __init__(self):
         self.mp_pose = mp.solutions.pose
+        gpus = tf.config.experimental.list_physical_devices('GPU')
+        if gpus:
+            try:
+                for gpu in gpus:
+                    tf.config.experimental.set_memory_growth(gpu, True)
+            except RuntimeError as e:
+                print(e)
+                
         self.pose = self.mp_pose.Pose(
             static_image_mode=False,
             model_complexity=2,
             min_detection_confidence=0.7,
-            min_tracking_confidence=0.7
+            min_tracking_confidence=0.7,
+            enable_segmentation=True
         )
 
     def analyze_gif(self, gif_path, exercise_type):

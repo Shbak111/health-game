@@ -1,20 +1,23 @@
 import os
+import tensorflow as tf
+
 from video_processor import download_youtube_video, video_to_gif
 from pose_analyzer import PoseAnalyzer
 from angle_optimizer import AngleOptimizer, save_optimal_angles
 
 def process_exercise_video(youtube_url, exercise_type, start_time, end_time,video_index):
-    """운동 영상을 처리하고 최적 각도를 학습합니다."""
-    
-    # 디렉토리 생성
-    os.makedirs('data/videos', exist_ok=True)
-    os.makedirs('data/gifs', exist_ok=True)
-    os.makedirs('data/truth_values', exist_ok=True)
-    
+    # 상위 디렉토리의 data 폴더 경로
+    data_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data')
+   
+    # 하위 디렉토리 생성 
+    os.makedirs(os.path.join(data_dir, 'videos'), exist_ok=True)
+    os.makedirs(os.path.join(data_dir, 'gifs'), exist_ok=True) 
+    os.makedirs(os.path.join(data_dir, 'truth_values'), exist_ok=True)
+   
     # 파일 경로 설정
-    video_path = f'data/videos/{exercise_type.lower()}_{video_index}.mp4'
-    gif_path = f'data/gifs/{exercise_type.lower()}_{video_index}.gif'
-    angles_path = f'data/truth_values/{exercise_type.lower()}_angles.json'
+    video_path = os.path.join(data_dir, 'videos', f'{exercise_type.lower()}_{video_index}.mp4')
+    gif_path = os.path.join(data_dir, 'gifs', f'{exercise_type.lower()}_{video_index}.gif')
+    angles_path = os.path.join(data_dir, 'truth_values', f'{exercise_type.lower()}_angles.json')
     
     try:
         # 유튜브 영상 다운로드
@@ -38,7 +41,7 @@ def process_exercise_video(youtube_url, exercise_type, start_time, end_time,vide
         # 각도 최적화
         print("Training angle optimizer...")
         optimizer = AngleOptimizer(exercise_type)
-        optimizer.train(frame_data)
+        optimizer.fit(frame_data)
         
         # 최적 각도 저장
         optimal_angles = optimizer.get_optimal_angles()
@@ -53,6 +56,13 @@ def process_exercise_video(youtube_url, exercise_type, start_time, end_time,vide
         return False
 
 def main():
+    gpus = tf.config.experimental.list_physical_devices('GPU')
+    if gpus:
+        try:
+            for gpu in gpus:
+                tf.config.experimental.set_memory_growth(gpu, True)
+        except RuntimeError as e:
+            print(e)
     # 예제 운동 영상 목록
     exercise_videos = [
     # Squat
@@ -138,19 +148,19 @@ def main():
     # PushUps
     {
         'url': 'https://www.youtube.com/watch?v=yQEx9OC2C3E',
-        'exercise_type': 'PUSHUPS',
+        'exercise_type': 'PUSH_UP',
         'start_time': 6,
         'end_time': 9
     },
     {
         'url': 'https://www.youtube.com/watch?v=WDIpL0pjun0',
-        'exercise_type': 'PUSHUPS',
+        'exercise_type': 'PUSH_UP',
         'start_time': 0,
         'end_time': 4
     },
     {
         'url': 'https://www.youtube.com/watch?v=aoH7qNedO8k',
-        'exercise_type': 'PUSHUPS',
+        'exercise_type': 'PUSH_UP',
         'start_time': 510,
         'end_time': 513
     },
@@ -218,19 +228,19 @@ def main():
     # Mountain Climbers
     {
         'url': 'https://www.youtube.com/watch?v=ruQ4ZwncXBg',
-        'exercise_type': 'MOUNTAIN_CLIMBERS',
+        'exercise_type': 'MOUNTAIN_CLIMBER',
         'start_time': 17,
         'end_time': 19
     },
     {
         'url': 'https://www.youtube.com/watch?v=kLh-uczlPLg',
-        'exercise_type': 'MOUNTAIN_CLIMBERS',
+        'exercise_type': 'MOUNTAIN_CLIMBER',
         'start_time': 0,
         'end_time': 2
     },
     {
         'url': 'https://www.youtube.com/watch?v=cnyTQDSE884',
-        'exercise_type': 'MOUNTAIN_CLIMBERS',
+        'exercise_type': 'MOUNTAIN_CLIMBER',
         'start_time': 59,
         'end_time': 61
     },
