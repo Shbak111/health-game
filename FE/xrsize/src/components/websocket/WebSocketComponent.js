@@ -2,32 +2,32 @@ import React, { useEffect, useRef, useState } from "react";
 import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import axios from "axios";
+import "./WebSocketComponent.css"; // CSS 파일 추가
 
 const WebSocketComponent = () => {
   const stompClientRef = useRef(null);
+  const accuracyIntervalRef = useRef(null);
+
   const [nickname, setNickname] = useState("user1");
-  const [isConnected, setIsConnected] = useState(false); // 연결 상태
+  const [isConnected, setIsConnected] = useState(false);
   const [actionTime, setActionTime] = useState(30);
   const [spendTime, setSpendTime] = useState(0);
   const [data, setData] = useState(null);
   const [roomId, setRoomId] = useState(null);
 
   useEffect(() => {
-    // WebSocket 연결 설정
     const socket = new SockJS("http://localhost:8080/ws");
     const stompClient = new Client({
       webSocketFactory: () => socket,
       onConnect: () => {
         console.log("Connected");
-        setIsConnected(true); // 연결 상태 업데이트
+        setIsConnected(true);
         stompClientRef.current = stompClient;
 
-        // 기본 구독
         stompClient.subscribe("/topic/hello", (message) => {
           console.log("Message from /topic/hello:", message.body);
         });
 
-        // 기본 메시지 전송
         stompClient.publish({
           destination: "/game/solo/hello",
           body: JSON.stringify({ nickname: "user1" }),
@@ -36,11 +36,10 @@ const WebSocketComponent = () => {
       },
       onDisconnect: () => {
         console.log("Disconnected");
-        setIsConnected(false); // 연결 상태 초기화
+        setIsConnected(false);
       },
     });
 
-    // WebSocket 활성화
     stompClient.activate();
 
     return () => {
@@ -52,7 +51,6 @@ const WebSocketComponent = () => {
   }, []);
 
   useEffect(() => {
-    // 방 번호 생성
     const generateRoomId = async () => {
       try {
         const res = await axios.get("http://localhost:8080/room/generate");
@@ -68,7 +66,6 @@ const WebSocketComponent = () => {
 
   const onJoinClick = () => {
     if (roomId && isConnected) {
-      // 동적 publish
       stompClientRef.current.publish({
         destination: "/game/solo/join",
         body: JSON.stringify({
@@ -78,7 +75,6 @@ const WebSocketComponent = () => {
       });
       console.log(`Published to /game/solo/join with roomId: ${roomId}`);
 
-      // 동적 구독
       stompClientRef.current.subscribe(`/topic/${roomId}/status`, (message) => {
         const data = JSON.parse(message.body);
         console.log(`Message from /topic/${roomId}/status:`, data);
@@ -101,29 +97,89 @@ const WebSocketComponent = () => {
           roomid: roomId,
         }),
       });
+
+      startAccuracyUpdate();
     }
   };
 
+  const startAccuracyUpdate = () => {
+    if (stompClientRef.current) {
+      if (accuracyIntervalRef.current) {
+        clearInterval(accuracyIntervalRef.current);
+      }
+
+      accuracyIntervalRef.current = setInterval(() => {
+        const randomAccuracy = Math.floor(Math.random() * 41) + 60;
+
+        stompClientRef.current.publish({
+          destination: `/game/solo/${roomId}/acc`,
+          body: JSON.stringify({
+            nickname: "user1",
+            accuracy: randomAccuracy,
+          }),
+        });
+
+        console.log(`Sent accuracy update: ${randomAccuracy}`);
+      }, 1000);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (accuracyIntervalRef.current) {
+        clearInterval(accuracyIntervalRef.current);
+      }
+    };
+  }, []);
+
+  const onEndClick = () => {
+    stompClientRef.current.publish({
+      destination: `/game/solo/${roomId}/end`,
+      body: JSON.stringify({}),
+    });
+
+    if (accuracyIntervalRef.current) {
+      clearInterval(accuracyIntervalRef.current);
+    }
+  };
+
+  useEffect(() => {
+    if (data?.status) {
+      if (data?.status === "RESULT") {
+        clearInterval(accuracyIntervalRef.current);
+      }
+    }
+  }, [data?.status]);
+
   return (
-    <div>
+    <div className="container">
       <h1>WebSocket STOMP Example</h1>
       <h2>제한시간: {actionTime}</h2>
       <h2>소요시간: {spendTime}</h2>
       <button onClick={onJoinClick}>방 참가</button>
       <button onClick={onGameStart}>게임 시작</button>
-      <p />
-      {nickname}
-      <p />
-      acc: {data?.players?.[nickname]?.accuracy}
-      <p />
-      count: {data?.players?.[nickname]?.count}
-      <p />
-      hp: {data?.players?.[nickname]?.hp}
-      <p />
-      type: {data?.players?.[nickname]?.type}
-      <p />
-      grant: {data?.players?.[nickname]?.grant}
-      <p />
+      <button onClick={onEndClick}>게임 종료</button>
+
+      <div className="info-container">
+        {/* 유저 정보 */}
+        <div className="info-box user-info">
+          <h3>👤 User</h3>
+          <p>닉네임: {nickname}</p>
+          <p>정확도: {data?.players?.[nickname]?.accuracy}</p>
+          <p>공격 횟수: {data?.players?.[nickname]?.count}</p>
+          <p>체력: {data?.players?.[nickname]?.hp}</p>
+          <p>타입: {data?.players?.[nickname]?.type}</p>
+          <p>권한: {data?.players?.[nickname]?.grant}</p>
+        </div>
+
+        {/* 몬스터 정보 */}
+        <div className="info-box monster-info">
+          <h3>👾 Monster</h3>
+          <p>이름: {data?.monster?.name || "N/A"}</p>
+          <p>공격력: {data?.monster?.damage || "N/A"}</p>
+          <p>체력: {data?.monster?.hp || "N/A"}</p>
+        </div>
+      </div>
     </div>
   );
 };

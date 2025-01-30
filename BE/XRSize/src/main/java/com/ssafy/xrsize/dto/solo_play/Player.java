@@ -22,7 +22,12 @@ public class Player {
     // WAIT, UNREADY, READY, INGAME, RESULT
     private String status = "WAIT";
     // 방에 대한 플레이어의 권한
+    // MANAGER, PARTICIPANTS
     private String grant;
+    // 공/방 성공 실패 여부
+    private boolean isSuccess;
+    // 데미지
+    private int damage;
 
     @Override
     public String toString() {

@@ -1,5 +1,6 @@
 package com.ssafy.xrsize.service.solo_play;
 
+import com.ssafy.xrsize.dto.solo_play.Monster;
 import com.ssafy.xrsize.dto.solo_play.Player;
 import com.ssafy.xrsize.dto.solo_play.RoomStatus;
 import org.springframework.stereotype.Service;
@@ -85,5 +86,60 @@ public class WebSocketService {
     }
     
     // 데미지 계산
-    public void CalculateDamage() {}
+    // roomStatus를 받아서 해당 roomStatus의 모든 player를 보고, 공/방 성공여부를 결정한 다음 반영.
+    public void calculateDamage(String roomId) {
+        RoomStatus roomStatus = rooms.get(roomId);
+
+        // 1) STAGE 모드 데미지 계산
+        for(Player player : roomStatus.getPlayers().values()) {
+            int acc = player.getAccuracy();
+            Monster monster = roomStatus.getMonster();
+            // 커스텀 정확도 60. 성공/실패 여부 판단은 추후 조율 예정.
+            if(acc < 60) {
+                player.setSuccess(false);
+                if("DEFENSE".equals(player.getType())) {
+                    // 방어 실패 했을 시, 몬스터 공격력 만큼 hp 감소
+                    player.setHp(player.getHp() - monster.getDamage());
+                    // 유저 체력이 0이하로 내려갔을 시, 게임 끝.
+                    if(player.getHp() <= 0) {
+                        player.setHp(0);
+                        roomStatus.setStatus("RESULT");
+                    }
+                } else {
+                    // 공격 실패 시, 데미지 0
+                    player.setDamage(0);
+                }
+            } else {
+                System.out.println("공격/방어 성공! : " + player);
+                player.setSuccess(true);
+
+                // 방어면 그냥 넘김
+                if("DEFENSE".equals(player.getType())) return;
+
+                // 공격이면 계산
+                player.setDamage(acc * 6);
+                // 공격력만큼 hp 감소
+                monster.setHp(monster.getHp() - (acc * 5));
+
+                // 현재는 1번 몬스터의 hp가 0 이하가되면 바로 게임이 끝남.
+                // 추가적으로 3번 몬스터까지 확장해야 함.
+                // 생각) roomStatus에 pase를 넣고 pase가 3인지 아닌지를 넣으면 될듯?
+                if(monster.getHp() <= 0) {
+                    monster.setHp(0);
+                    roomStatus.setStatus("RESULT");
+                }
+            }
+        }
+
+        // 2) MULTI 데미지 계산
+
+    }
+
+    // 게임 종료
+    public void endGame(String roomId) {
+        RoomStatus roomStatus = rooms.get(roomId);
+
+        // 게임 종료 후, 결과 화면상태로 바꿔주기 위해서 RESULT로 status를 업데이트 해줌.
+        roomStatus.setStatus("RESULT");
+    }
 }

@@ -1,13 +1,16 @@
 package com.ssafy.xrsize.controller.solo_play;
 
+import com.ssafy.xrsize.dto.solo_play.Monster;
 import com.ssafy.xrsize.dto.solo_play.Player;
 import com.ssafy.xrsize.dto.solo_play.RoomStatus;
+import com.ssafy.xrsize.service.GameScheduler;
 import com.ssafy.xrsize.service.solo_play.WebSocketService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.task.TaskExecutor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.SendTo;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -34,7 +37,7 @@ public class WebSocketController {
 
     private final SimpMessagingTemplate simpMessagingTemplate;
     private final WebSocketService socketService;
-    private final ExecutorService executorService = Executors.newFixedThreadPool(10);
+    private final GameScheduler gameScheduler;
 
     @EventListener
     public void handleWebSocketDisconnect(SessionDisconnectEvent event) {
@@ -45,7 +48,9 @@ public class WebSocketController {
 
         // 연결 종료 시 sessionId에 해당하는 플레이어 데이터 정리
         socketService.removePlayerBySessionId(sessionId);
+        Map<String, Player> players = socketService.getPlayers();
         System.out.println("Removed player with sessionId: " + sessionId);
+        System.out.println("current users: " + players);
     }
 
     // 웹소켓 연결 시
@@ -76,7 +81,7 @@ public class WebSocketController {
                     .body("Player not found. Please try again.");
         }
 
-        System.out.println("try join game: " + roomId + " " + nickname);
+        System.out.println("try join game: " + roomId + " nickname: " + nickname);
         System.out.println(player);
 
         // 싱글 플레이 기준 방 생성자는 항상 MANAGER 임
@@ -94,44 +99,32 @@ public class WebSocketController {
 
         // 게임을 시작하기 위한 초기 게임값으로 세팅
         socketService.SetFirstType(roomId);
-        socketService.getRooms().get(roomId).setStatus("INGAME");
+        RoomStatus roomStatus = socketService.getRooms().get(roomId);
+        roomStatus.setMonster(new Monster());
+        roomStatus.setStatus("INGAME");
+        gameScheduler.startGameScheduler(roomId, roomStatus);
 
         simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", "game start");
     }
 
-    // 게임 세션 시작 후 game status 정기 업데이트 (현재는 시간만. 0123 승훈)
-    // 주기적으로 게임 상태 업데이트 브로드캐스트
-    @Scheduled(fixedRate = 1000) // 1초마다 실행
-    public void gameStatus() {
-        socketService.getRooms().forEach((roomId, roomStatus) -> {
-            if ("INGAME".equals(roomStatus.getStatus())) {
-                executorService.submit(() -> updateStatus(roomId, roomStatus));
-            }
-        });
+    // 정확도 수신
+    @MessageMapping("/game/solo/{roomId}/acc")
+    public void listenAccuracy(@DestinationVariable String roomId, Map<String, Object> request) {
+        String nickname = (String) request.get("nickname");
+        int acc = (int) request.get("accuracy");
+
+        RoomStatus roomStatus = socketService.getRooms().get(roomId);
+        Player player = roomStatus.getPlayers().get(nickname);
+        player.setAccuracy(acc);
     }
 
-    public void updateStatus(String roomId, RoomStatus roomStatus) {
-        Map<String, Object> response = new HashMap<>();
-        
-        // 방이 대기 상태이면 증가 시키지 않음. 인게임 일 때만 증가시킴
-        response.put("status", roomStatus);
+    // 게임 끝내기
+    @MessageMapping("/game/solo/{roomId}/end")
+    public void endGame(@DestinationVariable String roomId) {
+        // result로 업데이트
+        socketService.endGame(roomId);
+        // 해당 roomId로 log에서 긁어와서 결과 다시 유저에게 보내주는 로직 필요.
 
-        // 타이머 감소
-        if (roomStatus.getActionTime() > 0) {
-            roomStatus.setActionTime(roomStatus.getActionTime() - 1);
-            // 전체 소요 시간 증가
-            roomStatus.setSpendTime(roomStatus.getSpendTime() + 1);
-        } else {
-            // 30초 마다 공/방을 바꿔줘야 함.
-            socketService.ChangePlayerType(roomId);
-            // 추가로, 30초 는 1턴을 의미하기 때문에 데미지 계산을 하고 반영해 줘야 함.
-            socketService.CalculateDamage();
-
-            roomStatus.setActionTime(30); // 시간이 0이 되면 다시 초기화
-        }
-
-        // 클라이언트로 메시지 전송
-        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
-        System.out.println("Broadcasting time for Room " + roomId + ": " + roomStatus);
     }
+
 }

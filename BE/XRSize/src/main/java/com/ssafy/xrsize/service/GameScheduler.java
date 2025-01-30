@@ -1,0 +1,75 @@
+package com.ssafy.xrsize.service;
+
+import com.ssafy.xrsize.dto.solo_play.RoomStatus;
+import com.ssafy.xrsize.service.solo_play.WebSocketService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.stereotype.Service;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.*;
+
+@Service
+@RequiredArgsConstructor
+public class GameScheduler {
+    private final WebSocketService socketService;
+    private final SimpMessagingTemplate simpMessagingTemplate;
+    private final Map<String, ScheduledFuture<?>> roomSchedulers = new ConcurrentHashMap<>();
+    private final ScheduledExecutorService scheduledExecutorService = Executors.newScheduledThreadPool(10);
+
+    // ✅ 게임 시작 시 특정 roomId에 대한 스케줄 실행
+    public void startGameScheduler(String roomId, RoomStatus roomStatus) {
+        if (roomSchedulers.containsKey(roomId)) {
+            return; // 이미 스케줄링 중이라면 중복 실행 방지
+        }
+
+        ScheduledFuture<?> scheduledTask = scheduledExecutorService.scheduleAtFixedRate(() -> {
+            if (!"INGAME".equals(roomStatus.getStatus())) {
+                stopGameScheduler(roomId, roomStatus);
+                return; // 게임이 종료되면 스케줄 종료
+            }
+            updateStatus(roomId, roomStatus);
+        }, 0, 1, TimeUnit.SECONDS);
+
+        roomSchedulers.put(roomId, scheduledTask);
+    }
+
+    // ✅ 특정 roomId의 스케줄 중단
+    public void stopGameScheduler(String roomId, RoomStatus roomStatus) {
+        // 게임 종료 시 RESULT로 업데이트 되었음을 마지막으로 알려주기 위해서 송신 준비
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", roomStatus);
+        // 클라이언트로 메시지 전송
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+        System.out.println("Result for Room " + roomId + ": " + roomStatus);
+        // 제거
+        ScheduledFuture<?> scheduledTask = roomSchedulers.remove(roomId);
+        if (scheduledTask != null) {
+            scheduledTask.cancel(false); // 실행 중인 작업을 즉시 취소하지 않고 안전하게 종료
+        }
+    }
+
+    public void updateStatus(String roomId, RoomStatus roomStatus) {
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", roomStatus);
+
+        // 타이머 감소
+        if (roomStatus.getActionTime() > 0) {
+            roomStatus.setActionTime(roomStatus.getActionTime() - 1);
+            // 전체 소요 시간 증가
+            roomStatus.setSpendTime(roomStatus.getSpendTime() + 1);
+        } else {
+            // 추가로, 30초 는 1턴을 의미하기 때문에 데미지 계산을 하고 반영해 줘야 함
+            socketService.calculateDamage(roomId);
+
+            roomStatus.setActionTime(30); // 시간이 0이 되면 다시 초기화
+            // 30초 마다 공/방을 바꿔줘야 함.
+            socketService.ChangePlayerType(roomId);
+        }
+
+        // 클라이언트로 메시지 전송
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+        System.out.println("Broadcasting time for Room " + roomId + ": " + roomStatus);
+    }
+}
