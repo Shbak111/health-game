@@ -1,0 +1,23 @@
+package com.ssafy.xrsize.dto;
+
+import com.ssafy.xrsize.entity.User;
+import lombok.Builder;
+import lombok.Getter;
+
+@Getter
+@Builder
+public class SignUpResDto {
+    private Long id;
+    private String loginId;
+    private String nickname;
+    private Integer characterImg;
+    
+    public static SignUpResDto from(User user) {
+        return SignUpResDto.builder()
+                .id(user.getId())
+                .loginId(user.getLoginId())
+                .nickname(user.getNickname())
+                .characterImg(user.getCharacterImg())
+                .build();
+    }
+} 

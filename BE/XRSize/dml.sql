@@ -60,8 +60,8 @@ INSERT INTO actions (type, calorie) VALUES
 ('Running', 15),
 ('Squats', 12);
 
--- 솔로플레이 로그 테이블 데이터 삽입
-INSERT INTO solo_logs (user_id, room_id, difficulty, accuracy, count, hp, action_id, damage, type) VALUES
+-- 스테이지 플레이 로그 테이블 데이터 삽입
+INSERT INTO stage_logs (user_id, room_id, difficulty, accuracy, count, hp, action_id, damage, type) VALUES
 (1, 1, 1, 85.5, 50, 100, 1, 500, 'ATTACK'),
 (2, 2, 2, 90.0, 60, 120, 2, 600, 'ATTACK'),
 (3, 3, 3, 70.0, 40, 80, 3, 300, 'DEFEND');
