@@ -1,4 +1,4 @@
-package com.ssafy.xrsize.controller;
+package com.ssafy.xrsize.controller.user;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,7 +13,7 @@ import lombok.RequiredArgsConstructor;
 import com.ssafy.xrsize.config.JwtTokenProvider;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/auth")
 @RequiredArgsConstructor
 public class AuthController {
     private final JwtTokenProvider jwtTokenProvider;
