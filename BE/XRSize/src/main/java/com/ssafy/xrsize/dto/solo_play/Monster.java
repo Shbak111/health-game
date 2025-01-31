@@ -11,8 +11,22 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class Monster {
     private int id;
-    private String name;
-    private int damage;
+    private String name = "DUMMY";
+    private int damage = 100;
+    private int hp = 1000;
     private String standingImg;
+
+    @Override
+    public String toString() {
+        return "Monster{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", damage=" + damage +
+                ", hp=" + hp +
+                ", standingImg='" + standingImg + '\'' +
+                ", attackImg='" + attackImg + '\'' +
+                '}';
+    }
+
     private String attackImg;
 }

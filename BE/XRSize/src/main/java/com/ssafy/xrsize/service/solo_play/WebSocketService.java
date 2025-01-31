@@ -1,35 +1,145 @@
 package com.ssafy.xrsize.service.solo_play;
 
+import com.ssafy.xrsize.dto.solo_play.Monster;
 import com.ssafy.xrsize.dto.solo_play.Player;
 import com.ssafy.xrsize.dto.solo_play.RoomStatus;
 import org.springframework.stereotype.Service;
 
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class WebSocketService {
 
-    private static final ConcurrentHashMap<Integer, RoomStatus> rooms = new ConcurrentHashMap<>();
-
-    public ConcurrentHashMap<Integer, RoomStatus> getRooms() {
+    // 지금 이 부분을 생성자 주입으로 바꿔야 할지 고민 중.
+    private static final ConcurrentHashMap<String, Player> players = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, String> nicknameToSession = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, RoomStatus> rooms = new ConcurrentHashMap<>();
+    
+    public ConcurrentHashMap<String, RoomStatus> getRooms() {
         return rooms;
     }
+    public ConcurrentHashMap<String, Player> getPlayers() {
+        return players;
+    }
 
-    public void SoloGenerateAndjoin(Player player) {
-        // 1. 방 생성
-        int roomId = 100; // db 연결 안되서 아직 임의의 roomID
-        int roomId2 = 201;
+    // 세션 id와 닉네임으로 유저 추가
+    public void addPlayer(String sessionId, String nickname) {
+       Player player = Player.builder().sessionId(sessionId).nickname(nickname).build();
 
-        RoomStatus room = rooms.computeIfAbsent(roomId, id -> RoomStatus.builder().roomId(id).build());
-        RoomStatus room2 = rooms.computeIfAbsent(roomId2, id -> RoomStatus.builder().roomId(id).build());
-        System.out.println("player: " + player);
+       players.put(sessionId, player);
+       nicknameToSession.put(nickname, sessionId);
+    }
+
+    // 닉네임으로 플레이어 조회
+    public Player getPlayerByNickname(String nickname) {
+        String sessionId = nicknameToSession.get(nickname);
+        return players.get(sessionId);
+    }
+
+    // 세션 ID로 플레이어 삭제
+    public void removePlayerBySessionId(String sessionId) {
+        Player player = players.remove(sessionId);
+        if (player != null) {
+            nicknameToSession.remove(player.getNickname());
+            System.out.println("Removed player: " + player.getNickname());
+        }
+    }
+    
+    public void SoloGenerateAndjoin(String roomId, Player player) {
+        // 1.스테이지 모드 방 생성
+        RoomStatus room = rooms.computeIfAbsent(roomId, id -> RoomStatus.builder().roomId(id).actionTime(30).status("WAIT").type("STAGE").build());
         // 2. 해당 방에 플레이어 추가
         room.getPlayers().put(player.getNickname(), player);
-        room2.getPlayers().put(player.getNickname(), player);
         // 3. rooms에 추가
         rooms.put(roomId, room);
-        rooms.put(roomId2, room2);
+    }
 
-        System.out.println(room);
+    // 게임 시작 세팅값으로 세팅 해주는 함수
+    public void SetFirstType(String roomId) {
+        RoomStatus room = rooms.get(roomId);
+        Map<String, Player> players = room.getPlayers();
+
+        for(Player player: players.values()) {
+            if("MANAGER".equals(player.getGrant())){
+                player.setType("ATTACK");
+            } else {
+                player.setType("DEFENSE");
+            }
+
+            player.setHp(1000);
+        }
+    }
+
+    // 게임 중에 30초 마다 호출되어 플레이어 공/방 상태 변경
+    public void ChangePlayerType(String roomId) {
+        RoomStatus room = rooms.get(roomId);
+        Map<String, Player> players = room.getPlayers();
+
+        for(Player player: players.values()) {
+            if("ATTACK".equals(player.getType())){
+                player.setType("DEFENSE");
+            } else {
+                player.setType("ATTACK");
+            }
+        }
+    }
+    
+    // 데미지 계산
+    // roomStatus를 받아서 해당 roomStatus의 모든 player를 보고, 공/방 성공여부를 결정한 다음 반영.
+    public void calculateDamage(String roomId) {
+        RoomStatus roomStatus = rooms.get(roomId);
+
+        // 1) STAGE 모드 데미지 계산
+        for(Player player : roomStatus.getPlayers().values()) {
+            int acc = player.getAccuracy();
+            Monster monster = roomStatus.getMonster();
+            // 커스텀 정확도 60. 성공/실패 여부 판단은 추후 조율 예정.
+            if(acc < 60) {
+                player.setSuccess(false);
+                if("DEFENSE".equals(player.getType())) {
+                    // 방어 실패 했을 시, 몬스터 공격력 만큼 hp 감소
+                    player.setHp(player.getHp() - monster.getDamage());
+                    // 유저 체력이 0이하로 내려갔을 시, 게임 끝.
+                    if(player.getHp() <= 0) {
+                        player.setHp(0);
+                        roomStatus.setStatus("RESULT");
+                    }
+                } else {
+                    // 공격 실패 시, 데미지 0
+                    player.setDamage(0);
+                }
+            } else {
+                System.out.println("공격/방어 성공! : " + player);
+                player.setSuccess(true);
+
+                // 방어면 그냥 넘김
+                if("DEFENSE".equals(player.getType())) return;
+
+                // 공격이면 계산
+                player.setDamage(acc * 6);
+                // 공격력만큼 hp 감소
+                monster.setHp(monster.getHp() - (acc * 5));
+
+                // 현재는 1번 몬스터의 hp가 0 이하가되면 바로 게임이 끝남.
+                // 추가적으로 3번 몬스터까지 확장해야 함.
+                // 생각) roomStatus에 pase를 넣고 pase가 3인지 아닌지를 넣으면 될듯?
+                if(monster.getHp() <= 0) {
+                    monster.setHp(0);
+                    roomStatus.setStatus("RESULT");
+                }
+            }
+        }
+
+        // 2) MULTI 데미지 계산
+
+    }
+
+    // 게임 종료
+    public void endGame(String roomId) {
+        RoomStatus roomStatus = rooms.get(roomId);
+
+        // 게임 종료 후, 결과 화면상태로 바꿔주기 위해서 RESULT로 status를 업데이트 해줌.
+        roomStatus.setStatus("RESULT");
     }
 }

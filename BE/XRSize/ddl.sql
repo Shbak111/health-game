@@ -34,7 +34,7 @@ CREATE TABLE users (
     id INT PRIMARY KEY AUTO_INCREMENT,
     login_id VARCHAR(20) NOT NULL,
     nickname VARCHAR(20) NOT NULL,
-    password VARCHAR(20) NOT NULL,
+    password VARCHAR(100) NOT NULL,
     max_diff INT DEFAULT 0,
     character_img INT NOT NULL,
     guild_id INT DEFAULT NULL,
@@ -108,8 +108,8 @@ CREATE TABLE actions (
     calorie INT NOT NULL
 );
 
--- 솔로플레이 로그 테이블
-CREATE TABLE solo_logs (
+-- 스테이지 플레이 로그 테이블
+CREATE TABLE stage_logs (
     log_id INT PRIMARY KEY AUTO_INCREMENT,
     user_id INT NOT NULL,
     room_id INT NOT NULL,
