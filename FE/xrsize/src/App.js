@@ -7,8 +7,8 @@ function App() {
   return (
       <div className="App">
         <h1>XR Size</h1>
-        {/* <PoseDetection /> */}
-        <WebSocketComponent />
+        <PoseDetection />
+        {/* <WebSocketComponent /> */}
       </div>
   );
 }
