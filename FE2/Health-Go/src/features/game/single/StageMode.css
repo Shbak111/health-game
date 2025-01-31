@@ -1,23 +1,92 @@
 /* 기본 스타일 초기화 */
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
-  
-  html,
-  body {
-    height: 100%;
-    margin: 0;
-    font-family: Arial, sans-serif;
-  }
-  
-  /* 전체 화면 레이아웃 */
-  .StageMode {
-    position: relative;
-    width: 100%;
-    height: 100vh;
-    background: url("../../../assets/backgrounds/basicbackground.png") no-repeat center center;
-    background-size: cover;
-  }
-  
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+/* 전체 화면 레이아웃 */
+.stagemode-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100vh;
+  background: url("../../../assets/backgrounds/basicbackground.png") no-repeat center center;
+  background-size: cover;
+  position: relative;
+}
+
+/* 커스텀 폰트 */
+@font-face {
+  font-family: "BinggraeBold";
+  src: url("../../../assets/fonts/BINGGRAEII-BOLD.TTF") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+
+.stage-selection {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5%;
+  width: 80%;
+}
+
+.stage-mode-card {
+  width: 40%;
+  height: 80vh;
+  background: rgba(255, 255, 255, 0.5); /* 기본 투명도 */
+  border-radius: 3.125rem;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #000;
+  text-align: center;
+  font-family: "BinggraeBold";
+  font-size: 2rem;
+  font-style: normal;
+  font-weight: 300;
+  line-height: 8rem; /* 114.286% */
+  letter-spacing: 0.875rem;
+  cursor: pointer;
+  transition: all 0.3s ease-in-out;
+  position: relative;
+}
+
+/* 호버 시 강조 */
+.stage-mode-card:hover {
+  background: rgba(255, 255, 255, 1); /* 완전히 밝아짐 */
+  transform: scale(1.05);
+}
+
+/* 비호버 상태에서는 다른 카드를 어둡게 */
+.stage-mode-selection:hover .mode-card:not(:hover) {
+  opacity: 0.5;
+}
+
+.description {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  padding: 5px;
+}
+
+
+/* 비활성화된 상태의 카드 스타일 */
+.disabled {
+  opacity: 0.5; /* 흐리게 표시 */
+  cursor: not-allowed; /* 클릭 불가능한 커서 스타일 */
+  pointer-events: none; /* 클릭 이벤트 막기 */
+}
