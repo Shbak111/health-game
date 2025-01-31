@@ -1,8 +1,24 @@
+#깃에 올리지 않을 정보
+
 # Python
 __pycache__/
 *.py[cod]
 *$py.class
+*.so
 
-# Media files
-data/videos/
-data/gifs/
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Data files
+data/videos/*
+data/gifs/*
+!data/videos/.gitkeep
+!data/gifs/.gitkeep
+
+# IDE
+.vscode/
+.idea/

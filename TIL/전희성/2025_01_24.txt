@@ -1,0 +1,4 @@
+스크럼 주관
+web 화면에 mediapipe 화면 출력
+정확도 진리값 학습 모델 변경
+mediapipe 탐지 시 gpu 가속 설정
