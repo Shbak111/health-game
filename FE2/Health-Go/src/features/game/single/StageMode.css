@@ -34,7 +34,22 @@ body {
   font-style: normal;
 }
 
+/* 스테이지 모드 타이틀 */
+.stage-mode-title {
+  border: solid black 3px;
+  border-radius:1cap;
+  background-color: black;
+  color: white;
+  font-family: "BinggraeBold";
+  font-size: 2.5rem;
+  width: 30%;
+  height: 10%;
+  text-align: center;
+  align-content: center;
+  margin-bottom: 1.5%;
+}
 
+/* 난이도 선택 카드 간 css */
 .stage-selection {
   display: flex;
   justify-content: center;
@@ -43,6 +58,7 @@ body {
   width: 80%;
 }
 
+/* 난이도 선택 카드 내부 */
 .stage-mode-card {
   width: 40%;
   height: 80vh;
@@ -66,6 +82,7 @@ body {
   position: relative;
 }
 
+
 /* 호버 시 강조 */
 .stage-mode-card:hover {
   background: rgba(255, 255, 255, 1); /* 완전히 밝아짐 */
@@ -77,12 +94,58 @@ body {
   opacity: 0.5;
 }
 
+/* 난이도 이름(Easy, Normal, Hard) */
+.stage-mode-card h2 {
+  font-size: 3rem;
+  position: absolute;
+  top: 10%;
+}
+
+/* 난이도 선택 본문 */
+.stage-mode-card p {
+  margin-bottom: 10%;
+}
+
+.stage-mode-card ul {
+  text-align: left;
+  padding-left: 3%;
+}
+
+
+/* "Play!" 버튼 */
+.stage-play-button {
+  position: absolute;
+  bottom: 15%;
+  font-family: "BinggraeBold";
+  display: none;
+  font-size: 3rem;
+  font-weight: bold;
+  color: blue;
+  margin-top: 20px;
+}
+
+.stage-mode-card:hover .stage-play-button {
+  display: block;
+}
+
+/* 난이도 선택 설명 줄간격 조정 */
 .description {
   font-size: 1.5rem;
   line-height: 1.2;
-  padding: 5px;
+  padding: 2rem;
 }
 
+/* 자물쇠 위치 */
+.stage-lock {
+  position: absolute;
+  bottom: 10%;
+  
+}
+
+/* 자물쇠 크기 조정 */
+.stage-lock-icon {
+  width: 20%;
+}
 
 /* 비활성화된 상태의 카드 스타일 */
 .disabled {
