@@ -18,8 +18,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
+    // 인증없이 접근 가능한 경로
     private static final String[] AUTH_WHITELIST = {
-        "/api/user/**",
+        "/api/user/",
+        "/api/user/login/",
         "/v2/api-docs",
         "/v3/api-docs/**",
         "/configuration/ui",
@@ -34,8 +36,10 @@ public class SecurityConfig {
         "/h2/**"
     };
 
+    // JWT 토큰 제공
     private final JwtTokenProvider jwtTokenProvider;
 
+    // SecurityFilterChain 설정
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http

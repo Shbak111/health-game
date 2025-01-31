@@ -17,6 +17,8 @@ import org.slf4j.LoggerFactory;
 import com.ssafy.xrsize.repository.UserRepository;
 import com.ssafy.xrsize.entity.User;
 import org.springframework.security.core.userdetails.UserDetails;
+import com.ssafy.xrsize.exception.XRSizeCustomException;
+import com.ssafy.xrsize.exception.XRSizeErrorCode;
 
 @RequiredArgsConstructor
 @Component
@@ -105,7 +107,7 @@ public class JwtTokenProvider {
                     .getSubject();
         } catch (Exception e) {
             logger.error("Failed to get user information from token: {}", e.getMessage());
-            throw new IllegalArgumentException("Invalid token");
+            throw new XRSizeCustomException(XRSizeErrorCode.INVALID_TOKEN);
         }
     }
 
@@ -121,12 +123,15 @@ public class JwtTokenProvider {
     // 토큰의 유효성 + 만료일자 확인
     public boolean validateToken(String jwtToken) {
         try {
+            // 토큰 파싱 시도
             Jwts.parser()
-                    .verifyWith(Keys.hmacShaKeyFor(secretKey.getBytes()))
-                    .build()
-                    .parseSignedClaims(jwtToken);
+                .verifyWith(Keys.hmacShaKeyFor(secretKey.getBytes()))
+                .build()
+                .parseSignedClaims(jwtToken);
             return true;
         } catch (Exception e) {
+            // 구체적인 예외 로깅
+            logger.error("Token validation failed: {}", e.getMessage());
             return false;
         }
     }
@@ -135,6 +140,7 @@ public class JwtTokenProvider {
         return refreshTokenValidTime;
     }
 
+    // 토큰 만료 확인
     public boolean isTokenExpired(String token) {
         try {
             var claims = Jwts.parser()
@@ -142,8 +148,16 @@ public class JwtTokenProvider {
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
-            return claims.getExpiration().before(new Date());
+            
+            // 현재 시간과 만료 시간 비교
+            Date now = new Date();
+            Date expiration = claims.getExpiration();
+            
+            logger.debug("Token expiration: {}, Current time: {}", expiration, now);
+            
+            return expiration.before(now);
         } catch (Exception e) {
+            logger.error("Token expiration check failed: {}", e.getMessage());
             return true;
         }
     }

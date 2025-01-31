@@ -14,7 +14,8 @@ import com.ssafy.xrsize.dto.LoginResDto;
 import com.ssafy.xrsize.dto.SignUpResDto;
 import com.ssafy.xrsize.dto.UserUpdateReqDto;
 import com.ssafy.xrsize.util.SecurityUtil;
-
+import com.ssafy.xrsize.exception.XRSizeCustomException;
+import com.ssafy.xrsize.exception.XRSizeErrorCode;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/user")
@@ -40,23 +41,29 @@ public class UserController {
         return userService.refreshAccessToken(request);
     }
 
-    @PostMapping("/logout")
+    @PostMapping("/logout/")
     @ResponseStatus(HttpStatus.OK)
     public void logout(HttpServletRequest request, HttpServletResponse response) throws Exception {
         userService.logout(request, response);
     }
 
-    @DeleteMapping("/")
+    @DeleteMapping("/{loginId}/")
     @ResponseStatus(HttpStatus.OK)
-    public void deleteUser() throws Exception {
-        String loginId = SecurityUtil.getLoginUserId();
+    public void deleteUser(@PathVariable String loginId) throws Exception {
+        String currentLoginId = SecurityUtil.getLoginUserId();
+        if (!currentLoginId.equals(loginId)) {
+            throw new XRSizeCustomException(XRSizeErrorCode.INVALID_ACCESS);
+        }
         userService.deleteUser(loginId);
     }
 
-    @PutMapping("/")
+    @PutMapping("/{loginId}/")
     @ResponseStatus(HttpStatus.OK)
-    public void updateUser(@Valid @RequestBody UserUpdateReqDto userUpdateReqDto) throws Exception {
-        String loginId = SecurityUtil.getLoginUserId();
+    public void updateUser(@PathVariable String loginId, @Valid @RequestBody UserUpdateReqDto userUpdateReqDto) throws Exception {
+        String currentLoginId = SecurityUtil.getLoginUserId();
+        if (!currentLoginId.equals(loginId)) {
+            throw new XRSizeCustomException(XRSizeErrorCode.INVALID_ACCESS);
+        }
         userService.updateUser(loginId, userUpdateReqDto);
     }
 }

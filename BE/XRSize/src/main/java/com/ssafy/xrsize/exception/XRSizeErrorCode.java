@@ -2,7 +2,6 @@ package com.ssafy.xrsize.exception;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import org.springframework.http.HttpStatus;
 
 /**
  * 커스텀 에러코드를 위한 enum
@@ -22,6 +21,7 @@ public enum XRSizeErrorCode {
     REFRESH_TOKEN_NOT_FOUND(401, "T001", "리프레시 토큰이 없습니다."),
     INVALID_REFRESH_TOKEN(401, "T002", "유효하지 않은 리프레시 토큰입니다."),
     TOKEN_EXPIRED(401, "T003", "만료된 토큰입니다."),
+    INVALID_TOKEN(401, "T004", "유효하지 않은 토큰입니다."),
     
     // 검증 관련 에러 (400-499)
     INVALID_INPUT_VALUE(400, "V001", "잘못된 입력값입니다."),
@@ -30,7 +30,10 @@ public enum XRSizeErrorCode {
     INTERNAL_SERVER_ERROR(500, "S001", "서버 내부 오류가 발생했습니다."),
 
     // 닉네임 관련 에러 (400-499)
-    DUPLICATE_NICKNAME(HttpStatus.CONFLICT, "이미 사용 중인 닉네임입니다.");
+    DUPLICATE_NICKNAME(409, "N001", "이미 사용 중인 닉네임입니다."),
+
+    // 권한 관련 에러 (400-499)
+    INVALID_ACCESS(403, "A001", "접근 권한이 없습니다.");
 
     private final int status;
     private final String code;

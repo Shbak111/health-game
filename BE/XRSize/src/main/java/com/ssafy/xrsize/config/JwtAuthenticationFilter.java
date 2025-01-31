@@ -28,28 +28,31 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String token = jwtTokenProvider.resolveToken(request);
             
             if (token != null) {
+                // 토큰 검증
+                if (!jwtTokenProvider.validateToken(token)) {
+                    logger.error("Invalid JWT token");
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.getWriter().write("Invalid token");
+                    return;
+                }
+                
+                // 토큰 만료 확인
                 if (jwtTokenProvider.isTokenExpired(token)) {
-                    logger.debug("Expired JWT token");
+                    logger.error("Expired JWT token");
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     response.getWriter().write("Token has expired");
                     return;
                 }
                 
-                if (jwtTokenProvider.validateToken(token)) {
-                    Authentication authentication = jwtTokenProvider.getAuthentication(token);
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
-                }
+                Authentication authentication = jwtTokenProvider.getAuthentication(token);
+                SecurityContextHolder.getContext().setAuthentication(authentication);
             }
             chain.doFilter(request, response);
             
-        } catch (IllegalArgumentException e) {
-            logger.error("Unable to get JWT Token", e);
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.getWriter().write("Invalid token");
         } catch (Exception e) {
-            logger.error("JWT Authentication failed", e);
-            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            response.getWriter().write("Authentication failed");
+            logger.error("JWT Authentication failed: {}", e.getMessage());
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.getWriter().write("Authentication failed: " + e.getMessage());
         }
     }
 
