@@ -12,12 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 @EnableAspectJAutoProxy
 @RestController
 public class XrSizeApplication {
-
-	@GetMapping("/")
-	public String home() {
-		return "hi";
-	}
-
 	public static void main(String[] args) {
 		SpringApplication.run(XrSizeApplication.class, args);
 	}

@@ -10,24 +10,39 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Player {
+    private String sessionId;
     private String nickname;
+    // 공격 방어 타입
     private String type = "";
     private int hp = 1000;
     private int accuracy = 0;
+    // 현재 운동 고유 id
     private int currentAction = -1;
     private int count = 0;
-    private String status;
+    // WAIT, UNREADY, READY, INGAME, RESULT
+    private String status = "WAIT";
+    // 방에 대한 플레이어의 권한
+    // MANAGER, PARTICIPANTS
+    private String grant;
+    // 공/방 성공 실패 여부
+    private boolean isSuccess;
+    // 데미지
+    private int damage;
 
     @Override
     public String toString() {
         return "Player{" +
-                "nickname='" + nickname + '\'' +
+                "sessionId='" + sessionId + '\'' +
+                ", nickname='" + nickname + '\'' +
                 ", type='" + type + '\'' +
                 ", hp=" + hp +
                 ", accuracy=" + accuracy +
                 ", currentAction=" + currentAction +
                 ", count=" + count +
                 ", status='" + status + '\'' +
+                ", grant='" + grant + '\'' +
+                ", isSuccess=" + isSuccess +
+                ", damage=" + damage +
                 '}';
     }
 }
