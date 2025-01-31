@@ -41,6 +41,8 @@ public class Player {
                 ", count=" + count +
                 ", status='" + status + '\'' +
                 ", grant='" + grant + '\'' +
+                ", isSuccess=" + isSuccess +
+                ", damage=" + damage +
                 '}';
     }
 }

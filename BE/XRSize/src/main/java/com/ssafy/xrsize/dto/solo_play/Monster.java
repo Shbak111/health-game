@@ -15,5 +15,18 @@ public class Monster {
     private int damage = 100;
     private int hp = 1000;
     private String standingImg;
+
+    @Override
+    public String toString() {
+        return "Monster{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", damage=" + damage +
+                ", hp=" + hp +
+                ", standingImg='" + standingImg + '\'' +
+                ", attackImg='" + attackImg + '\'' +
+                '}';
+    }
+
     private String attackImg;
 }
