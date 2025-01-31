@@ -1,0 +1,61 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "패션근육",
+      "login_id": "fashionmuscle",
+      "password": "ssafy123!",
+      "character_img": "/src/assets/images/character/man1.png",
+      "guild_name": "부울경2반",
+      "multi_rank": "GOLD 3",
+      "multi_win": 10,
+      "multi_lose": 2,
+      "multi_point": 1200,
+      "accuracy": 91,
+      "stage_progress": "HARD",
+      "challenge_rank": "1,561,552(13위)",
+      "created_at": "2025-01-27",
+      "updated_at": "2025-01-27",
+      "refreshtoken": "",
+      "max_diff": "HARD"
+    },
+    {
+      "id": 2,
+      "name": "뉴비입니다",
+      "login_id": "iamnewbie",
+      "password": "ssafy123!",
+      "character_img": "/src/assets/images/character/woman1.png",
+      "guild_name": "초보자길드",
+      "multi_rank": "SILVER 1",
+      "multi_win": 5,
+      "multi_lose": 7,
+      "multi_point": 800,
+      "accuracy": 85,
+      "stage_progress": "NORMAL",
+      "challenge_rank": "2,034,127(25위)",
+      "created_at": "2025-01-27",
+      "updated_at": "2025-01-27",
+      "refreshtoken": "",
+      "max_diff": "NORMAL"
+    },
+    {
+      "id": 3,
+      "name": "개고수",
+      "login_id": "gaegosu",
+      "password": "ssafy123!",
+      "character_img": "/src/assets/images/character/man2.png",
+      "guild_name": "챌린지마스터",
+      "multi_rank": "PLATINUM 2",
+      "multi_win": 20,
+      "multi_lose": 3,
+      "multi_point": 1500,
+      "accuracy": 95,
+      "stage_progress": "EASY",
+      "challenge_rank": "305,621(3위)",
+      "created_at": "2025-01-27",
+      "updated_at": "2025-01-27",
+      "refreshtoken": "",
+      "max_diff": "EASY"
+    }
+  ]
+}
