@@ -1,16 +1,38 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { loginUser } from "../../auth/authSlice";
 import "./Login.css";
 
 const Login = () => {
-  const navigate = useNavigate(); // useNavigate 훅 사용
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  
+  // Redux 상태에서 로그인 로딩/에러 상태 가져오기
+  const { loading, error } = useSelector((state) => state.auth);
 
-  const handleMain = (e) => {
+  // 로그인 입력 데이터 상태
+  const [formData, setFormData] = useState({ loginId: "", password: "" });
+
+  // 입력값 변경 핸들러
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  // 로그인 버튼 클릭 시 처리
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    navigate("/main");
-  }
+    
+    const response = await dispatch(loginUser(formData));
 
+    if (response.meta.requestStatus === "fulfilled") {
+      navigate("/main"); // 로그인 성공 시 메인 페이지로 이동
+    }
+  };
+
+  // 회원가입 페이지 이동
   const handleSignup = () => {
-    navigate("/signup"); // '/signup' 페이지로 이동
+    navigate("/signup");
   };
 
   return (
@@ -28,17 +50,30 @@ const Login = () => {
             갑니다 헬스장
           </h1>
         </div>
-        <form className="login-form" onClick={handleMain}>
-          <input type="text" placeholder="아이디" className="login-input" />
+        
+        <form className="login-form" onSubmit={handleSubmit}>
+          <input
+            type="text"
+            name="loginId"
+            placeholder="아이디"
+            className="login-input"
+            value={formData.loginId}
+            onChange={handleChange}
+          />
           <input
             type="password"
+            name="password"
             placeholder="비밀번호"
             className="login-input"
+            value={formData.password}
+            onChange={handleChange}
           />
-          <button type="submit" className="login-button">
-            로그인
+          <button type="submit" className="login-button" disabled={loading}>
+            {loading ? "로그인 중..." : "로그인"}
           </button>
+          {error && <p className="error-message">{error}</p>}
         </form>
+
         <div className="login-footer">
           <span>or</span>
           <button className="signup-button" onClick={handleSignup}>
