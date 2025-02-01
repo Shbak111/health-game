@@ -11,7 +11,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import com.ssafy.xrsize.repository.UserRepository;
-import com.ssafy.xrsize.service.CustomUserDetailsService;
+import com.ssafy.xrsize.service.user.CustomUserDetailsService;
+
 import lombok.RequiredArgsConstructor;
 
 @Configuration
@@ -19,8 +20,8 @@ import lombok.RequiredArgsConstructor;
 public class SecurityConfig {
 
     private static final String[] AUTH_WHITELIST = {
-            "/user/",
-            "/user/session/",
+            "/user",
+            "/user/session",
             "/v2/api-docs",
             "/v3/api-docs/**",
             "/configuration/ui",
@@ -35,7 +36,7 @@ public class SecurityConfig {
             "/h2/**",
             "/ws/**",
             "/room/**",
-
+            "/user/signup/**",
     };
 
     private final JwtTokenProvider jwtTokenProvider;
