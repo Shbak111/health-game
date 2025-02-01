@@ -4,6 +4,8 @@ import * as ReactDOM from 'react-dom/client';
 import * as React from 'react';
 import {createBrowserRouter, RouterProvider} from 'react-router-dom';
 import "./app/index.css";
+import { Provider } from "react-redux";
+import store from "./app/store.js"; // Redux store 추가
 import App from './app/App.jsx'
 import Login from './features/auth/login/Login.jsx';
 import Signup from './features/auth/signup/Signup.jsx'; 
@@ -16,6 +18,7 @@ import Profile from './features/auth/profile/Profile.jsx';
 import CameraSetting from './features/main/CameraSetting.jsx';
 import StageMode from './features/game/single/StageMode.jsx';
 import ChallengeMode from './features/game/single/ChallengeMode.jsx';
+
 
 const router = createBrowserRouter([
   {
@@ -70,9 +73,11 @@ const router = createBrowserRouter([
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <RouterProvider router={router} />
-    {/* <App /> */}
+    <Provider store={store}>
+      <RouterProvider router={router} />
+    </Provider>
   </React.StrictMode>
+  
 )
 
 // createRoot(document.getElementById('root')).render(

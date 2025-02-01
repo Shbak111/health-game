@@ -36,8 +36,9 @@ public class User extends BaseTimeEntity implements Serializable {
     @Column(name = "character_img", nullable = false)
     private Integer characterImg;
 
-    @Column(name = "guild_id")
-    private Integer guildId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "guild_id")
+    private Guild guild;
 
     @Column(name = "multi_win")
     @Builder.Default

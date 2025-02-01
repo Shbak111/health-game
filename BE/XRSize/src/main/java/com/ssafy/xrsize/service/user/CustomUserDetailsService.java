@@ -1,4 +1,4 @@
-package com.ssafy.xrsize.service;
+package com.ssafy.xrsize.service.user;
 
 import com.ssafy.xrsize.repository.UserRepository;
 import com.ssafy.xrsize.config.UserDetailsImpl;
