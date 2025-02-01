@@ -18,6 +18,7 @@ import Profile from './features/auth/profile/Profile.jsx';
 import CameraSetting from './features/main/CameraSetting.jsx';
 import StageMode from './features/game/single/StageMode.jsx';
 import ChallengeMode from './features/game/single/ChallengeMode.jsx';
+import SingleGamePlay from './features/game/single/SingleGamePlay.jsx';
 
 
 const router = createBrowserRouter([
@@ -68,6 +69,10 @@ const router = createBrowserRouter([
   {
     path:'/challenge-mode',  // 챌린지 모드 페이지
     element: <ChallengeMode />
+  },
+  {
+    path:'/singlegameplay', // 싱글 플레이 게임 화면
+    element: <SingleGamePlay />
   }
 ])
 

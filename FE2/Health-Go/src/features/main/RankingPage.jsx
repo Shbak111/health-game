@@ -9,6 +9,8 @@ const multiplayRankingData = dummy.multiplayRankingData
 const RankingPage = () => {
 
   // 점수를 기준으로 내림차순 정렬 후 rank 부여
+  // sort : 내림차순 정렬
+  // map : 정렬 후 순위 부여
   const challengeRanking = challengeRankingData
     .sort((a, b) => b.score - a.score)
     .map((player, index) => ({ rank: index + 1, ...player }));
@@ -20,10 +22,15 @@ const RankingPage = () => {
   const [challengePage, setChallengePage] = useState(0);
   const [multiplayerPage, setMultiplayerPage] = useState(0);
 
+  // 한 페이지 당 나오는 랭킹 개수
   const itemsPerPage = 5;
+
+  // 전체 페이지 개수
   const challengeTotalPages = Math.ceil(challengeRanking.length / itemsPerPage);
   const multiplayerTotalPages = Math.ceil(multiplayerRanking.length / itemsPerPage);
 
+
+  // 페이지에 보여지는 랭킹 인덱스
   const challengeDisplayed = challengeRanking.slice(
     challengePage * itemsPerPage,
     (challengePage + 1) * itemsPerPage

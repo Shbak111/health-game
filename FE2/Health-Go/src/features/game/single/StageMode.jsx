@@ -52,7 +52,7 @@ const StageMode = () => {
           className={`stage-mode-card challenge-mode description ${!isEasyCleared ? "disabled" : ""}`}
           onClick={() => {
             if (isEasyCleared) {
-              navigate("/stage-mode");
+              navigate("/singlegameplay");
               handleNormalClear(); // Normal 클리어 처리
             }
           }}
