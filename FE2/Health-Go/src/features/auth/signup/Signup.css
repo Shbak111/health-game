@@ -32,10 +32,10 @@
     padding: 30px;
     box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.25);
     width: 738px; /* 로그인과 동일 */
-    height: 622px; /* 필요에 따라 높이 조정 */
+    height: 700px; /* 필요에 따라 높이 조정 */
     text-align: center;
     justify-content: center;
-    align-items: center;
+    align-items: stretch;
     display: flex;
     flex-direction: column;
   }
@@ -47,7 +47,8 @@
     justify-content: flex-start;
     gap: 10px;
     position: relative;
-    right: 20px;
+    right: 0px;
+    left: 120px;
   }
   
   .signup-header img {

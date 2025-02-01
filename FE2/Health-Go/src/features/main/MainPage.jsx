@@ -1,6 +1,8 @@
 // import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useDispatch } from "react-redux"; // Redux 사용
+import { logoutUser } from "../auth/authSlice"; // 로그아웃 액션 가져오기
 import './MainPage.css';
 import cameraIcon from '../../assets/images/cameraicon.png';
 import profileIcon from '../../assets/images/profileicon.png';
@@ -17,6 +19,7 @@ import loudIcon from '../../assets/images/loudicon.png';
 
 const MainPage = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch(); // Redux 디스패치 선언
 
   const [isVolumeModalOpen, setIsVolumeModalOpen] = useState(false);
 
@@ -58,11 +61,14 @@ const MainPage = () => {
     setVolume(event.target.value);
   };
 
-  // 로그아웃 후 시작 페이지로 이동동
+  // 로그아웃 후 시작 페이지로 이동
   const handleLogout = () => {
-    // 로그아웃 로직 작성 필요
-
-    navigate("/");
+    dispatch(logoutUser()); // Redux에서 로그아웃 실행
+    localStorage.removeItem("token"); // 토큰 삭제
+    localStorage.removeItem("refreshToken");
+    console.log("🔥 로그아웃 완료");
+    
+    navigate("/"); // 시작 페이지로 이동
   }
 
   return (

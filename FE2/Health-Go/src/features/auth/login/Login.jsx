@@ -22,11 +22,20 @@ const Login = () => {
   // 로그인 버튼 클릭 시 처리
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
+    console.log("🔥 로그인 버튼 클릭! 데이터 전송 중...");
+
     const response = await dispatch(loginUser(formData));
 
+    console.log("🔥 로그인 응답:", response);
+    console.log("🔥 로그인 응답 payload:", response.payload); // ✅ 추가
+
     if (response.meta.requestStatus === "fulfilled") {
+      console.log("✅ 로그인 성공! 메인 페이지로 이동");
       navigate("/main"); // 로그인 성공 시 메인 페이지로 이동
+    }
+    else {
+      alert("로그인 실패: " + response.payload); // ✅ 실패 시 경고창 띄우기
     }
   };
 

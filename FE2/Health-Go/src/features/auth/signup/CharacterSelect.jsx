@@ -39,6 +39,7 @@ const CharacterSelect = () => {
       ...signupData, 
       characterImg: selectedCharacter, 
     };
+    console.log("회원가입 최종 데이터:", finalSignupData);
 
     // Redux 상태 업데이트
     dispatch(setSignupData({ characterImg: selectedCharacter }));

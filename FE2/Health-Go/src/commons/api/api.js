@@ -22,6 +22,7 @@ api.interceptors.request.use((config) => {
 
 // ✅ 회원가입 요청
 export const signUp = async (userData) => {
+    console.log("🔥 회원가입 요청 데이터:", userData); // ✅ 요청이 올바르게 가는지 확인
   const response = await api.post("/user", userData);
   return response.data;
 };
@@ -34,7 +35,11 @@ export const checkDuplicateId = async (loginId) => {
 
 // ✅ 로그인 요청
 export const login = async (credentials) => {
+    console.log("🔥 로그인 요청 데이터:", credentials); // ✅ 요청이 올바르게 가는지 확인
+
   const response = await api.post("/user/session", credentials);
+
+  console.log("🔥 서버 응답 확인:", response); // ✅ 응답이 실제로 오는지 확인
   return response.data;
 };
 
