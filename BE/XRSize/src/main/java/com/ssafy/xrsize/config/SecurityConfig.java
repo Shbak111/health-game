@@ -19,8 +19,8 @@ import lombok.RequiredArgsConstructor;
 public class SecurityConfig {
 
     private static final String[] AUTH_WHITELIST = {
-            "/api/user/",
-            "/api/user/login/",
+            "/user/",
+            "/user/session/",
             "/v2/api-docs",
             "/v3/api-docs/**",
             "/configuration/ui",
@@ -48,7 +48,7 @@ public class SecurityConfig {
                 .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(AUTH_WHITELIST).permitAll() // 특정 경로 허용
-                        .requestMatchers("/api/user/login", "/api/user/signup").permitAll()
+                        .requestMatchers("/user/**").permitAll()
                         .anyRequest().authenticated() // ✅ 중복 제거
                 )
                 .formLogin(form -> form.disable()) // 기본 로그인 폼 비활성화
