@@ -3,14 +3,16 @@ import WhiteBackButton from '../../../commons/button/WhiteBackButton';
 import { useState, useEffect, useRef } from 'react';
 import man1 from '../../../assets/images/character/man1.png';
 import easy3 from '../../../assets/images/monster/easy3.png';
+import SingleGameResult from './SingleGameResult';
 
 const SingleGamePlay = () => {
 
   const [playerHP, setPlayerHP] = useState(100); // 플레이어 체력
   const [enemyHP, setEnemyHP] = useState(100); // 몬스터 체력
-  const [timeLeft, setTimeLeft] = useState(60); // 제한 시간 (초 단위)
+  const [timeLeft, setTimeLeft] = useState(10); // 제한 시간 (초 단위)
   const [exerciseCount, setExerciseCount] = useState(0); // 수행한 운동 횟수
   const [accuracy, setAccuracy] = useState(0); // 운동 정확도 (예제값)
+  const [showResult, setShowResult] = useState(false); // 결과 모달 상태
   const videoRef = useRef(null);
 
   useEffect(() => {
@@ -53,6 +55,14 @@ const SingleGamePlay = () => {
   };
 
 
+  // 게임 종료 시 모달창 띄우기
+  useEffect(() => {
+    if (enemyHP <= 0 || playerHP <= 0 || timeLeft === 0) {
+      setTimeout(() => setShowResult(true), 1000);
+    }
+  }, [enemyHP, playerHP, timeLeft]);
+
+
   return (
     <div className="singlegameplay-container">
       <WhiteBackButton />
@@ -87,6 +97,16 @@ const SingleGamePlay = () => {
           <p>❗정확도가 떨어지고 있습니다. 자세를 유지하세요!</p>
         </div>
       </div>
+
+      {/* 게임 결과 모달 */}
+      {showResult && (
+        <SingleGameResult
+          isWin={enemyHP <= 0}
+          accuracy={accuracy}
+          calories={184}
+          timeSpent={6}
+        />
+      )}
     </div>
   )
 }
