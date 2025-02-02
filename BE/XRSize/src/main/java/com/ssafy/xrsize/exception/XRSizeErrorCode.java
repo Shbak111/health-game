@@ -33,7 +33,11 @@ public enum XRSizeErrorCode {
     DUPLICATE_NICKNAME(409, "N001", "이미 사용 중인 닉네임입니다."),
 
     // 권한 관련 에러 (400-499)
-    INVALID_ACCESS(403, "A001", "접근 권한이 없습니다.");
+    INVALID_ACCESS(403, "A001", "접근 권한이 없습니다."),
+
+    // 몬스터 관련 에러
+    INVALID_MONSTER_ERROR(400, "M001", "존재하지 않는 몬스터 코드입니다.");
+
     // 원하는 커스텀 에러코드를 추가하면 됌.
 
     private final int status;

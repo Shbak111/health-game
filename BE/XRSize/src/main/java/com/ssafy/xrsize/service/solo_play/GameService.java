@@ -3,13 +3,20 @@ package com.ssafy.xrsize.service.solo_play;
 import com.ssafy.xrsize.dto.solo_play.Monster;
 import com.ssafy.xrsize.dto.solo_play.Player;
 import com.ssafy.xrsize.dto.solo_play.RoomStatus;
+import com.ssafy.xrsize.service.GameScheduler;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
-public class WebSocketService {
+@RequiredArgsConstructor
+public class GameService {
+
+    private final MonsterService monsterService;
+    private final CharacterService characterService;
 
     // 지금 이 부분을 생성자 주입으로 바꿔야 할지 고민 중.
     private static final ConcurrentHashMap<String, Player> players = new ConcurrentHashMap<>();
@@ -25,7 +32,13 @@ public class WebSocketService {
 
     // 세션 id와 닉네임으로 유저 추가
     public void addPlayer(String sessionId, String nickname) {
-       Player player = Player.builder().sessionId(sessionId).nickname(nickname).build();
+       Player player = Player.builder()
+               .sessionId(sessionId)
+               // 임시 캐릭터 이미지는 1로 고정
+               .character(1)
+               .nickname(nickname)
+               .build();
+       characterService.setCharacterImg(player, 1);
 
        players.put(sessionId, player);
        nicknameToSession.put(nickname, sessionId);
@@ -48,7 +61,15 @@ public class WebSocketService {
     
     public void SoloGenerateAndjoin(String roomId, Player player) {
         // 1.스테이지 모드 방 생성
-        RoomStatus room = rooms.computeIfAbsent(roomId, id -> RoomStatus.builder().roomId(id).actionTime(30).status("WAIT").type("STAGE").build());
+        // 추후에 이거 생성할 때, 난이도 받아야 함.
+        RoomStatus room = rooms.computeIfAbsent(roomId, id ->
+                RoomStatus.builder()
+                        .roomId(id)
+                        .actionTime(30)
+                        .status("WAIT")
+                        .type("STAGE")
+                        .difficulty(1)
+                        .build());
         // 2. 해당 방에 플레이어 추가
         room.getPlayers().put(player.getNickname(), player);
         // 3. rooms에 추가
@@ -59,7 +80,20 @@ public class WebSocketService {
     public void SetFirstType(String roomId) {
         RoomStatus room = rooms.get(roomId);
         Map<String, Player> players = room.getPlayers();
+        List<Monster> monsters = room.getMonster();
 
+        // 난이도에 따른 몬스터 생성 로직
+        if (room.getDifficulty() == 4) {
+            // 챌린지 모드
+            monsters.add(monsterService.generateMonster(10));
+        } else {
+            int baseId = (room.getDifficulty() - 1) * 3 + 1;
+            for (int i = 0; i < 3; i++) {
+                monsters.add(monsterService.generateMonster(baseId + i));
+            }
+        }
+
+        // plater 초기 공/방 상태 설정
         for(Player player: players.values()) {
             if("MANAGER".equals(player.getGrant())){
                 player.setType("ATTACK");
@@ -69,6 +103,8 @@ public class WebSocketService {
 
             player.setHp(1000);
         }
+
+        room.setStatus("INGAME");
     }
 
     // 게임 중에 30초 마다 호출되어 플레이어 공/방 상태 변경
@@ -89,17 +125,19 @@ public class WebSocketService {
     // roomStatus를 받아서 해당 roomStatus의 모든 player를 보고, 공/방 성공여부를 결정한 다음 반영.
     public void calculateDamage(String roomId) {
         RoomStatus roomStatus = rooms.get(roomId);
+        int face = roomStatus.getFace();
 
         // 1) STAGE 모드 데미지 계산
         for(Player player : roomStatus.getPlayers().values()) {
             int acc = player.getAccuracy();
-            Monster monster = roomStatus.getMonster();
+            List<Monster> monster = roomStatus.getMonster();
+            Monster currentMonster = monster.get(face);
             // 커스텀 정확도 60. 성공/실패 여부 판단은 추후 조율 예정.
             if(acc < 60) {
                 player.setSuccess(false);
                 if("DEFENSE".equals(player.getType())) {
                     // 방어 실패 했을 시, 몬스터 공격력 만큼 hp 감소
-                    player.setHp(player.getHp() - monster.getDamage());
+                    player.setHp(player.getHp() - currentMonster.getDamage());
                     // 유저 체력이 0이하로 내려갔을 시, 게임 끝.
                     if(player.getHp() <= 0) {
                         player.setHp(0);
@@ -119,14 +157,16 @@ public class WebSocketService {
                 // 공격이면 계산
                 player.setDamage(acc * 6);
                 // 공격력만큼 hp 감소
-                monster.setHp(monster.getHp() - (acc * 5));
+                currentMonster.setHp(currentMonster.getHp() - (acc * 5));
 
                 // 현재는 1번 몬스터의 hp가 0 이하가되면 바로 게임이 끝남.
                 // 추가적으로 3번 몬스터까지 확장해야 함.
-                // 생각) roomStatus에 pase를 넣고 pase가 3인지 아닌지를 넣으면 될듯?
-                if(monster.getHp() <= 0) {
-                    monster.setHp(0);
-                    roomStatus.setStatus("RESULT");
+                // 생각) roomStatus에 face를 넣고 face가 3인지 아닌지를 넣으면 될듯?
+                if(currentMonster.getHp() <= 0) {
+                    currentMonster.setHp(0);
+
+                    if(face == 3) roomStatus.setStatus("RESULT");
+                    else roomStatus.setFace(face + 1);
                 }
             }
         }

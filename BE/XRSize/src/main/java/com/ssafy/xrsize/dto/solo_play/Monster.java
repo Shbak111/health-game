@@ -15,6 +15,7 @@ public class Monster {
     private int damage = 100;
     private int hp = 1000;
     private String standingImg;
+    private String attackImg;
 
     @Override
     public String toString() {
@@ -28,5 +29,5 @@ public class Monster {
                 '}';
     }
 
-    private String attackImg;
+
 }

@@ -10,8 +10,15 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Player {
+
+    private int userId;
     private String sessionId;
     private String nickname;
+    // 플레이어 캐릭터 이미지
+    private int character;
+    // 선택했던 캐릭터 이미지들
+    private String standingImg;
+    private String attackImg;
     // 공격 방어 타입
     private String type = "";
     private int hp = 1000;
@@ -34,6 +41,7 @@ public class Player {
         return "Player{" +
                 "sessionId='" + sessionId + '\'' +
                 ", nickname='" + nickname + '\'' +
+                ", character=" + character +
                 ", type='" + type + '\'' +
                 ", hp=" + hp +
                 ", accuracy=" + accuracy +
