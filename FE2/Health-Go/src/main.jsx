@@ -51,11 +51,11 @@ const router = createBrowserRouter([
     element: <MultiPlayPage />
   },
   {
-    path:'/ranking',  // 랭킹킹 페이지
+    path:'/ranking',  // 랭킹 페이지
     element: <RankingPage />
   },
   {
-    path:'/camera',  // 카메라 설정정 페이지
+    path:'/camera',  // 카메라 설정 페이지
     element: <CameraSetting />
   },
   {
