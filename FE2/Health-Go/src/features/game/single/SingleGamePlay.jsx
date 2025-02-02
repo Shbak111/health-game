@@ -22,6 +22,23 @@ const SingleGamePlay = () => {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    const startCamera = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+        });
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      } catch (error) {
+        console.error("카메라 접근이 불가능합니다.", error);
+      }
+    };
+
+    startCamera();
+  }, []);
+
   // 공격 & 방어 로직 (예제)
   const attackEnemy = () => {
     if (enemyHP > 0) {
@@ -44,6 +61,8 @@ const SingleGamePlay = () => {
         <div className="hp-bar-container">
           <div className="hp-bar player" style={{ width: `${playerHP}%` }}></div>
         </div>
+
+        {/* 1분 타이머 */}
         <div className="timer">{String(Math.floor(timeLeft / 60)).padStart(2, '0')}:{String(timeLeft % 60).padStart(2, '0')}</div>
         <div className="hp-bar-container">
           <div className="hp-bar enemy" style={{ width: `${enemyHP}%` }}></div>
@@ -65,6 +84,7 @@ const SingleGamePlay = () => {
           <p>제한시간 <span>{String(Math.floor(timeLeft / 60)).padStart(2, '0')}:{String(timeLeft % 60).padStart(2, '0')}</span></p>
           <p>푸쉬업 <span>{exerciseCount}/10회</span></p>
           <p>운동 정확도 <span>{accuracy}%</span></p>
+          <p>❗정확도가 떨어지고 있습니다. 자세를 유지하세요!</p>
         </div>
       </div>
     </div>
