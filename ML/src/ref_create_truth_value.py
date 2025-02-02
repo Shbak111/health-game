@@ -11,54 +11,125 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 각 운동별 참조 GIF 경로 설정
 reference_gifs = {
    "BURPEE": [
+       os.path.join(BASE_DIR, "data/gifs/refactored/burpee_1.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/burpee_2.gif"),
        os.path.join(BASE_DIR, "data/gifs/refactored/burpee_3.gif"),
-       os.path.join(BASE_DIR, "data/gifs/refactored/burpee_3.gif"),
-       os.path.join(BASE_DIR, "data/gifs/refactored/burpee_3.gif")
+       os.path.join(BASE_DIR, "data/gifs/refactored/burpee_4.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/burpee_5.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/burpee_6.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/burpee_7.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/burpee_8.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/burpee_9.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/burpee_10.gif")
+
    ],
    "DEADLIFT": [
        os.path.join(BASE_DIR, "data/gifs/refactored/deadlift_1.gif"),
        os.path.join(BASE_DIR, "data/gifs/refactored/deadlift_2.gif"),
-       os.path.join(BASE_DIR, "data/gifs/refactored/deadlift_3.gif")
+       os.path.join(BASE_DIR, "data/gifs/refactored/deadlift_3.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/deadlift_4.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/deadlift_5.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/deadlift_6.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/deadlift_7.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/deadlift_8.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/deadlift_9.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/deadlift_10.gif")
    ],
    "JUMPING_JACK": [
        os.path.join(BASE_DIR, "data/gifs/refactored/jumping_jack_1.gif"),
        os.path.join(BASE_DIR, "data/gifs/refactored/jumping_jack_2.gif"),
-       os.path.join(BASE_DIR, "data/gifs/refactored/jumping_jack_2.gif")
+       os.path.join(BASE_DIR, "data/gifs/refactored/jumping_jack_3.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/jumping_jack_4.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/jumping_jack_5.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/jumping_jack_6.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/jumping_jack_7.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/jumping_jack_8.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/jumping_jack_9.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/jumping_jack_10.gif")
    ],
    "JUMP_SQUAT": [
        os.path.join(BASE_DIR, "data/gifs/refactored/jump_squat_1.gif"),
        os.path.join(BASE_DIR, "data/gifs/refactored/jump_squat_2.gif"),
-       os.path.join(BASE_DIR, "data/gifs/refactored/jump_squat_3.gif")
+       os.path.join(BASE_DIR, "data/gifs/refactored/jump_squat_3.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/jump_squat_4.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/jump_squat_5.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/jump_squat_6.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/jump_squat_7.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/jump_squat_8.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/jump_squat_9.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/jump_squat_10.gif")
    ],
    "KNEE_UP": [
        os.path.join(BASE_DIR, "data/gifs/refactored/knee_up_1.gif"),
        os.path.join(BASE_DIR, "data/gifs/refactored/knee_up_2.gif"),
-       os.path.join(BASE_DIR, "data/gifs/refactored/knee_up_3.gif")
+       os.path.join(BASE_DIR, "data/gifs/refactored/knee_up_3.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/knee_up_4.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/knee_up_5.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/knee_up_6.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/knee_up_7.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/knee_up_8.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/knee_up_9.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/knee_up_10.gif")
    ],
    "LUNGE": [
        os.path.join(BASE_DIR, "data/gifs/refactored/lunge_1.gif"),
        os.path.join(BASE_DIR, "data/gifs/refactored/lunge_2.gif"),
-       os.path.join(BASE_DIR, "data/gifs/refactored/lunge_3.gif")
+       os.path.join(BASE_DIR, "data/gifs/refactored/lunge_3.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/lunge_4.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/lunge_5.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/lunge_6.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/lunge_7.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/lunge_8.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/lunge_9.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/lunge_10.gif")
    ],
    "MOUNTAIN_CLIMBER": [
        os.path.join(BASE_DIR, "data/gifs/refactored/mountain_climber_1.gif"),
        os.path.join(BASE_DIR, "data/gifs/refactored/mountain_climber_2.gif"),
-       os.path.join(BASE_DIR, "data/gifs/refactored/mountain_climber_3.gif")
+       os.path.join(BASE_DIR, "data/gifs/refactored/mountain_climber_3.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/mountain_climber_4.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/mountain_climber_5.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/mountain_climber_6.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/mountain_climber_7.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/mountain_climber_8.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/mountain_climber_9.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/mountain_climber_10.gif")
    ],
    "PLANK": [
-       os.path.join(BASE_DIR, "data/gifs/refactored/refactored_plank_1.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/plank_1.gif"),
        os.path.join(BASE_DIR, "data/gifs/refactored/plank_2.gif"),
-       os.path.join(BASE_DIR, "data/gifs/refactored/plank_3.gif")
+       os.path.join(BASE_DIR, "data/gifs/refactored/plank_3.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/plank_4.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/plank_5.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/plank_6.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/plank_7.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/plank_8.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/plank_9.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/plank_10.gif")
    ],
    "PUSH_UP": [
        os.path.join(BASE_DIR, "data/gifs/refactored/pushup_1.gif"),
        os.path.join(BASE_DIR, "data/gifs/refactored/pushup_2.gif"),
-       os.path.join(BASE_DIR, "data/gifs/refactored/pushup_3.gif")
+       os.path.join(BASE_DIR, "data/gifs/refactored/pushup_3.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/pushup_4.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/pushup_5.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/pushup_6.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/pushup_7.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/pushup_8.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/pushup_9.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/pushup_10.gif")
    ],
    "SQUAT": [
        os.path.join(BASE_DIR, "data/gifs/refactored/squat_1.gif"),
        os.path.join(BASE_DIR, "data/gifs/refactored/squat_2.gif"),
-       os.path.join(BASE_DIR, "data/gifs/refactored/squat_3.gif")
+       os.path.join(BASE_DIR, "data/gifs/refactored/squat_3.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/squat_4.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/squat_5.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/squat_6.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/squat_7.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/squat_8.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/squat_9.gif"),
+       os.path.join(BASE_DIR, "data/gifs/refactored/squat_10.gif")
    ]
 }
 
