@@ -8,6 +8,7 @@ import com.ssafy.xrsize.dto.user.SignUpResDto;
 import com.ssafy.xrsize.dto.user.UserUpdateReqDto;
 import com.ssafy.xrsize.dto.user.UserInfoResDto;
 import com.ssafy.xrsize.dto.user.CheckIdResDto;
+import com.ssafy.xrsize.dto.user.CheckNicknameResDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -30,4 +31,6 @@ public interface UserService {
     UserInfoResDto getUserInfo(String loginId) throws Exception;
     // 아이디 중복 체크
     CheckIdResDto checkLoginIdDuplicate(String loginId) throws Exception;
+    // 닉네임 중복 체크
+    CheckNicknameResDto checkNicknameDuplicate(String nickname) throws Exception;
 }

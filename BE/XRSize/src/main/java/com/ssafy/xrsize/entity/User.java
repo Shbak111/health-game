@@ -8,7 +8,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import java.io.Serializable;
 
 @Entity
-@Table(name = "users")
 @Getter
 @Setter
 @Builder
@@ -17,9 +16,10 @@ import java.io.Serializable;
 @ToString
 public class User extends BaseTimeEntity implements Serializable {
 
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(columnDefinition = "BIGINT")
-    private Long id; // id는 pk임
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(columnDefinition = "INT UNSIGNED")
+    private Integer id;
 
     @Column(name = "login_id", nullable = false, unique = true)
     private String loginId; // 로그인 아이디
