@@ -6,7 +6,6 @@ import lombok.*;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.io.Serializable;
-import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -19,51 +18,45 @@ public class User extends BaseTimeEntity implements Serializable {
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(unique = true)
-    private Long id;
+    private Long id; // id는 pk임
 
     @Column(name = "login_id", nullable = false, unique = true)
-    private String loginId;
+    private String loginId; // 로그인 아이디
 
     @Column(nullable = false)
-    private String password;
+    private String password; // 비밀번호
 
     @Column(nullable = false, unique = true)
-    private String nickname;
+    private String nickname; // 닉네임
 
     @Column(name = "max_diff")
-    private Integer maxDiff;
+    private Integer maxDiff; // 최대 난이도
 
     @Column(name = "character_img", nullable = false)
-    private Integer characterImg;
+    private Integer characterImg; // 캐릭터 이미지
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "guild_id")
-    private Guild guild;
+    private Guild guild; // 길드 pk
 
     @Column(name = "multi_win")
     @Builder.Default
-    private Integer multiWin = 0;
+    private Integer multiWin = 0; // 멀티 승리 경기 수
 
     @Column(name = "multi_lose")
     @Builder.Default
-    private Integer multiLose = 0;
+    private Integer multiLose = 0; // 멀티 패배 경기 수
 
     @Column(name = "multi_point")
     @Builder.Default
-    private Integer multiPoint = 0;
+    private Integer multiPoint = 0; // 멀티 포인트
 
     @Column(name = "avg_accuracy")
     @Builder.Default
-    private Float avgAccuracy = 0.0f;
-
-    @Column(name = "created_at")
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
+    private Float avgAccuracy = 0.0f; // 평균 정확도
 
     @Column(name = "refresh_token")
-    private String refreshToken;
+    private String refreshToken; // 리프레시 토큰
 
     public void updateRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
