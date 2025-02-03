@@ -3,13 +3,16 @@ package com.ssafy.xrsize.service.solo_play;
 import com.ssafy.xrsize.dto.solo_play.Monster;
 import com.ssafy.xrsize.dto.solo_play.Player;
 import com.ssafy.xrsize.dto.solo_play.RoomStatus;
+import com.ssafy.xrsize.dto.solo_play.StageResult;
 import com.ssafy.xrsize.entity.game.StageLogEntity;
 import com.ssafy.xrsize.exception.XRSizeCustomException;
 import com.ssafy.xrsize.exception.XRSizeErrorCode;
 import com.ssafy.xrsize.service.GameScheduler;
 import lombok.RequiredArgsConstructor;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,6 +24,7 @@ public class GameService {
     private final MonsterService monsterService;
     private final CharacterService characterService;
     private final StageLogService stageLogService;
+    private final SimpMessagingTemplate simpMessagingTemplate;
 
     // 지금 이 부분을 생성자 주입으로 바꿔야 할지 고민 중.
     private static final ConcurrentHashMap<String, Player> players = new ConcurrentHashMap<>();
@@ -174,7 +178,7 @@ public class GameService {
                 if(currentMonster.getHp() <= 0) {
                     currentMonster.setHp(0);
 
-                    if(face == 3) roomStatus.setStatus("RESULT");
+                    if(face == 2) this.endGame(roomId);
                     else roomStatus.setFace(face + 1);
                 }
             }
@@ -190,6 +194,21 @@ public class GameService {
 
         // 게임 종료 후, 결과 화면상태로 바꿔주기 위해서 RESULT로 status를 업데이트 해줌.
         roomStatus.setStatus("RESULT");
+    }
+
+    // 게임 종료 후 결과 리턴
+    public void sendResult(String roomId) {
+        RoomStatus roomStatus = rooms.get(roomId);
+        try {
+            for(Player player: roomStatus.getPlayers().values()) {
+                Map<String, Object> response = new HashMap<>();
+                StageResult result = stageLogService.stageStatics(roomId, player.getUserId());
+                response.put("result", result);
+                simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/result", response);
+            }
+        } catch (Exception e) {
+            throw new XRSizeCustomException(XRSizeErrorCode.RETURN_RESULT_ERROR);
+        }
     }
 
     // 스테이지 모드 로그 저장

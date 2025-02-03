@@ -98,6 +98,12 @@ const WebSocketComponent = () => {
         }),
       });
 
+      // 결과값 구독
+      stompClientRef.current.subscribe(`/topic/${roomId}/result`, (message) => {
+        const data = JSON.parse(message.body);
+        console.log(`Result from /topic/${roomId}/result:`, data);
+      });
+
       startAccuracyUpdate();
     }
   };

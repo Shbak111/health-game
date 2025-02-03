@@ -28,7 +28,8 @@ public class StageLogService {
                 .build());
     }
 
-    public void stageStatics(String roomId, int userId) {
-
+    public StageResult stageStatics(String roomId, int userId) {
+        return stageLogRepository
+                .findStageResultByUserAndRoom(userId, roomId);
     }
 }

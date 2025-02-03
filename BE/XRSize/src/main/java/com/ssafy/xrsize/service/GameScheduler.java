@@ -33,6 +33,7 @@ public class GameScheduler {
         ScheduledFuture<?> scheduledTask = scheduledExecutorService.scheduleAtFixedRate(() -> {
             if (!"INGAME".equals(roomStatus.getStatus())) {
                 stopGameScheduler(roomId, roomStatus);
+                gameService.sendResult(roomId);
                 return; // 게임이 종료되면 스케줄 종료
             }
             updateStatus(roomId, roomStatus);

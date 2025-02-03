@@ -10,12 +10,14 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface StageLogRepository extends JpaRepository<StageLogEntity, Integer> {
 
-    @Query("SELECT new com.ssafy.xrsize.dto.solo_play.StageResult(s.userId, s.roomId, " +
-            "AVG(s.accuracy), SUM(s.damage), SUM(s.count)) " +
+    @Query("SELECT new com.ssafy.xrsize.dto.solo_play.StageResult(s.roomId, s.userId, s.difficulty, " +
+            "COALESCE(AVG(s.accuracy), 0), " +
+            "COALESCE(SUM(s.damage), 0), " +
+            "COALESCE(SUM(s.count), 0)) " +
             "FROM StageLogEntity s " +
             "WHERE s.userId = :userId AND s.roomId = :roomId " +
-            "GROUP BY s.userId, s.roomId")
+            "AND s.type <> 'DEFENSE' " +  // 🔥 DEFENSE 제외
+            "GROUP BY s.roomId, s.userId, s.difficulty")
     StageResult findStageResultByUserAndRoom(@Param("userId") Integer userId,
                                              @Param("roomId") String roomId);
-
 }

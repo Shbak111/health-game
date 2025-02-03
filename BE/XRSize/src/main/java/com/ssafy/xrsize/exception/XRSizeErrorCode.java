@@ -36,8 +36,10 @@ public enum XRSizeErrorCode {
     INVALID_ACCESS(403, "A001", "접근 권한이 없습니다."),
 
     // 몬스터 관련 에러
-    INVALID_MONSTER_ERROR(400, "M001", "존재하지 않는 몬스터 코드입니다.");
+    INVALID_MONSTER_ERROR(400, "M001", "존재하지 않는 몬스터 코드입니다."),
 
+    // 게임 관련 에러
+    RETURN_RESULT_ERROR(500, "G001", "결과 반환 중 문제 발생");
     // 원하는 커스텀 에러코드를 추가하면 됌.
 
     private final int status;
