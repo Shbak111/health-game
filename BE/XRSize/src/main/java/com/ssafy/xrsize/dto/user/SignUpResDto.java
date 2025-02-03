@@ -1,13 +1,15 @@
 package com.ssafy.xrsize.dto.user;
 
 import com.ssafy.xrsize.entity.User;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 
 @Getter
 @Builder
+@AllArgsConstructor
 public class SignUpResDto {
-    private Long id;
+    private Integer id;
     private String loginId;
     private String nickname;
     private Integer characterImg;
