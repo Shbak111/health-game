@@ -7,13 +7,13 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import com.ssafy.xrsize.repository.UserRepository;
 import com.ssafy.xrsize.service.user.CustomUserDetailsService;
 
 import lombok.RequiredArgsConstructor;
+import java.util.Arrays;
 
 @Configuration
 @RequiredArgsConstructor
@@ -21,7 +21,6 @@ public class SecurityConfig {
     
     private static final String[] AUTH_WHITELIST = {
             "/user",
-            "**", // 모든 경로 허용
             "/user/**",
             "/v2/api-docs",
             "/v3/api-docs/**",
@@ -42,14 +41,11 @@ public class SecurityConfig {
             "/characters/**",
     };
 
-    private final JwtTokenProvider jwtTokenProvider;
-
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable()) // CSRF 보호 비활성화
-                .cors(cors -> cors.configurationSource(corsConfigurationSource())) // CORS 설정 추가
-                .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider), UsernamePasswordAuthenticationFilter.class)
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(AUTH_WHITELIST).permitAll() // 특정 경로 허용
                         .requestMatchers("/user/**").permitAll()
@@ -69,7 +65,7 @@ public class SecurityConfig {
         configuration.addAllowedHeader("*");
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
-
+        
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;

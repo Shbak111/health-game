@@ -16,6 +16,7 @@ public class Guild extends BaseTimeEntity {
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(columnDefinition = "BIGINT")
     private Long id; // 길드 pk
     
     @Column(length = 20, nullable = false, unique = true)
@@ -31,7 +32,13 @@ public class Guild extends BaseTimeEntity {
     // BaseTimeEntity에서 상속받으므로 created_at, updated_at은 제거
     
     // 길드와 유저는 1:N 관계
-    @OneToMany(mappedBy = "guild")
+    @OneToMany(mappedBy = "guild", cascade = CascadeType.ALL)
     @Builder.Default
     private List<User> users = new ArrayList<>();
+    
+    // 연관관계 편의 메서드
+    public void addUser(User user) {
+        this.users.add(user);
+        user.setGuild(this);
+    }
 } 

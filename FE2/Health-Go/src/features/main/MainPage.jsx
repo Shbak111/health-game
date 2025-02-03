@@ -63,12 +63,7 @@ const MainPage = () => {
 
   // 로그아웃 후 시작 페이지로 이동
   const handleLogout = () => {
-    dispatch(logoutUser()); // Redux에서 로그아웃 실행
-    localStorage.removeItem("token"); // 토큰 삭제
-    localStorage.removeItem("refreshToken");
-    console.log("🔥 로그아웃 완료");
-    
-    navigate("/"); // 시작 페이지로 이동
+    dispatch(logoutUser()); // Redux에서 로그아웃 실행=
   }
 
   return (
