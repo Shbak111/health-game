@@ -5,9 +5,13 @@ import org.springframework.beans.factory.annotation.Value;
 import lombok.RequiredArgsConstructor;
 import java.util.*;
 import jakarta.annotation.PostConstruct;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.Claims;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import jakarta.servlet.http.HttpServletRequest;
@@ -37,37 +41,57 @@ public class JwtTokenProvider {
 
     private final Logger logger = LoggerFactory.getLogger(JwtTokenProvider.class);
 
+    // TimeZone 설정 추가
+    private final ZoneId seoulZoneId = ZoneId.of("Asia/Seoul");
+
     // 객체 초기화, secretKey를 Base64로 인코딩
     @PostConstruct
     protected void init() {
-        logger.info("[init] JwtTokenProvider :Start init secretKey");
-        System.out.println(secretKey);
+        logger.info("[init] JwtTokenProvider initialization");
+        logger.info("Access Token Validity: {} seconds", accessTokenValidTime);
+        logger.info("Refresh Token Validity: {} seconds", refreshTokenValidTime);
         secretKey = Base64.getEncoder().encodeToString(secretKey.getBytes());
     }
 
     // JWT 토큰 생성
     public String createAccessToken(String loginId) {
-        Date now = new Date();
+        // 현재 시간을 서울 시간대로 가져옴
+        LocalDateTime now = LocalDateTime.now(seoulZoneId);
+        LocalDateTime validity = now.plusSeconds(accessTokenValidTime);
+        
+        // LocalDateTime을 Date로 변환
+        Date nowDate = Date.from(now.atZone(seoulZoneId).toInstant());
+        Date validityDate = Date.from(validity.atZone(seoulZoneId).toInstant());
+        
+        logger.info("=== Token Creation Details ===");
+        logger.info("Creating token for user: {}", loginId);
+        logger.info("Current time: {}", nowDate);
+        logger.info("Validity time: {}", validityDate);
+        logger.info("Token valid for: {} seconds", accessTokenValidTime);
         
         return Jwts.builder()
                 .header().add("typ", "JWT")
                 .and()
                 .subject(loginId)
-                .issuedAt(now)
-                .expiration(new Date(now.getTime() + accessTokenValidTime * 1000))
+                .issuedAt(nowDate)
+                .expiration(validityDate)
                 .signWith(Keys.hmacShaKeyFor(secretKey.getBytes()))
                 .compact();
     }
 
     public String createRefreshToken(String loginId) {
         Date now = new Date();
+        long validityInMilliseconds = refreshTokenValidTime * 1000L; // 초를 밀리초로 변환
+        
+        logger.debug("Creating refresh token for user: {}", loginId);
+        logger.debug("Token validity: {} ms", validityInMilliseconds);
         
         return Jwts.builder()
                 .header().add("typ", "JWT")
                 .and()
                 .subject(loginId)
                 .issuedAt(now)
-                .expiration(new Date(now.getTime() + refreshTokenValidTime * 1000))
+                .expiration(new Date(now.getTime() + validityInMilliseconds))
                 .signWith(Keys.hmacShaKeyFor(secretKey.getBytes()))
                 .compact();
     }
@@ -121,18 +145,44 @@ public class JwtTokenProvider {
     }
 
     // 토큰의 유효성 + 만료일자 확인
-    public boolean validateToken(String jwtToken) {
+    public boolean validateToken(String token) {
         try {
-            // 토큰 파싱 시도
-            Jwts.parser()
-                .verifyWith(Keys.hmacShaKeyFor(secretKey.getBytes()))
-                .build()
-                .parseSignedClaims(jwtToken);
-            return true;
+            if (token != null && token.startsWith("Bearer ")) {
+                token = token.substring(7);
+            }
+            
+            // 현재 시간을 서울 시간대로 가져옴
+            LocalDateTime now = LocalDateTime.now(seoulZoneId);
+            Date nowDate = Date.from(now.atZone(seoulZoneId).toInstant());
+            
+            var claims = Jwts.parser()
+                    .verifyWith(Keys.hmacShaKeyFor(secretKey.getBytes()))
+                    .build()
+                    .parseSignedClaims(token);
+                    
+            Date expiration = claims.getPayload().getExpiration();
+            Date issuedAt = claims.getPayload().getIssuedAt();
+            
+            // 디버깅을 위한 상세 로그
+            logger.info("=== Token Validation Details ===");
+            logger.info("Token issued at: {}", issuedAt);
+            logger.info("Token expires at: {}", expiration);
+            logger.info("Current time: {}", nowDate);
+            logger.info("Time until expiration: {} seconds", 
+                (expiration.getTime() - nowDate.getTime()) / 1000);
+            
+            // 만료 시간이 현재 시간보다 이후인지 확인
+            boolean isValid = expiration.after(nowDate);
+            logger.info("Is token valid: {}", isValid);
+            
+            return isValid;
+            
+        } catch (ExpiredJwtException e) {
+            logger.error("Token expired: {}", e.getMessage());
+            throw new XRSizeCustomException(XRSizeErrorCode.TOKEN_EXPIRED);
         } catch (Exception e) {
-            // 구체적인 예외 로깅
             logger.error("Token validation failed: {}", e.getMessage());
-            return false;
+            throw new XRSizeCustomException(XRSizeErrorCode.INVALID_TOKEN);
         }
     }
 
@@ -143,22 +193,35 @@ public class JwtTokenProvider {
     // 토큰 만료 확인
     public boolean isTokenExpired(String token) {
         try {
+            if (token != null && token.startsWith("Bearer ")) {
+                token = token.substring(7);
+            }
+            
+            Date now = new Date();
+            
             var claims = Jwts.parser()
                     .verifyWith(Keys.hmacShaKeyFor(secretKey.getBytes()))
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
             
-            // 현재 시간과 만료 시간 비교
-            Date now = new Date();
             Date expiration = claims.getExpiration();
             
-            logger.debug("Token expiration: {}, Current time: {}", expiration, now);
+            // 디버깅을 위한 상세 로그 추가
+            logger.debug("Token expiration check - Current time: {}", now);
+            logger.debug("Token expiration check - Token expiration: {}", expiration);
+            logger.debug("Token expiration check - Time difference (ms): {}", expiration.getTime() - now.getTime());
+            logger.debug("Token expiration check - Token subject: {}", claims.getSubject());
             
-            return expiration.before(now);
+            boolean isExpired = expiration.before(now);
+            logger.debug("Is token expired? {}", isExpired);
+            
+            return isExpired;
         } catch (Exception e) {
             logger.error("Token expiration check failed: {}", e.getMessage());
-            return true;
+            logger.error("Token: {}", token);
+            logger.error("Stack trace:", e);
+            return true;  // 예외 발생 시 만료된 것으로 처리
         }
     }
 
@@ -189,5 +252,23 @@ public class JwtTokenProvider {
         
         // 새로운 Access Token 발급
         return createAccessToken(loginId);
+    }
+
+    /**
+     * 토큰에서 사용자 이름(loginId) 추출
+     */
+    public String getUsername(String token) {
+        try {
+            Claims claims = Jwts.parser()
+                    .verifyWith(Keys.hmacShaKeyFor(secretKey.getBytes()))
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+            
+            return claims.getSubject();
+        } catch (Exception e) {
+            logger.error("Failed to get username from token", e);
+            throw new XRSizeCustomException(XRSizeErrorCode.INVALID_TOKEN);
+        }
     }
 }
