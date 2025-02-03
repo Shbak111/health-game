@@ -1,19 +1,19 @@
-# Backend Dockerfile
-# Path: backend/xrsize/Dockerfile
-
+# Build stage
 FROM gradle:7.6.1-jdk17 as build
 WORKDIR /app
 
-# Copy only dependency-related files first
+# 모든 필요한 파일 복사
 COPY build.gradle settings.gradle ./
 COPY gradle ./gradle
 COPY gradlew ./
-# Cache dependencies
-RUN gradle dependencies --no-daemon
-
-# Copy source code and build
 COPY src ./src
-RUN gradle build -x test --no-daemon
+
+# 실행 권한 부여 및 캐시 초기화
+RUN chmod +x ./gradlew
+RUN ./gradlew clean
+
+# 의존성 다운로드 및 빌드
+RUN ./gradlew build -x test --no-daemon --refresh-dependencies --info
 
 # Production stage
 FROM openjdk:17-jdk-slim
@@ -21,5 +21,7 @@ WORKDIR /app
 COPY --from=build /app/build/libs/*.jar app.jar
 
 # JVM configuration
-ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -Xms512m -Xmx2g"
+
+# Run the application
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]

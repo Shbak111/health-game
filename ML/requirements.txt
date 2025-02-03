@@ -21,3 +21,13 @@ pydantic==2.5.2
 
 # CORS support
 fastapi-cors==0.0.6
+
+# WebSocket & Socket.IO
+python-socketio==5.10.0
+aiohttp==3.9.1
+asyncio==3.4.3
+aiofiles==23.2.1
+
+# File handling
+python-json-logger==2.0.7
+python-dotenv==1.0.0
