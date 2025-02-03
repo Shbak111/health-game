@@ -21,10 +21,10 @@ app = web.Application()
 sio.attach(app)
 
 class ExercisePhaseAnalyzer:
-    def __init__(self, exercise_type = "SQUAT"):
+    def __init__(self, exercise_type=None):
         self.debug_mode = False
         self.record_transitions = False
-        self.exercise_type = exercise_type
+        self.exercise_type = exercise_type if exercise_type else "SQUAT"
         # Mediapipe 설정
         self.mp_pose = mp.solutions.pose
         self.pose = self.mp_pose.Pose(
@@ -58,13 +58,6 @@ class ExercisePhaseAnalyzer:
         self.phase_history = []
         self.phase_buffer = []
         self.buffer_size = 15  # 버퍼 크기 조정
-        
-        # 각도 범위 정의
-        self.angle_ranges = {
-            'hip_angle': {'min': 0, 'max': 180},
-            'knee_angle': {'min': 0, 'max': 180},
-            'ankle_angle': {'min': 0, 'max': 180}
-        }
         
         # 위상 전환 관련 변수
         self.last_phase = None
@@ -137,17 +130,15 @@ class ExercisePhaseAnalyzer:
         ankle_angle = self.calculate_angle(landmarks, 'LEFT_KNEE', 'LEFT_ANKLE', 'LEFT_FOOT_INDEX')
         
         # 상대적 높이 계산
-        hip_y = landmarks[KEYPOINT_DICT['LEFT_HIP']].y
-        knee_y = landmarks[KEYPOINT_DICT['LEFT_KNEE']].y
-        ankle_y = landmarks[KEYPOINT_DICT['LEFT_ANKLE']].y
+        # hip_y = landmarks[KEYPOINT_DICT['LEFT_HIP']].y
+        # knee_y = landmarks[KEYPOINT_DICT['LEFT_KNEE']].y
+        # ankle_y = landmarks[KEYPOINT_DICT['LEFT_ANKLE']].y
         
         features = np.array([
-            hip_angle / 180.0,
-            knee_angle / 180.0,
-            ankle_angle / 180.0,
-            (knee_y - hip_y),
-            (ankle_y - knee_y)
-        ])
+        hip_angle / 180.0,
+        knee_angle / 180.0,
+        ankle_angle / 180.0
+    ])
         
         return features, {'hip_angle': hip_angle, 'knee_angle': knee_angle, 'ankle_angle': ankle_angle}
     
@@ -156,48 +147,69 @@ class ExercisePhaseAnalyzer:
         if current_phase is None:
             return "1"
 
-        # templates에서 현재 phase의 기준값 가져오기
-        exercise_data = self.templates["exercises"][exercise_type]
-        current_phase_data = exercise_data["phases"][current_phase]
+        # templates에서 phase_templates 데이터 가져오기
+        try:
+            templates = self.templates[exercise_type]["phase_templates"]
+        except KeyError:
+            print(f"Warning: No templates found for exercise type {exercise_type}")
+            return current_phase
+
+        # 현재 각도 리스트 생성
+        current_angles_list = [
+            angles.get('hip_angle', 0),
+            angles.get('knee_angle', 0),
+            angles.get('ankle_angle', 0)
+        ]
+
+        # Phase 번호 처리
+        try:
+            current_phase_num = int(current_phase)
+            next_phase = str(current_phase_num % 7 + 1)
+        except ValueError:
+            # phase가 문자열인 경우 ('start', 'descent_1' 등)
+            phase_sequence = ['start', 'descent_1', 'descent_2', 'max_contraction', 
+                            'ascent_1', 'ascent_2', 'finish']
+            try:
+                current_idx = phase_sequence.index(current_phase)
+                next_phase = phase_sequence[(current_idx + 1) % len(phase_sequence)]
+            except ValueError:
+                print(f"Warning: Unknown phase {current_phase}")
+                return current_phase
+
+        # 현재 phase와 가장 유사한 템플릿 찾기
+        min_diff = float('inf')
+        best_match_phase = current_phase
         
-        # 다음 phase 번호 계산
-        next_phase = str(int(current_phase) + 1) if int(current_phase) < 7 else "1"
-        next_phase_data = exercise_data["phases"][next_phase]
+        for phase_name, phase_templates in templates.items():
+            for template in phase_templates:
+                # 템플릿 길이 확인
+                if len(template) >= len(current_angles_list):
+                    # 현재 각도와 템플릿의 차이 계산
+                    template_angles = template[:len(current_angles_list)]  # 필요한 각도만 사용
+                    diff = sum(abs(c - t) for c, t in zip(current_angles_list, template_angles))
+                    
+                    if diff < min_diff:
+                        min_diff = diff
+                        best_match_phase = phase_name
 
-        # 현재 각도와 templates 각도 비교
-        current_diff = 0
-        next_diff = 0
-        total_angles = 0
+        # 디버깅 정보 출력
+        if self.debug_mode:
+            print(f"Current angles: {current_angles_list}")
+            print(f"Best match phase: {best_match_phase}")
+            print(f"Minimum difference: {min_diff}")
 
-        for angle_name, target in current_phase_data["reference_angles"].items():
-            if angle_name in angles:
-                current_angle = angles[angle_name]
-                tolerance = current_phase_data["tolerance"][angle_name]
-                
-                # 현재 phase와의 차이
-                current_diff += abs(current_angle - target)
-                
-                # 다음 phase와의 차이
-                next_target = next_phase_data["reference_angles"][angle_name]
-                next_diff += abs(current_angle - next_target)
-                
-                total_angles += 1
-
-        # 평균 차이 계산
-        if total_angles > 0:
-            current_diff /= total_angles
-            next_diff /= total_angles
-            
-            # 다음 phase가 현재보다 더 적합한 경우 전환
-            if next_diff < current_diff:
-                if self.debug_mode:
-                    print(f"Phase transition suggested: {current_phase} -> {next_phase}")
-                    print(f"Current diff: {current_diff:.2f}, Next diff: {next_diff:.2f}")
-                return next_phase
+        # Phase 전환 임계값 설정
+        transition_threshold = 30  # 각도 차이 임계값
+        
+        # 만약 더 잘 맞는 phase가 있고, 차이가 임계값보다 작다면 전환
+        if best_match_phase != current_phase and min_diff < transition_threshold:
+            if self.debug_mode:
+                print(f"Phase transition suggested: {current_phase} -> {best_match_phase}")
+                print(f"Difference: {min_diff}")
+            return best_match_phase
 
         return current_phase
 
-        
     def validate_phase_transition(self, current_phase, predicted_phase, confidence, angles):
         """개선된 phase 전환 검증"""
         # 초기화 단계
@@ -205,9 +217,9 @@ class ExercisePhaseAnalyzer:
             self.last_phase = "1"
             return True
             
-        # 최소 시간 체크
+        # 최소 시간 체크 - 너무 짧은 간격으로 체크하지 않도록
         time_since_last_transition = (datetime.now() - self.last_transition_time).total_seconds()
-        if time_since_last_transition < 0.15:
+        if time_since_last_transition < 0.15:  # 시간을 좀 더 짧게 조정
             return False
 
         # 이전 각도 기록 초기화 (필요한 경우)
@@ -228,36 +240,45 @@ class ExercisePhaseAnalyzer:
             if angle in angle_changes
         ]
 
-        # 일관된 변화 방향 확인
+        # 현재 phase 번호를 정수로 변환 (문자열인 경우 대비)
+        try:
+            current_phase_num = int(current_phase)
+        except ValueError:
+            # phase가 문자열 형태일 경우 ('start', 'descent_1' 등)
+            phase_mapping = {
+                'start': 1,
+                'descent_1': 2,
+                'descent_2': 3,
+                'max_contraction': 4,
+                'ascent_1': 5,
+                'ascent_2': 6,
+                'finish': 7
+            }
+            current_phase_num = phase_mapping.get(current_phase, 1)
+
+        # Phase 전환 로직 추가
         if len(angle_trends) >= 2:
             all_decreasing = all(change < -2 for change in angle_trends)
             all_increasing = all(change > 2 for change in angle_trends)
             
-            if all_decreasing and int(current_phase) < 4:
+            if all_decreasing and current_phase_num < 4:
                 # 하강 중이고 아직 최저점 전이면 phase 진행
-                suggested_phase = str(int(current_phase) + 1)
                 if self.debug_mode:
-                    print(f"Descending motion detected. Suggesting phase: {suggested_phase}")
+                    print("Descending motion detected")
                 return True
-                
-            elif all_increasing and int(current_phase) >= 4:
+                    
+            elif all_increasing and current_phase_num >= 4:
                 # 상승 중이고 최저점 이후면 phase 진행
-                suggested_phase = str(int(current_phase) + 1) if int(current_phase) < 7 else "1"
                 if self.debug_mode:
-                    print(f"Ascending motion detected. Suggesting phase: {suggested_phase}")
+                    print("Ascending motion detected")
                 return True
 
         # templates 기반 검증
         suggested_phase = self.check_phase_transition_conditions(angles, current_phase, self.exercise_type)
         if suggested_phase != current_phase:
-            if predicted_phase == suggested_phase:
-                if self.debug_mode:
-                    print(f"Phase transition validated by both model and templates")
-                return True
-            elif abs(int(predicted_phase) - int(suggested_phase)) <= 1:
-                if self.debug_mode:
-                    print(f"Phase transition allowed within tolerance range")
-                return True
+            if self.debug_mode:
+                print(f"Phase transition validated by templates: {current_phase} -> {suggested_phase}")
+            return True
 
         # 현재 각도 저장
         self.prev_angles = angles.copy()
@@ -269,28 +290,41 @@ class ExercisePhaseAnalyzer:
         if current_phase is None:
             return 0
 
-        exercise_data = self.templates["exercises"][exercise_type]
-        current_phase_data = exercise_data["phases"][current_phase]
-        next_phase = str(int(current_phase) + 1) if int(current_phase) < 7 else "1"
-        next_phase_data = exercise_data["phases"][next_phase]
-
-        progress = 0
-        total_metrics = 0
-
-        for angle_name in angles:
-            if (angle_name in current_phase_data["reference_angles"] and 
-                angle_name in next_phase_data["reference_angles"]):
-                
-                start = current_phase_data["reference_angles"][angle_name]
-                end = next_phase_data["reference_angles"][angle_name]
-                current = angles[angle_name]
-                
-                if abs(end - start) > 0.1:  # 의미 있는 변화가 있는 경우만
-                    prog = (current - start) / (end - start)
-                    progress += min(max(prog, 0), 1)  # 0과 1 사이로 제한
-                    total_metrics += 1
-
-        return (progress / total_metrics * 100) if total_metrics > 0 else 0
+        templates = self.templates[exercise_type]["phase_templates"]
+        
+        # 현재 phase의 템플릿들
+        current_templates = templates.get(current_phase, [])
+        if not current_templates:
+            return 0
+            
+        # 다음 phase 결정
+        phases = list(templates.keys())
+        current_idx = phases.index(current_phase)
+        next_idx = (current_idx + 1) % len(phases)
+        next_phase = phases[next_idx]
+        next_templates = templates[next_phase]
+        
+        # 현재 각도 리스트
+        current_angles_list = [
+            angles.get('hip_angle', 0),
+            angles.get('knee_angle', 0),
+            angles.get('ankle_angle', 0),
+            angles.get('shoulder_angle', 0)
+        ]
+        
+        # 현재 phase와 다음 phase의 대표 템플릿 선택
+        current_template = current_templates[0]  # 첫 번째 템플릿 사용
+        next_template = next_templates[0]
+        
+        # 진행도 계산
+        total_diff = sum(abs(next_t - curr_t) for curr_t, next_t in zip(current_template, next_template))
+        if total_diff == 0:
+            return 0
+            
+        current_diff = sum(abs(curr_a - curr_t) for curr_a, curr_t in zip(current_angles_list, current_template))
+        progress = (current_diff / total_diff) * 100
+        
+        return min(max(progress, 0), 100)  # 0-100 사이로 제한
 
     def analyze_frame(self, frame, exercise_type):
         """프레임 분석 및 단계 예측"""
@@ -320,6 +354,7 @@ class ExercisePhaseAnalyzer:
             self.sequence_buffer.pop(0)
         
         if len(self.sequence_buffer) < self.max_seq_length:
+            print(f"Buffer not full: {len(self.sequence_buffer)}/{self.max_seq_length}")
             return None
             
         # 모델 예측
@@ -328,11 +363,38 @@ class ExercisePhaseAnalyzer:
         padded_sequence[:sequence.shape[0], :sequence.shape[1]] = sequence
         
         model_input = np.expand_dims(padded_sequence, axis=0)
+
+        # 디버깅을 위한 로그 추가
+        print("\n=== Model Prediction Debug ===")
+        print("Sequence buffer size:", len(self.sequence_buffer))
+        print("Model input shape:", model_input.shape)
+        print("Feature dimension:", self.feature_dim)
+
         phase_probabilities = self.model.predict(model_input, verbose=0)[0]
-        
+
+        # phase 매핑 추가
+        phase_mapping = {
+            0: "start",
+            1: "descent_1",
+            2: "descent_2",
+            3: "max_contraction",
+            4: "ascent_1",
+            5: "ascent_2",
+            6: "finish"
+        }
+
         # 신뢰도 계산
         confidence = self.calculate_phase_confidence(phase_probabilities)
-        predicted_phase = str(np.argmax(phase_probabilities) + 1)
+        phase_mapping = {
+            0: "start",
+            1: "descent_1",
+            2: "descent_2",
+            3: "max_contraction",
+            4: "ascent_1",
+            5: "ascent_2",
+            6: "finish"
+        }
+        predicted_phase = phase_mapping[np.argmax(phase_probabilities)]
         
         # 위상 전환 검증
         if self.validate_phase_transition(self.last_phase, predicted_phase, confidence, smoothed_angles):
@@ -344,7 +406,7 @@ class ExercisePhaseAnalyzer:
                 print(f"Hip angle: {smoothed_angles['hip_angle']:.2f}, Knee angle: {smoothed_angles['knee_angle']:.2f}")
         elif self.last_phase is not None:
             predicted_phase = self.last_phase
-        
+            
         # 포즈 시각화
         mp_drawing = mp.solutions.drawing_utils
         annotated_frame = frame.copy()
@@ -367,7 +429,7 @@ class ExercisePhaseAnalyzer:
             "annotated_frame": base64.b64encode(cv2.imencode('.jpg', annotated_frame)[1]).decode()
         }
 
-# KEYPOINT_DICT는 기존 코드에서 그대로 사용
+    # KEYPOINT_DICT는 기존 코드에서 그대로 사용
 KEYPOINT_DICT = {
     'NOSE': 0,
     'LEFT_SHOULDER': 11, 'RIGHT_SHOULDER': 12,
@@ -410,12 +472,12 @@ def get_gif_frames(gif_path):
     
 async def analyze_and_emit():
     analyzer = ExercisePhaseAnalyzer()
-    exercise_type = "SQUAT"
+    exercise_type = "BURPEE"  # 수정된 부분
     #웹캠 화소 이슈로 인한 GIF 로드
 
     current_dir = os.path.dirname(os.path.abspath(__file__))
     parent_dir = os.path.dirname(current_dir)
-    file_path = os.path.join(parent_dir, 'data', 'gifs', 'refactored', 'squat_1.gif')
+    file_path = os.path.join(parent_dir, 'data', 'gifs', 'refactored', 'squat_1.gif')  # 수정된 부분
     print(f"Loading file from: {file_path}")
 
     print("\nStarting phase analysis... Press 'q' to quit")
