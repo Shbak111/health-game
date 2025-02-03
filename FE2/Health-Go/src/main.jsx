@@ -4,6 +4,8 @@ import * as ReactDOM from 'react-dom/client';
 import * as React from 'react';
 import {createBrowserRouter, RouterProvider} from 'react-router-dom';
 import "./app/index.css";
+import { Provider } from "react-redux";
+import store from "./app/store.js"; // Redux store 추가
 import App from './app/App.jsx'
 import Login from './features/auth/login/Login.jsx';
 import Signup from './features/auth/signup/Signup.jsx'; 
@@ -16,6 +18,8 @@ import Profile from './features/auth/profile/Profile.jsx';
 import CameraSetting from './features/main/CameraSetting.jsx';
 import StageMode from './features/game/single/StageMode.jsx';
 import ChallengeMode from './features/game/single/ChallengeMode.jsx';
+import SingleGamePlay from './features/game/single/SingleGamePlay.jsx';
+
 
 const router = createBrowserRouter([
   {
@@ -47,11 +51,11 @@ const router = createBrowserRouter([
     element: <MultiPlayPage />
   },
   {
-    path:'/ranking',  // 랭킹킹 페이지
+    path:'/ranking',  // 랭킹 페이지
     element: <RankingPage />
   },
   {
-    path:'/camera',  // 카메라 설정정 페이지
+    path:'/camera',  // 카메라 설정 페이지
     element: <CameraSetting />
   },
   {
@@ -65,14 +69,20 @@ const router = createBrowserRouter([
   {
     path:'/challenge-mode',  // 챌린지 모드 페이지
     element: <ChallengeMode />
+  },
+  {
+    path:'/singlegameplay', // 싱글 플레이 게임 화면
+    element: <SingleGamePlay />
   }
 ])
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <RouterProvider router={router} />
-    {/* <App /> */}
+    <Provider store={store}>
+      <RouterProvider router={router} />
+    </Provider>
   </React.StrictMode>
+  
 )
 
 // createRoot(document.getElementById('root')).render(

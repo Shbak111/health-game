@@ -1,4 +1,4 @@
-package com.ssafy.xrsize.dto;
+package com.ssafy.xrsize.dto.user;
 
 import lombok.*;
 import java.io.Serializable;

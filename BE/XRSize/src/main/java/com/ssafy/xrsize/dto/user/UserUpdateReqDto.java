@@ -1,4 +1,4 @@
-package com.ssafy.xrsize.dto;
+package com.ssafy.xrsize.dto.user;
 
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
