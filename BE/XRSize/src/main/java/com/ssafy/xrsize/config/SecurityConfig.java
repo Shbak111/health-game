@@ -11,16 +11,18 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import com.ssafy.xrsize.repository.UserRepository;
-import com.ssafy.xrsize.service.CustomUserDetailsService;
+import com.ssafy.xrsize.service.user.CustomUserDetailsService;
+
 import lombok.RequiredArgsConstructor;
 
 @Configuration
 @RequiredArgsConstructor
 public class SecurityConfig {
-
+    
     private static final String[] AUTH_WHITELIST = {
-            "/api/user/",
-            "/api/user/login/",
+            "/user",
+            "**", // 모든 경로 허용
+            "/user/**",
             "/v2/api-docs",
             "/v3/api-docs/**",
             "/configuration/ui",

@@ -1,4 +1,4 @@
-package com.ssafy.xrsize.service;
+package com.ssafy.xrsize.service.user;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Service;
@@ -6,21 +6,23 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.*;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
-import com.ssafy.xrsize.dto.SignUpReqDto;
+import com.ssafy.xrsize.dto.user.SignUpReqDto;
 import com.ssafy.xrsize.entity.User;
 import com.ssafy.xrsize.repository.UserRepository;
-import com.ssafy.xrsize.dto.LoginReqDto;
-import com.ssafy.xrsize.dto.JwtTokenDto;
+import com.ssafy.xrsize.dto.user.LoginReqDto;
+import com.ssafy.xrsize.dto.user.JwtTokenDto;
 import com.ssafy.xrsize.config.JwtTokenProvider;
-import com.ssafy.xrsize.dto.LoginResDto;
-import com.ssafy.xrsize.dto.SignUpResDto;
+import com.ssafy.xrsize.dto.user.LoginResDto;
+import com.ssafy.xrsize.dto.user.SignUpResDto;
 
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Cookie;
 import com.ssafy.xrsize.exception.XRSizeCustomException;
 import com.ssafy.xrsize.exception.XRSizeErrorCode;
 import com.ssafy.xrsize.util.SecurityUtil;
-import com.ssafy.xrsize.dto.UserUpdateReqDto;
+import com.ssafy.xrsize.dto.user.UserUpdateReqDto;
+import com.ssafy.xrsize.dto.user.UserInfoResDto;
+import com.ssafy.xrsize.dto.user.CheckIdResDto;
 
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -180,5 +182,20 @@ public class UserServiceImpl implements UserService {
         }
 
         userRepository.save(user);
+    }
+
+    @Override
+    public UserInfoResDto getUserInfo(String loginId) throws Exception {
+        User user = userRepository.findByLoginId(loginId)
+            .orElseThrow(() -> new XRSizeCustomException(XRSizeErrorCode.USER_NOT_FOUND));
+        return UserInfoResDto.from(user);
+    }
+
+    @Override
+    public CheckIdResDto checkLoginIdDuplicate(String loginId) throws Exception {
+        if (userRepository.findByLoginId(loginId).isPresent()) {
+            throw new XRSizeCustomException(XRSizeErrorCode.DUPLICATE_USER);
+        }
+        return CheckIdResDto.of();
     }
 }

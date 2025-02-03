@@ -1,4 +1,4 @@
-package com.ssafy.xrsize.dto;
+package com.ssafy.xrsize.dto.user;
 
 import com.ssafy.xrsize.entity.User;
 import lombok.Builder;
