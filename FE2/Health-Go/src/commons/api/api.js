@@ -1,4 +1,6 @@
 import axios from "axios";
+import store from "../../app/store";
+import { updateToken } from "../../features/auth/authSlice";
 
 // ✅ 백엔드 API 기본 URL (직접 설정)
 const API_BASE_URL = "http://localhost:8080"; // 필요하면 여기에 직접 URL 수정
@@ -9,6 +11,7 @@ const api = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
+  withCredentials: true, // ✅ 쿠키 데이터 전달 설정
 });
 
 // 요청 인터셉터: 요청 전에 토큰을 헤더에 추가
@@ -25,25 +28,33 @@ api.interceptors.request.use(
   }
 );
 
-// 응답 인터셉터: 토큰 만료 시 refreshToken을 이용하여 토큰 갱신
+// 응답 인터셉터: 토큰 만료 시 refreshToken을 이용하여 토큰 갱신(절대 수정 금지)
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
+    console.error("❌ 응답 인터셉터 - 오류 발생:", error);
+    console.log("🔥 서버 응답 데이터:", error.response?.data);
     const originalRequest = error.config;
     
     // 토큰 만료 확인 (401 error: Unauthorized)
-    if (error.response.status === 401 && error.response.data.message === 'Token Expired') {
-      console.log("🔥 AccessToken이 만료됨. RefreshToken으로 새로운 AccessToken 요청 중...");
+    // 🔥 401 Unauthorized 발생 시 처리
+    if (error.response.status === 401) {
+      console.log("🔥 401 에러 발생, 토큰 갱신 시작...");
+      originalRequest._retry = true; // 무한 루프 방지
 
       try {
         // 🔥 RefreshToken은 쿠키에 저장되어 있기 때문에, 따로 가져올 필요 없음.
-        const refreshResponse = await api.post('/user/refresh'); // ✅ `withCredentials: true`가 자동 적용됨
-        const newAccessToken = refreshResponse.data.accessToken;
+        const refreshResponse = await api.post('/user/refresh', {}, { withCredentials: true }); // ✅ `withCredentials: true`가 자동 적용됨
+        console.log("🔥 새로운 토큰 발급 API 응답:", refreshResponse);
+
+        const newAccessToken = refreshResponse.data;
+        if (!newAccessToken) throw new Error("새로운 AccessToken을 받지 못했습니다.");
 
         console.log("✅ 새로운 AccessToken 발급 완료:", newAccessToken);
 
         // 새로운 accessToken 저장
         localStorage.setItem('token', newAccessToken);
+        store.dispatch(updateToken(newAccessToken)); // Redux에 저장
 
         // 기존 요청을 새로운 accessToken으로 재시도
         originalRequest.headers['Authorization'] = `Bearer ${newAccessToken}`;
@@ -52,8 +63,6 @@ api.interceptors.response.use(
         // refreshToken 만료 또는 오류 발생 시 로그아웃 처리
         console.error('Refresh token expired or request failed', refreshError);
         localStorage.removeItem('token'); // 토큰 삭제
-        // 로그아웃 로직 (로그인 페이지로 이동)
-        window.location.href = '/login';
       }
     }
     return Promise.reject(error);
