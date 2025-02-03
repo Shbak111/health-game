@@ -19,7 +19,7 @@ import CameraSetting from './features/main/CameraSetting.jsx';
 import StageMode from './features/game/single/StageMode.jsx';
 import ChallengeMode from './features/game/single/ChallengeMode.jsx';
 import SingleGamePlay from './features/game/single/SingleGamePlay.jsx';
-import ProtectedRoute from './features/main/ProtectedRoute.jsx';
+// import ProtectedRoute from './features/main/ProtectedRoute.jsx';
 
 
 const router = createBrowserRouter([
@@ -41,39 +41,39 @@ const router = createBrowserRouter([
   },
   {
     path:'/main',   // 메인 페이지
-    element: <ProtectedRoute element={<MainPage />} />
+    element: <MainPage />
   },
   {
     path:'/single', // 싱글 페이지 로비
-    element: <ProtectedRoute element={<SinglePlayPage />} />
+    element: <SinglePlayPage />
   },
   {
     path:'/multi',  // 멀티 페이지 로비
-    element: <ProtectedRoute element={<MultiPlayPage />} />
+    element: <MultiPlayPage />
   },
   {
     path:'/ranking',  // 랭킹 페이지
-    element: <ProtectedRoute element={<RankingPage />} />
+    element: <RankingPage />
   },
   {
     path:'/camera',  // 카메라 설정 페이지
-    element: <ProtectedRoute element={<CameraSetting />} />
+    element: <CameraSetting />
   },
   {
     path:'/profile',  // 프로필 페이지
-    element: <ProtectedRoute element={<Profile />} />
+    element: <Profile />
   },
   {
     path:'/stage-mode',  // 스테이지 모드 페이지
-    element: <ProtectedRoute element={<StageMode />} />
+    element: <StageMode />
   },
   {
     path:'/challenge-mode',  // 챌린지 모드 페이지
-    element: <ProtectedRoute element={<ChallengeMode />} />
+    element: <ChallengeMode />
   },
   {
     path:'/singlegameplay', // 싱글 플레이 게임 화면
-    element: <ProtectedRoute element={<SingleGamePlay />} />
+    element: <SingleGamePlay />
   }
 ])
 
