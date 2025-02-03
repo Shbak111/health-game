@@ -2,10 +2,15 @@ import { useEffect, useState } from "react";
 import "./Profile.css";
 import dummyData from "../../../assets/data/dummy.json";
 import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { deleteUserAccount } from "../../auth/authSlice";
 
 const Profile = () => {
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { token } = useSelector((state) => state.auth);
+
 
   // 현재 로그인한 사용자 ID (임시로 첫 번째 유저 사용)
   const loggedInUserId = 1;
@@ -17,6 +22,30 @@ const Profile = () => {
   }, []);
 
   if (!user) return <p>로딩 중...</p>;
+
+  // 🔥 회원 탈퇴 처리
+  const handleDeleteAccount = () => {
+    if (!token) {
+      alert("로그인이 필요합니다.");
+      return;
+    }
+
+    const confirmDelete = window.confirm("정말 회원 탈퇴를 진행하시겠습니까?");
+    if (confirmDelete) {
+      dispatch(deleteUserAccount(user.loginId))
+        .then((response) => {
+          if (response.meta.requestStatus === "fulfilled") {
+            alert("회원 탈퇴가 완료되었습니다.");
+            navigate("/"); // ✅ 메인 페이지로 이동
+          } else {
+            alert(`회원 탈퇴 실패: ${response.payload}`);
+          }
+        })
+        .catch((error) => {
+          console.error("회원 탈퇴 중 오류 발생:", error);
+        });
+    }
+  };
 
   return (
     <div className="profile-container">
@@ -57,7 +86,7 @@ const Profile = () => {
 
           <div className="profile-button-container">
             <button className="edit-button">회원 정보 수정</button>
-            <button className="delete-button">회원 탈퇴</button>
+            <button className="delete-button" onClick={handleDeleteAccount}>회원 탈퇴</button>
           </div>
         </div>
       </div>

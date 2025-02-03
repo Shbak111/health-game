@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { signUp, login } from "../../commons/api/api";
+import { signUp, login, deleteUser, checkDuplicateId } from "../../commons/api/api";
 
 // 🔥 회원가입 비동기 처리
 export const signUpUser = createAsyncThunk("auth/signUpUser", async (userData, thunkAPI) => {
@@ -15,15 +15,29 @@ export const signUpUser = createAsyncThunk("auth/signUpUser", async (userData, t
   }
 });
 
+// 🔥 아이디 중복 확인 비동기 처리
+export const checkUserId = createAsyncThunk(
+  "auth/checkUserId",
+  async (loginId, thunkAPI) => {
+    try {
+      console.log("🔥 아이디 중복 확인 요청 ID:", loginId); // ✅ 디버깅 로그
+      const response = await checkDuplicateId(loginId);
+      return response; // ✅ 사용 가능 여부 반환
+    } catch (error) {
+      console.error("🔥 아이디 중복 확인 실패:", error);
+      return thunkAPI.rejectWithValue(error.response?.data || "중복 확인 실패");
+    }
+  }
+);
+
 // 🔥 로그인 비동기 처리
 export const loginUser = createAsyncThunk("auth/loginUser", async (credentials, thunkAPI) => {
     try {
-      const response = await login(credentials);
+      const response = await login(credentials, {withCredentials: true}); // ✅ credentials 전달
       console.log("🔥 서버 응답 데이터:", response);
   
       // ✅ 토큰 저장
       localStorage.setItem("token", response.accessToken);
-      localStorage.setItem("refreshToken", response.refreshToken || "");
   
       return response; // ✅ user 객체 대신 userData 반환
     } catch (error) {
@@ -44,6 +58,7 @@ export const logoutUser = createAsyncThunk("auth/logoutUser", async (_, thunkAPI
     try {
       const token = localStorage.getItem("token"); // ✅ 저장된 토큰 가져오기
       if (!token) throw new Error("토큰이 없습니다."); // ✅ 토큰 없을 시 에러 반환
+      console.log("🔥 로그아웃 요청 토큰:", token);
   
       const response = await fetch("http://localhost:8080/user/session", {
         method: "DELETE",
@@ -58,7 +73,6 @@ export const logoutUser = createAsyncThunk("auth/logoutUser", async (_, thunkAPI
       }
   
       localStorage.removeItem("token");
-      localStorage.removeItem("refreshToken");
   
       return "로그아웃 성공"; // ✅ Redux에서 성공 메시지 반환
     } catch (error) {
@@ -66,6 +80,22 @@ export const logoutUser = createAsyncThunk("auth/logoutUser", async (_, thunkAPI
       return thunkAPI.rejectWithValue(error.message || "로그아웃 중 오류 발생");
     }
   });
+
+  // 🔥 회원 탈퇴 비동기 처리
+export const deleteUserAccount = createAsyncThunk(
+  "auth/deleteUserAccount",
+  async (loginId, thunkAPI) => {
+    try {
+      console.log("🔥 회원 탈퇴 요청 ID:", loginId); // ✅ 디버깅용 로그
+      await deleteUser(loginId);
+      localStorage.removeItem("token"); // ✅ 토큰 삭제
+      return "회원 탈퇴 성공";
+    } catch (error) {
+      console.error("🔥 회원 탈퇴 실패:", error);
+      return thunkAPI.rejectWithValue(error.response?.data || "회원 탈퇴 실패");
+    }
+  }
+);
   
 
 const initialState = {
@@ -78,9 +108,9 @@ const initialState = {
   },
   user: null, // 로그인한 유저 정보
   token: localStorage.getItem("token") || null, // 저장된 토큰 유지
-  refreshToken: localStorage.getItem("refreshToken") || null,
   loading: false,
   error: null,
+  isUserIdAvailable: null, // ✅ 아이디 중복 확인 상태 추가
 };
 
 const authSlice = createSlice({
@@ -92,6 +122,7 @@ const authSlice = createSlice({
     },
     resetSignupData: (state) => {
       state.signupData = initialState.signupData;
+      state.isUserIdAvailable = null; // ✅ 초기화
     },
   },
   extraReducers: (builder) => {
@@ -109,6 +140,18 @@ const authSlice = createSlice({
         state.error = action.payload;
       })
 
+      // 🔥 아이디 중복 확인 요청
+      .addCase(checkUserId.pending, (state) => {
+        state.isUserIdAvailable = null; // 🔥 요청 보낼 때 초기화 (UI 갱신 보장)
+      })
+      .addCase(checkUserId.fulfilled, (state, action) => {
+        state.isUserIdAvailable = action.payload.available; // ✅ 중복 여부 저장
+      })
+      .addCase(checkUserId.rejected, (state, action) => {
+        state.isUserIdAvailable = false; // 중복된 경우 false
+        state.error = action.payload;
+      })
+
       // 🔥 로그인 요청
       .addCase(loginUser.fulfilled, (state, action) => {
         console.log("🔥 Redux loginUser.fulfilled payload:", action.payload); // ✅ 로그 추가
@@ -118,7 +161,6 @@ const authSlice = createSlice({
           accessToken: action.payload?.accessToken || "",
         };
         state.token = action.payload?.accessToken || "";
-        state.refreshToken = localStorage.getItem("refreshToken") || null;
         state.loading = false;
     })
     
@@ -131,8 +173,18 @@ const authSlice = createSlice({
       .addCase(logoutUser.fulfilled, (state) => {
         state.user = null;
         state.token = null;
-        state.refreshToken = null;
         state.loading = false;
+      })
+
+      // 🔥 회원 탈퇴 요청
+      .addCase(deleteUserAccount.fulfilled, (state) => {
+        state.user = null;
+        state.token = null;
+        state.loading = false;
+      })
+      .addCase(deleteUserAccount.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
       });
   },
 });

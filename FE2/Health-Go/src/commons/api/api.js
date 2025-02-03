@@ -9,16 +9,57 @@ const api = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
+  withCredentials: true, // ✅ 쿠키 자동 포함 (RefreshToken 자동 전송)
 });
 
-// ✅ 요청 인터셉터: 토큰 자동 추가
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+// 요청 인터셉터: 요청 전에 토큰을 헤더에 추가
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token'); // accessToken
+    if (token) {
+      config.headers['Authorization'] = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
   }
-  return config;
-});
+);
+
+// 응답 인터셉터: 토큰 만료 시 refreshToken을 이용하여 토큰 갱신
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+    
+    // 토큰 만료 확인 (401 error: Unauthorized)
+    if (error.response.status === 401 && error.response.data.message === 'Token Expired') {
+      console.log("🔥 AccessToken이 만료됨. RefreshToken으로 새로운 AccessToken 요청 중...");
+
+      try {
+        // 🔥 RefreshToken은 쿠키에 저장되어 있기 때문에, 따로 가져올 필요 없음.
+        const refreshResponse = await api.post('/user/refresh'); // ✅ `withCredentials: true`가 자동 적용됨
+        const newAccessToken = refreshResponse.data.accessToken;
+
+        console.log("✅ 새로운 AccessToken 발급 완료:", newAccessToken);
+
+        // 새로운 accessToken 저장
+        localStorage.setItem('token', newAccessToken);
+
+        // 기존 요청을 새로운 accessToken으로 재시도
+        originalRequest.headers['Authorization'] = `Bearer ${newAccessToken}`;
+        return api(originalRequest);
+      } catch (refreshError) {
+        // refreshToken 만료 또는 오류 발생 시 로그아웃 처리
+        console.error('Refresh token expired or request failed', refreshError);
+        localStorage.removeItem('token'); // 토큰 삭제
+        // 로그아웃 로직 (로그인 페이지로 이동)
+        window.location.href = '/login';
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 
 // ✅ 회원가입 요청
 export const signUp = async (userData) => {
@@ -30,6 +71,7 @@ export const signUp = async (userData) => {
 // ✅ 아이디 중복 체크
 export const checkDuplicateId = async (loginId) => {
   const response = await api.get(`/user/signup/${loginId}`);
+  console.log("🔥 중복 확인 결과:", response.data); // ✅ 중복 확인 결과 확인
   return response.data;
 };
 
@@ -39,7 +81,6 @@ export const login = async (credentials) => {
 
   const response = await api.post("/user/session", credentials);
 
-  console.log("🔥 서버 응답 확인:", response); // ✅ 응답이 실제로 오는지 확인
   return response.data;
 };
 
