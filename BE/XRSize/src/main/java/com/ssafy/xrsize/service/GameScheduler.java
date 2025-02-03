@@ -1,7 +1,7 @@
 package com.ssafy.xrsize.service;
 
 import com.ssafy.xrsize.dto.solo_play.RoomStatus;
-import com.ssafy.xrsize.service.solo_play.WebSocketService;
+import com.ssafy.xrsize.service.solo_play.GameService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
@@ -13,13 +13,17 @@ import java.util.concurrent.*;
 @Service
 @RequiredArgsConstructor
 public class GameScheduler {
-    private final WebSocketService socketService;
+    private final GameService gameService;
     private final SimpMessagingTemplate simpMessagingTemplate;
     private final Map<String, ScheduledFuture<?>> roomSchedulers = new ConcurrentHashMap<>();
     private final ScheduledExecutorService scheduledExecutorService = Executors.newScheduledThreadPool(10);
 
+    private final static int CHALLENGE_LIMIT = 300;
+
     // ✅ 게임 시작 시 특정 roomId에 대한 스케줄 실행
-    public void startGameScheduler(String roomId, RoomStatus roomStatus) {
+    public void startGameScheduler(String roomId) {
+        RoomStatus roomStatus = gameService.getRooms().get(roomId);
+
         if (roomSchedulers.containsKey(roomId)) {
             return; // 이미 스케줄링 중이라면 중복 실행 방지
         }
@@ -61,11 +65,16 @@ public class GameScheduler {
             roomStatus.setSpendTime(roomStatus.getSpendTime() + 1);
         } else {
             // 추가로, 30초 는 1턴을 의미하기 때문에 데미지 계산을 하고 반영해 줘야 함
-            socketService.calculateDamage(roomId);
+            gameService.calculateDamage(roomId);
 
             roomStatus.setActionTime(30); // 시간이 0이 되면 다시 초기화
             // 30초 마다 공/방을 바꿔줘야 함.
-            socketService.ChangePlayerType(roomId);
+            gameService.ChangePlayerType(roomId);
+        }
+
+        // 챌린지 모드의 경우 총 소요시간이 정해진 limit을 넘으면 종료
+        if(roomStatus.getDifficulty() == 4 && roomStatus.getSpendTime() >= CHALLENGE_LIMIT) {
+            gameService.endGame(roomId);
         }
 
         // 클라이언트로 메시지 전송

@@ -1,21 +1,29 @@
-FROM node:18.19-alpine as build
+# 1. 빌드 단계
+FROM node:18 AS build
+
+# 작업 디렉토리 설정
 WORKDIR /app
 
-# Install dependencies
-COPY package*.json ./
-RUN npm ci --only=production
+# package.json 및 package-lock.json 파일 복사
+COPY package.json package-lock.json ./
 
-# Build the app
-COPY . .
-RUN npm run build --production
+# 의존성 설치
+RUN npm install
 
-# Production stage
+# 소스 코드 복사
+COPY . ./
+
+# React 앱 빌드
+RUN npm run build
+
+# 2. 프로덕션 단계
 FROM nginx:alpine
+
+# 빌드된 파일을 Nginx 서버의 기본 디렉토리로 복사
 COPY --from=build /app/build /usr/share/nginx/html
 
-# Nginx configuration
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# 80 포트 열기
+EXPOSE 80
 
-# Add healthcheck
-HEALTHCHECK --interval=30s --timeout=3s \
-  CMD wget --quiet --tries=1 --spider http://localhost:80 || exit 1
+# Nginx 서버 실행
+CMD ["nginx", "-g", "daemon off;"]

@@ -1,0 +1,1179 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2025-02-01T13:16:55.778537",
+    "updated_at": "2025-02-01T13:16:55.778537"
+  },
+  "exercises": {
+    "BURPEE": {
+      "name": "BURPEE",
+      "phases": {
+        "1": {
+          "progress": 0.0,
+          "reference_angles": {
+            "hip_angle": 173.19444176998016,
+            "knee_angle": 176.85413389680514,
+            "elbow_angle": 170.71440428727243,
+            "jump_height": 141.4092643466731
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "elbow_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "2": {
+          "progress": 14.3,
+          "reference_angles": {
+            "hip_angle": 131.93567859238055,
+            "knee_angle": 167.95787352326798,
+            "elbow_angle": 172.58939157481325,
+            "jump_height": 143.59926856935311
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "elbow_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "3": {
+          "progress": 28.6,
+          "reference_angles": {
+            "hip_angle": 84.46029281064126,
+            "knee_angle": 137.79929518414428,
+            "elbow_angle": 172.7649150597368,
+            "jump_height": 122.7064618106611
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "elbow_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "4": {
+          "progress": 42.900000000000006,
+          "reference_angles": {
+            "hip_angle": 111.68146725351676,
+            "knee_angle": 120.83831800547912,
+            "elbow_angle": 116.3774435756334,
+            "jump_height": 82.29553568380209
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "elbow_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "5": {
+          "progress": 57.2,
+          "reference_angles": {
+            "hip_angle": 158.08140744905052,
+            "knee_angle": 146.00980594060536,
+            "elbow_angle": 143.84679941097662,
+            "jump_height": 100.95402132416899
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "elbow_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "6": {
+          "progress": 71.5,
+          "reference_angles": {
+            "hip_angle": 73.14663221504006,
+            "knee_angle": 150.654290315931,
+            "elbow_angle": 167.8976654144435,
+            "jump_height": 134.9439308493014
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "elbow_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "7": {
+          "progress": 85.80000000000001,
+          "reference_angles": {
+            "hip_angle": 163.0055483329029,
+            "knee_angle": 173.86941576283226,
+            "elbow_angle": 60.331265478065674,
+            "jump_height": 153.60686609037623
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "elbow_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "8": {
+          "progress": 100,
+          "reference_angles": {
+            "hip_angle": 169.2145436854464,
+            "knee_angle": 170.13774908885784,
+            "elbow_angle": 77.70714142091936,
+            "jump_height": 135.78004964385315
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "elbow_angle": 15.0,
+            "jump_height": 15.0
+          }
+        }
+      }
+    },
+    "DEADLIFT": {
+      "name": "DEADLIFT",
+      "phases": {
+        "1": {
+          "progress": 0.0,
+          "reference_angles": {
+            "hip_angle": 153.06434998543062,
+            "knee_angle": 163.90725081416508,
+            "back_angle": 133.67169898802993
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "back_angle": 15.0
+          }
+        },
+        "2": {
+          "progress": 14.3,
+          "reference_angles": {
+            "hip_angle": 83.26285523796679,
+            "knee_angle": 126.85653553453818,
+            "back_angle": 155.82327435281232
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "back_angle": 15.0
+          }
+        },
+        "3": {
+          "progress": 28.6,
+          "reference_angles": {
+            "hip_angle": 86.82975832023492,
+            "knee_angle": 136.41688339462422,
+            "back_angle": 161.6875175279887
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "back_angle": 15.0
+          }
+        },
+        "4": {
+          "progress": 42.900000000000006,
+          "reference_angles": {
+            "hip_angle": 153.97999651791616,
+            "knee_angle": 149.22808775350694,
+            "back_angle": 144.45797034450507
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "back_angle": 15.0
+          }
+        },
+        "5": {
+          "progress": 57.2,
+          "reference_angles": {
+            "hip_angle": 115.5403806346881,
+            "knee_angle": 125.59046043866513,
+            "back_angle": 153.75012513337742
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "back_angle": 15.0
+          }
+        },
+        "6": {
+          "progress": 71.5,
+          "reference_angles": {
+            "hip_angle": 69.05517986472202,
+            "knee_angle": 121.88409418445076,
+            "back_angle": 158.78078439004005
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "back_angle": 15.0
+          }
+        },
+        "7": {
+          "progress": 85.80000000000001,
+          "reference_angles": {
+            "hip_angle": 133.53300946564448,
+            "knee_angle": 139.8654792657946,
+            "back_angle": 143.50046878970733
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "back_angle": 15.0
+          }
+        },
+        "8": {
+          "progress": 100,
+          "reference_angles": {
+            "hip_angle": 154.1954492000898,
+            "knee_angle": 159.58795518072156,
+            "back_angle": 137.29131199607366
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "back_angle": 15.0
+          }
+        }
+      }
+    },
+    "JUMPING_JACK": {
+      "name": "JUMPING_JACK",
+      "phases": {
+        "1": {
+          "progress": 0.0,
+          "reference_angles": {
+            "shoulder_angle": 92.2755557743298,
+            "hip_spread": 89.87142387077571,
+            "knee_angle": 168.08787079676333,
+            "jump_height": 159.38453811902912
+          },
+          "tolerance": {
+            "shoulder_angle": 15.0,
+            "hip_spread": 15.0,
+            "knee_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "2": {
+          "progress": 14.3,
+          "reference_angles": {
+            "shoulder_angle": 100.78087816998266,
+            "hip_spread": 89.92394146999222,
+            "knee_angle": 170.95495418938373,
+            "jump_height": 164.5133291690853
+          },
+          "tolerance": {
+            "shoulder_angle": 15.0,
+            "hip_spread": 15.0,
+            "knee_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "3": {
+          "progress": 28.6,
+          "reference_angles": {
+            "shoulder_angle": 134.1970408956309,
+            "hip_spread": 95.08882684887874,
+            "knee_angle": 174.18052330125414,
+            "jump_height": 162.11825760319806
+          },
+          "tolerance": {
+            "shoulder_angle": 15.0,
+            "hip_spread": 15.0,
+            "knee_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "4": {
+          "progress": 42.900000000000006,
+          "reference_angles": {
+            "shoulder_angle": 139.38738037766802,
+            "hip_spread": 99.79724469799962,
+            "knee_angle": 171.89309097815925,
+            "jump_height": 158.672220257523
+          },
+          "tolerance": {
+            "shoulder_angle": 15.0,
+            "hip_spread": 15.0,
+            "knee_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "5": {
+          "progress": 57.2,
+          "reference_angles": {
+            "shoulder_angle": 113.06565686678775,
+            "hip_spread": 103.631607396979,
+            "knee_angle": 163.59157492268344,
+            "jump_height": 151.21083214978637
+          },
+          "tolerance": {
+            "shoulder_angle": 15.0,
+            "hip_spread": 15.0,
+            "knee_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "6": {
+          "progress": 71.5,
+          "reference_angles": {
+            "shoulder_angle": 153.51551157315583,
+            "hip_spread": 93.48903949042915,
+            "knee_angle": 174.72200927834746,
+            "jump_height": 162.98365929080148
+          },
+          "tolerance": {
+            "shoulder_angle": 15.0,
+            "hip_spread": 15.0,
+            "knee_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "7": {
+          "progress": 85.80000000000001,
+          "reference_angles": {
+            "shoulder_angle": 118.2167914559777,
+            "hip_spread": 90.99423536929243,
+            "knee_angle": 176.7118093283339,
+            "jump_height": 168.41873654565413
+          },
+          "tolerance": {
+            "shoulder_angle": 15.0,
+            "hip_spread": 15.0,
+            "knee_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "8": {
+          "progress": 100,
+          "reference_angles": {
+            "shoulder_angle": 91.16599358155608,
+            "hip_spread": 89.65668102267458,
+            "knee_angle": 164.98554288587476,
+            "jump_height": 158.78390333796827
+          },
+          "tolerance": {
+            "shoulder_angle": 15.0,
+            "hip_spread": 15.0,
+            "knee_angle": 15.0,
+            "jump_height": 15.0
+          }
+        }
+      }
+    },
+    "JUMP_SQUAT": {
+      "name": "JUMP_SQUAT",
+      "phases": {
+        "1": {
+          "progress": 0.0,
+          "reference_angles": {
+            "hip_angle": 172.67358605688065,
+            "knee_angle": 179.0868627096882,
+            "ankle_angle": 168.91131395507853,
+            "jump_height": 168.37797211956865
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "ankle_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "2": {
+          "progress": 14.3,
+          "reference_angles": {
+            "hip_angle": 166.3657650793719,
+            "knee_angle": 172.84765043236368,
+            "ankle_angle": 166.26578145176993,
+            "jump_height": 168.4575225983903
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "ankle_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "3": {
+          "progress": 28.6,
+          "reference_angles": {
+            "hip_angle": 149.50511526781003,
+            "knee_angle": 152.50958031524522,
+            "ankle_angle": 159.19067726882417,
+            "jump_height": 167.85199441383878
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "ankle_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "4": {
+          "progress": 42.900000000000006,
+          "reference_angles": {
+            "hip_angle": 144.701631039471,
+            "knee_angle": 149.42210413966941,
+            "ankle_angle": 158.0479587690726,
+            "jump_height": 166.57815273644178
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "ankle_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "5": {
+          "progress": 57.2,
+          "reference_angles": {
+            "hip_angle": 168.74174820241296,
+            "knee_angle": 174.4217034287745,
+            "ankle_angle": 168.78049810203242,
+            "jump_height": 170.27358492271998
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "ankle_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "6": {
+          "progress": 71.5,
+          "reference_angles": {
+            "hip_angle": 169.69283472879914,
+            "knee_angle": 178.56368231025795,
+            "ankle_angle": 170.98438536148245,
+            "jump_height": 170.73317493414615
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "ankle_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "7": {
+          "progress": 85.80000000000001,
+          "reference_angles": {
+            "hip_angle": 159.48413630556283,
+            "knee_angle": 161.94589191517977,
+            "ankle_angle": 160.57500983116418,
+            "jump_height": 167.111394108468
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "ankle_angle": 15.0,
+            "jump_height": 15.0
+          }
+        },
+        "8": {
+          "progress": 100,
+          "reference_angles": {
+            "hip_angle": 134.73415540531295,
+            "knee_angle": 135.95473565454276,
+            "ankle_angle": 155.98001495121667,
+            "jump_height": 167.75209910522392
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "ankle_angle": 15.0,
+            "jump_height": 15.0
+          }
+        }
+      }
+    },
+    "KNEE_UP": {
+      "name": "KNEE_UP",
+      "phases": {
+        "1": {
+          "progress": 0.0,
+          "reference_angles": {
+            "hip_knee_angle": 150.30808803264705,
+            "knee_height": 92.273614850119,
+            "standing_leg_angle": 152.17268780953538
+          },
+          "tolerance": {
+            "hip_knee_angle": 15.0,
+            "knee_height": 15.0,
+            "standing_leg_angle": 15.0
+          }
+        },
+        "2": {
+          "progress": 14.3,
+          "reference_angles": {
+            "hip_knee_angle": 101.76628463071054,
+            "knee_height": 55.902669090731266,
+            "standing_leg_angle": 94.45372629510419
+          },
+          "tolerance": {
+            "hip_knee_angle": 15.0,
+            "knee_height": 15.0,
+            "standing_leg_angle": 15.0
+          }
+        },
+        "3": {
+          "progress": 28.6,
+          "reference_angles": {
+            "hip_knee_angle": 53.37295049082529,
+            "knee_height": 20.673141382463363,
+            "standing_leg_angle": 52.41626139688766
+          },
+          "tolerance": {
+            "hip_knee_angle": 15.0,
+            "knee_height": 15.0,
+            "standing_leg_angle": 15.0
+          }
+        },
+        "4": {
+          "progress": 42.900000000000006,
+          "reference_angles": {
+            "hip_knee_angle": 48.29722101625525,
+            "knee_height": 17.240999412655334,
+            "standing_leg_angle": 46.19827580881466
+          },
+          "tolerance": {
+            "hip_knee_angle": 15.0,
+            "knee_height": 15.0,
+            "standing_leg_angle": 15.0
+          }
+        },
+        "5": {
+          "progress": 57.2,
+          "reference_angles": {
+            "hip_knee_angle": 55.72176787225392,
+            "knee_height": 24.177647608271702,
+            "standing_leg_angle": 51.112418703305195
+          },
+          "tolerance": {
+            "hip_knee_angle": 15.0,
+            "knee_height": 15.0,
+            "standing_leg_angle": 15.0
+          }
+        },
+        "6": {
+          "progress": 71.5,
+          "reference_angles": {
+            "hip_knee_angle": 97.81432475109332,
+            "knee_height": 51.14660176177837,
+            "standing_leg_angle": 91.89360552568127
+          },
+          "tolerance": {
+            "hip_knee_angle": 15.0,
+            "knee_height": 15.0,
+            "standing_leg_angle": 15.0
+          }
+        },
+        "7": {
+          "progress": 85.80000000000001,
+          "reference_angles": {
+            "hip_knee_angle": 140.2442118282537,
+            "knee_height": 83.82682517653153,
+            "standing_leg_angle": 139.16234962922763
+          },
+          "tolerance": {
+            "hip_knee_angle": 15.0,
+            "knee_height": 15.0,
+            "standing_leg_angle": 15.0
+          }
+        },
+        "8": {
+          "progress": 100,
+          "reference_angles": {
+            "hip_knee_angle": 148.51553331598473,
+            "knee_height": 90.12464046254922,
+            "standing_leg_angle": 149.77908800033413
+          },
+          "tolerance": {
+            "hip_knee_angle": 15.0,
+            "knee_height": 15.0,
+            "standing_leg_angle": 15.0
+          }
+        }
+      }
+    },
+    "LUNGE": {
+      "name": "LUNGE",
+      "phases": {
+        "1": {
+          "progress": 0.0,
+          "reference_angles": {
+            "front_knee_angle": 170.30399061212395,
+            "back_knee_angle": 172.0426436585022,
+            "hip_angle": 177.99863421632824,
+            "stance_width": 1.1857000209802462,
+            "torso_angle": 98.80017919685967
+          },
+          "tolerance": {
+            "front_knee_angle": 15.0,
+            "back_knee_angle": 15.0,
+            "hip_angle": 15.0,
+            "stance_width": 15.0,
+            "torso_angle": 15.0
+          }
+        },
+        "2": {
+          "progress": 14.3,
+          "reference_angles": {
+            "front_knee_angle": 123.74881715734867,
+            "back_knee_angle": 126.0338627291401,
+            "hip_angle": 146.43974847983964,
+            "stance_width": 48.51896858586534,
+            "torso_angle": 64.22831181055119
+          },
+          "tolerance": {
+            "front_knee_angle": 15.0,
+            "back_knee_angle": 15.0,
+            "hip_angle": 15.0,
+            "stance_width": 15.0,
+            "torso_angle": 15.0
+          }
+        },
+        "3": {
+          "progress": 28.6,
+          "reference_angles": {
+            "front_knee_angle": 86.25556108979995,
+            "back_knee_angle": 85.72607567290797,
+            "hip_angle": 129.8468685332187,
+            "stance_width": 61.03196914200983,
+            "torso_angle": 74.10660746945393
+          },
+          "tolerance": {
+            "front_knee_angle": 15.0,
+            "back_knee_angle": 15.0,
+            "hip_angle": 15.0,
+            "stance_width": 15.0,
+            "torso_angle": 15.0
+          }
+        },
+        "4": {
+          "progress": 42.900000000000006,
+          "reference_angles": {
+            "front_knee_angle": 169.81500983997535,
+            "back_knee_angle": 167.94962511864287,
+            "hip_angle": 177.8723988268827,
+            "stance_width": 1.2489831358477645,
+            "torso_angle": 83.2473951671546
+          },
+          "tolerance": {
+            "front_knee_angle": 15.0,
+            "back_knee_angle": 15.0,
+            "hip_angle": 15.0,
+            "stance_width": 15.0,
+            "torso_angle": 15.0
+          }
+        },
+        "5": {
+          "progress": 57.2,
+          "reference_angles": {
+            "front_knee_angle": 166.4487867761033,
+            "back_knee_angle": 167.89423112176198,
+            "hip_angle": 174.0427797166331,
+            "stance_width": 4.1631557591598325,
+            "torso_angle": 81.03848004105532
+          },
+          "tolerance": {
+            "front_knee_angle": 15.0,
+            "back_knee_angle": 15.0,
+            "hip_angle": 15.0,
+            "stance_width": 15.0,
+            "torso_angle": 15.0
+          }
+        },
+        "6": {
+          "progress": 71.5,
+          "reference_angles": {
+            "front_knee_angle": 95.10131783848774,
+            "back_knee_angle": 103.3832209102482,
+            "hip_angle": 154.49284509971284,
+            "stance_width": 56.031908818397625,
+            "torso_angle": 87.0839171165986
+          },
+          "tolerance": {
+            "front_knee_angle": 15.0,
+            "back_knee_angle": 15.0,
+            "hip_angle": 15.0,
+            "stance_width": 15.0,
+            "torso_angle": 15.0
+          }
+        },
+        "7": {
+          "progress": 85.80000000000001,
+          "reference_angles": {
+            "front_knee_angle": 143.38479284893276,
+            "back_knee_angle": 146.26191015867988,
+            "hip_angle": 164.15875161509533,
+            "stance_width": 44.20471343882636,
+            "torso_angle": 96.83303102256737
+          },
+          "tolerance": {
+            "front_knee_angle": 15.0,
+            "back_knee_angle": 15.0,
+            "hip_angle": 15.0,
+            "stance_width": 15.0,
+            "torso_angle": 15.0
+          }
+        },
+        "8": {
+          "progress": 100,
+          "reference_angles": {
+            "front_knee_angle": 177.8232955223324,
+            "back_knee_angle": 177.95156839233027,
+            "hip_angle": 175.23445676349155,
+            "stance_width": 0.9999907650421094,
+            "torso_angle": 73.12782043274944
+          },
+          "tolerance": {
+            "front_knee_angle": 15.0,
+            "back_knee_angle": 15.0,
+            "hip_angle": 15.0,
+            "stance_width": 15.0,
+            "torso_angle": 15.0
+          }
+        }
+      }
+    },
+    "MOUNTAIN_CLIMBER": {
+      "name": "MOUNTAIN_CLIMBER",
+      "phases": {
+        "1": {
+          "progress": 0.0,
+          "reference_angles": {
+            "plank_line": 134.47699121598583,
+            "knee_drive": 116.57380768623997,
+            "arm_angle": 172.85692719999858
+          },
+          "tolerance": {
+            "plank_line": 15.0,
+            "knee_drive": 15.0,
+            "arm_angle": 15.0
+          }
+        },
+        "2": {
+          "progress": 14.3,
+          "reference_angles": {
+            "plank_line": 127.09910257662628,
+            "knee_drive": 126.87889778754806,
+            "arm_angle": 174.24333436933466
+          },
+          "tolerance": {
+            "plank_line": 15.0,
+            "knee_drive": 15.0,
+            "arm_angle": 15.0
+          }
+        },
+        "3": {
+          "progress": 28.6,
+          "reference_angles": {
+            "plank_line": 128.55534605439877,
+            "knee_drive": 136.0750452498878,
+            "arm_angle": 173.60418178019393
+          },
+          "tolerance": {
+            "plank_line": 15.0,
+            "knee_drive": 15.0,
+            "arm_angle": 15.0
+          }
+        },
+        "4": {
+          "progress": 42.900000000000006,
+          "reference_angles": {
+            "plank_line": 127.85848354607445,
+            "knee_drive": 122.82166022473051,
+            "arm_angle": 173.76137476570628
+          },
+          "tolerance": {
+            "plank_line": 15.0,
+            "knee_drive": 15.0,
+            "arm_angle": 15.0
+          }
+        },
+        "5": {
+          "progress": 57.2,
+          "reference_angles": {
+            "plank_line": 125.64522453549517,
+            "knee_drive": 113.25701846529319,
+            "arm_angle": 172.75875553786258
+          },
+          "tolerance": {
+            "plank_line": 15.0,
+            "knee_drive": 15.0,
+            "arm_angle": 15.0
+          }
+        },
+        "6": {
+          "progress": 71.5,
+          "reference_angles": {
+            "plank_line": 118.51120191004134,
+            "knee_drive": 76.62766711491372,
+            "arm_angle": 173.1859752930778
+          },
+          "tolerance": {
+            "plank_line": 15.0,
+            "knee_drive": 15.0,
+            "arm_angle": 15.0
+          }
+        },
+        "7": {
+          "progress": 85.80000000000001,
+          "reference_angles": {
+            "plank_line": 123.68701846470972,
+            "knee_drive": 70.00845215937423,
+            "arm_angle": 173.31567691138497
+          },
+          "tolerance": {
+            "plank_line": 15.0,
+            "knee_drive": 15.0,
+            "arm_angle": 15.0
+          }
+        },
+        "8": {
+          "progress": 100,
+          "reference_angles": {
+            "plank_line": 123.6426489283859,
+            "knee_drive": 108.68641450216897,
+            "arm_angle": 172.08248647339056
+          },
+          "tolerance": {
+            "plank_line": 15.0,
+            "knee_drive": 15.0,
+            "arm_angle": 15.0
+          }
+        }
+      }
+    },
+    "PLANK": {
+      "name": "PLANK",
+      "phases": {
+        "1": {
+          "progress": 0.0,
+          "reference_angles": {
+            "elbow_angle": 78.34734209331307,
+            "body_line": 161.30208938998814,
+            "hip_alignment": 161.30208938998814
+          },
+          "tolerance": {
+            "elbow_angle": 15.0,
+            "body_line": 15.0,
+            "hip_alignment": 15.0
+          }
+        },
+        "2": {
+          "progress": 14.3,
+          "reference_angles": {
+            "elbow_angle": 78.61750613913719,
+            "body_line": 160.57234312976163,
+            "hip_alignment": 160.57234312976163
+          },
+          "tolerance": {
+            "elbow_angle": 15.0,
+            "body_line": 15.0,
+            "hip_alignment": 15.0
+          }
+        },
+        "3": {
+          "progress": 28.6,
+          "reference_angles": {
+            "elbow_angle": 80.6275871432876,
+            "body_line": 161.5825681541975,
+            "hip_alignment": 161.5825681541975
+          },
+          "tolerance": {
+            "elbow_angle": 15.0,
+            "body_line": 15.0,
+            "hip_alignment": 15.0
+          }
+        },
+        "4": {
+          "progress": 42.900000000000006,
+          "reference_angles": {
+            "elbow_angle": 79.02094191930384,
+            "body_line": 160.37732308330737,
+            "hip_alignment": 160.37732308330737
+          },
+          "tolerance": {
+            "elbow_angle": 15.0,
+            "body_line": 15.0,
+            "hip_alignment": 15.0
+          }
+        },
+        "5": {
+          "progress": 57.2,
+          "reference_angles": {
+            "elbow_angle": 80.11047521225402,
+            "body_line": 160.55405860208595,
+            "hip_alignment": 160.55405860208595
+          },
+          "tolerance": {
+            "elbow_angle": 15.0,
+            "body_line": 15.0,
+            "hip_alignment": 15.0
+          }
+        },
+        "6": {
+          "progress": 71.5,
+          "reference_angles": {
+            "elbow_angle": 79.33068628598642,
+            "body_line": 160.91548372725694,
+            "hip_alignment": 160.91548372725694
+          },
+          "tolerance": {
+            "elbow_angle": 15.0,
+            "body_line": 15.0,
+            "hip_alignment": 15.0
+          }
+        },
+        "7": {
+          "progress": 85.80000000000001,
+          "reference_angles": {
+            "elbow_angle": 78.70965067874359,
+            "body_line": 159.8548214186397,
+            "hip_alignment": 159.8548214186397
+          },
+          "tolerance": {
+            "elbow_angle": 15.0,
+            "body_line": 15.0,
+            "hip_alignment": 15.0
+          }
+        },
+        "8": {
+          "progress": 100,
+          "reference_angles": {
+            "elbow_angle": 81.04421804611042,
+            "body_line": 161.01000080282296,
+            "hip_alignment": 161.01000080282296
+          },
+          "tolerance": {
+            "elbow_angle": 15.0,
+            "body_line": 15.0,
+            "hip_alignment": 15.0
+          }
+        }
+      }
+    },
+    "PUSH_UP": {
+      "name": "PUSH_UP",
+      "phases": {
+        "1": {
+          "progress": 0.0,
+          "reference_angles": {
+            "elbow_angle": 169.58359729821984,
+            "body_line": 152.04997199787422,
+            "shoulder_alignment": 63.90092069579094
+          },
+          "tolerance": {
+            "elbow_angle": 15.0,
+            "body_line": 15.0,
+            "shoulder_alignment": 15.0
+          }
+        },
+        "2": {
+          "progress": 14.3,
+          "reference_angles": {
+            "elbow_angle": 143.0614892924542,
+            "body_line": 153.7291032110415,
+            "shoulder_alignment": 63.99210008775604
+          },
+          "tolerance": {
+            "elbow_angle": 15.0,
+            "body_line": 15.0,
+            "shoulder_alignment": 15.0
+          }
+        },
+        "3": {
+          "progress": 28.6,
+          "reference_angles": {
+            "elbow_angle": 89.60487991438902,
+            "body_line": 160.95202516887957,
+            "shoulder_alignment": 67.9418628958224
+          },
+          "tolerance": {
+            "elbow_angle": 15.0,
+            "body_line": 15.0,
+            "shoulder_alignment": 15.0
+          }
+        },
+        "4": {
+          "progress": 42.900000000000006,
+          "reference_angles": {
+            "elbow_angle": 68.69428854822633,
+            "body_line": 161.91348689467628,
+            "shoulder_alignment": 78.83590055860836
+          },
+          "tolerance": {
+            "elbow_angle": 15.0,
+            "body_line": 15.0,
+            "shoulder_alignment": 15.0
+          }
+        },
+        "5": {
+          "progress": 57.2,
+          "reference_angles": {
+            "elbow_angle": 90.45516972234091,
+            "body_line": 163.09384658346244,
+            "shoulder_alignment": 69.95315931533693
+          },
+          "tolerance": {
+            "elbow_angle": 15.0,
+            "body_line": 15.0,
+            "shoulder_alignment": 15.0
+          }
+        },
+        "6": {
+          "progress": 71.5,
+          "reference_angles": {
+            "elbow_angle": 140.02956943031958,
+            "body_line": 169.04331612101132,
+            "shoulder_alignment": 59.3441006075049
+          },
+          "tolerance": {
+            "elbow_angle": 15.0,
+            "body_line": 15.0,
+            "shoulder_alignment": 15.0
+          }
+        },
+        "7": {
+          "progress": 85.80000000000001,
+          "reference_angles": {
+            "elbow_angle": 167.65597619527506,
+            "body_line": 168.2614228044401,
+            "shoulder_alignment": 66.73252855382188
+          },
+          "tolerance": {
+            "elbow_angle": 15.0,
+            "body_line": 15.0,
+            "shoulder_alignment": 15.0
+          }
+        },
+        "8": {
+          "progress": 100,
+          "reference_angles": {
+            "elbow_angle": 170.66486620974422,
+            "body_line": 165.35277982360606,
+            "shoulder_alignment": 64.98510126496119
+          },
+          "tolerance": {
+            "elbow_angle": 15.0,
+            "body_line": 15.0,
+            "shoulder_alignment": 15.0
+          }
+        }
+      }
+    },
+    "SQUAT": {
+      "name": "SQUAT",
+      "phases": {
+        "1": {
+          "progress": 0.0,
+          "reference_angles": {
+            "hip_angle": 164.48140031955364,
+            "knee_angle": 165.5954749120993,
+            "ankle_angle": 130.5537900179027
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "ankle_angle": 15.0
+          }
+        },
+        "2": {
+          "progress": 14.3,
+          "reference_angles": {
+            "hip_angle": 138.5827496047634,
+            "knee_angle": 143.2334961611072,
+            "ankle_angle": 124.10924229654599
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "ankle_angle": 15.0
+          }
+        },
+        "3": {
+          "progress": 28.6,
+          "reference_angles": {
+            "hip_angle": 103.47823500671578,
+            "knee_angle": 109.81465671252111,
+            "ankle_angle": 115.2196372602662
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "ankle_angle": 15.0
+          }
+        },
+        "4": {
+          "progress": 42.900000000000006,
+          "reference_angles": {
+            "hip_angle": 85.23089780995946,
+            "knee_angle": 89.96379746873201,
+            "ankle_angle": 115.25682718674345
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "ankle_angle": 15.0
+          }
+        },
+        "5": {
+          "progress": 57.2,
+          "reference_angles": {
+            "hip_angle": 78.26589643314011,
+            "knee_angle": 83.62228333574546,
+            "ankle_angle": 117.5636195970194
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "ankle_angle": 15.0
+          }
+        },
+        "6": {
+          "progress": 71.5,
+          "reference_angles": {
+            "hip_angle": 119.25119625068628,
+            "knee_angle": 123.78660959182196,
+            "ankle_angle": 119.7171357246207
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "ankle_angle": 15.0
+          }
+        },
+        "7": {
+          "progress": 85.80000000000001,
+          "reference_angles": {
+            "hip_angle": 160.8099724265503,
+            "knee_angle": 160.31087473582096,
+            "ankle_angle": 120.47960448772665
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "ankle_angle": 15.0
+          }
+        },
+        "8": {
+          "progress": 100,
+          "reference_angles": {
+            "hip_angle": 172.81838500645242,
+            "knee_angle": 174.74677975687996,
+            "ankle_angle": 124.8657810642638
+          },
+          "tolerance": {
+            "hip_angle": 15.0,
+            "knee_angle": 15.0,
+            "ankle_angle": 15.0
+          }
+        }
+      }
+    }
+  }
+}

@@ -16,13 +16,13 @@ public class Guild extends BaseTimeEntity {
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long id; // 길드 pk
     
     @Column(length = 20, nullable = false, unique = true)
-    private String name;
+    private String name; // 길드 이름
     
     @Column(length = 255)
-    private String description;
+    private String description; // 길드 설명
     
     @Column(name = "current_members", nullable = false)
     @Builder.Default

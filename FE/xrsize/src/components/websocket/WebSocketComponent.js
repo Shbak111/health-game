@@ -24,12 +24,10 @@ const WebSocketComponent = () => {
         setIsConnected(true);
         stompClientRef.current = stompClient;
 
-        // 연결 확인
         stompClient.subscribe("/topic/hello", (message) => {
           console.log("Message from /topic/hello:", message.body);
         });
 
-        // nickname으로 웹소켓 연결
         stompClient.publish({
           destination: "/game/solo/hello",
           body: JSON.stringify({ nickname: "user1" }),
@@ -55,7 +53,6 @@ const WebSocketComponent = () => {
   useEffect(() => {
     const generateRoomId = async () => {
       try {
-        // roomId 생성 API 호출출
         const res = await axios.get("http://localhost:8080/room/generate");
         setRoomId(res.data.roomId);
         console.log("Generated Room ID:", res.data.roomId);
@@ -69,7 +66,6 @@ const WebSocketComponent = () => {
 
   const onJoinClick = () => {
     if (roomId && isConnected) {
-      // 위에서 생성한 방에 참가
       stompClientRef.current.publish({
         destination: "/game/solo/join",
         body: JSON.stringify({
@@ -79,7 +75,6 @@ const WebSocketComponent = () => {
       });
       console.log(`Published to /game/solo/join with roomId: ${roomId}`);
 
-      // 참가하고 방의 상태를 구독
       stompClientRef.current.subscribe(`/topic/${roomId}/status`, (message) => {
         const data = JSON.parse(message.body);
         console.log(`Message from /topic/${roomId}/status:`, data);
@@ -94,10 +89,8 @@ const WebSocketComponent = () => {
     }
   };
 
-  // 게임 시작 버튼튼
   const onGameStart = () => {
     if (roomId && isConnected) {
-      // roomId의 방을 시작시키는 메세지 보냄
       stompClientRef.current.publish({
         destination: "/game/solo/start_game",
         body: JSON.stringify({
@@ -109,16 +102,13 @@ const WebSocketComponent = () => {
     }
   };
 
-  // 임시 정확도 전송 코드
   const startAccuracyUpdate = () => {
     if (stompClientRef.current) {
       if (accuracyIntervalRef.current) {
         clearInterval(accuracyIntervalRef.current);
       }
-      // 1초 마다 60 ~ 100 사이의 생성된 정확도를 메세징징
       accuracyIntervalRef.current = setInterval(() => {
         const randomAccuracy = Math.floor(Math.random() * 41) + 60;
-        // 닉네임과 정확도를 전송송
         stompClientRef.current.publish({
           destination: `/game/solo/${roomId}/acc`,
           body: JSON.stringify({
@@ -139,7 +129,7 @@ const WebSocketComponent = () => {
       }
     };
   }, []);
-  // 현재 구독중인 roomId의 방의 게임을 끝내는 버튼
+
   const onEndClick = () => {
     stompClientRef.current.publish({
       destination: `/game/solo/${roomId}/end`,
@@ -151,12 +141,9 @@ const WebSocketComponent = () => {
     }
   };
 
-  // 마지막 게임 상태의 status가 RESULT이면 정확도 전송 종료
   useEffect(() => {
-    if (data?.status) {
-      if (data?.status === "RESULT") {
-        clearInterval(accuracyIntervalRef.current);
-      }
+    if (data?.status === "RESULT") {
+      clearInterval(accuracyIntervalRef.current);
     }
   }, [data?.status]);
 
@@ -173,6 +160,10 @@ const WebSocketComponent = () => {
         {/* 유저 정보 */}
         <div className="info-box user-info">
           <h3>👤 User</h3>
+          <img
+            src={`http://localhost:8080${data?.players?.[nickname]?.standingImg}`}
+            alt="User Character"
+          />
           <p>닉네임: {nickname}</p>
           <p>정확도: {data?.players?.[nickname]?.accuracy}</p>
           <p>공격 횟수: {data?.players?.[nickname]?.count}</p>
@@ -184,9 +175,16 @@ const WebSocketComponent = () => {
         {/* 몬스터 정보 */}
         <div className="info-box monster-info">
           <h3>👾 Monster</h3>
-          <p>이름: {data?.monster?.name || "N/A"}</p>
-          <p>공격력: {data?.monster?.damage || "N/A"}</p>
-          <p>체력: {data?.monster?.hp || "N/A"}</p>
+          <img
+            src={`http://localhost:8080${
+              data?.monster?.[data?.face]?.standingImg
+            }`}
+            alt="Monster"
+          />
+          <p>이름: {data?.monster?.[data?.face]?.name || "N/A"}</p>
+          <p>공격력: {data?.monster?.[data?.face]?.damage || "N/A"}</p>
+          <p>체력: {data?.monster?.[data?.face]?.hp || "N/A"}</p>
+          <p>페이즈: {data?.face}</p>
         </div>
       </div>
     </div>

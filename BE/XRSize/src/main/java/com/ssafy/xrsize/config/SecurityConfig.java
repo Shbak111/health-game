@@ -18,10 +18,11 @@ import lombok.RequiredArgsConstructor;
 @Configuration
 @RequiredArgsConstructor
 public class SecurityConfig {
-
+    
     private static final String[] AUTH_WHITELIST = {
             "/user",
-            "/user/session",
+            "**", // 모든 경로 허용
+            "/user/**",
             "/v2/api-docs",
             "/v3/api-docs/**",
             "/configuration/ui",
@@ -36,7 +37,9 @@ public class SecurityConfig {
             "/h2/**",
             "/ws/**",
             "/room/**",
-            "/user/signup/**",
+            "/images/**",
+            "/monsters/**",
+            "/characters/**",
     };
 
     private final JwtTokenProvider jwtTokenProvider;

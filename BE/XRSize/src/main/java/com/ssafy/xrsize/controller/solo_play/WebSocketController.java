@@ -1,10 +1,10 @@
 package com.ssafy.xrsize.controller.solo_play;
 
-import com.ssafy.xrsize.dto.solo_play.Monster;
 import com.ssafy.xrsize.dto.solo_play.Player;
 import com.ssafy.xrsize.dto.solo_play.RoomStatus;
 import com.ssafy.xrsize.service.GameScheduler;
-import com.ssafy.xrsize.service.solo_play.WebSocketService;
+import com.ssafy.xrsize.service.solo_play.MonsterService;
+import com.ssafy.xrsize.service.solo_play.GameService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
@@ -26,9 +26,10 @@ import java.util.Map;
 public class WebSocketController {
 
     private final SimpMessagingTemplate simpMessagingTemplate;
-    private final WebSocketService socketService;
+    private final GameService gameService;
     private final GameScheduler gameScheduler;
 
+    // 연결 종료 이벤트 발생시 해당 메서드 실행
     @EventListener
     public void handleWebSocketDisconnect(SessionDisconnectEvent event) {
         StompHeaderAccessor headerAccessor = StompHeaderAccessor.wrap(event.getMessage());
@@ -37,8 +38,8 @@ public class WebSocketController {
         System.out.println("WebSocket disconnected: sessionId = " + sessionId);
 
         // 연결 종료 시 sessionId에 해당하는 플레이어 데이터 정리
-        socketService.removePlayerBySessionId(sessionId);
-        Map<String, Player> players = socketService.getPlayers();
+        gameService.removePlayerBySessionId(sessionId);
+        Map<String, Player> players = gameService.getPlayers();
         System.out.println("Removed player with sessionId: " + sessionId);
         System.out.println("current users: " + players);
     }
@@ -50,8 +51,8 @@ public class WebSocketController {
         String sessionId = headerAccessor.getSessionId();
         String nickname = (String) request.get("nickname");
 
-        socketService.addPlayer(sessionId,nickname);
-        System.out.println("added player: " + socketService.getPlayerByNickname(nickname));
+        gameService.addPlayer(sessionId,nickname);
+        System.out.println("added player: " + gameService.getPlayerByNickname(nickname));
         // 클라이언트로 보낼 메시지
         return ResponseEntity.ok("Hello!" + nickname + " You entered the game");
     }
@@ -64,7 +65,7 @@ public class WebSocketController {
         String nickname = (String) request.get("nickname");
 
         // 대기하면서 플레이어를 검색
-        Player player = socketService.getPlayerByNickname(nickname);
+        Player player = gameService.getPlayerByNickname(nickname);
 
         if (player == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -77,7 +78,7 @@ public class WebSocketController {
         // 싱글 플레이 기준 방 생성자는 항상 MANAGER 임
         player.setGrant("MANAGER");
         // 방 참가
-        socketService.SoloGenerateAndjoin(roomId, player);
+        gameService.SoloGenerateAndjoin(roomId, player);
 
         return ResponseEntity.ok(roomId + " join success");
     }
@@ -88,11 +89,9 @@ public class WebSocketController {
         String roomId = (String) request.get("roomid");
 
         // 게임을 시작하기 위한 초기 게임값으로 세팅
-        socketService.SetFirstType(roomId);
-        RoomStatus roomStatus = socketService.getRooms().get(roomId);
-        roomStatus.setMonster(new Monster());
-        roomStatus.setStatus("INGAME");
-        gameScheduler.startGameScheduler(roomId, roomStatus);
+        gameService.SetFirstType(roomId);
+        // 게임 스케쥴링 시작
+        gameScheduler.startGameScheduler(roomId);
 
         simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", "game start");
     }
@@ -103,7 +102,7 @@ public class WebSocketController {
         String nickname = (String) request.get("nickname");
         int acc = (int) request.get("accuracy");
 
-        RoomStatus roomStatus = socketService.getRooms().get(roomId);
+        RoomStatus roomStatus = gameService.getRooms().get(roomId);
         Player player = roomStatus.getPlayers().get(nickname);
         player.setAccuracy(acc);
     }
@@ -112,7 +111,7 @@ public class WebSocketController {
     @MessageMapping("/game/solo/{roomId}/end")
     public void endGame(@DestinationVariable String roomId) {
         // result로 업데이트
-        socketService.endGame(roomId);
+        gameService.endGame(roomId);
         // 해당 roomId로 log에서 긁어와서 결과 다시 유저에게 보내주는 로직 필요.
 
     }
