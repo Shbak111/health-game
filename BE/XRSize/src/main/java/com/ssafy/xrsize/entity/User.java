@@ -37,7 +37,7 @@ public class User extends BaseTimeEntity implements Serializable {
     private Integer characterImg; // 캐릭터 이미지
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "guild_id", columnDefinition = "BIGINT")
+    @JoinColumn(name = "guild_id")
     private Guild guild; // 길드 pk
 
     @Column(name = "multi_win")
