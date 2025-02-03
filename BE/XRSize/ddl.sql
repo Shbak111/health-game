@@ -62,35 +62,6 @@ CREATE TABLE guild_users (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- 방 유형 테이블
-CREATE TABLE room_types (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    type VARCHAR(20) NOT NULL
-);
-
--- 방 정보 테이블
-CREATE TABLE rooms (
-    room_id INT PRIMARY KEY AUTO_INCREMENT,
-    host_id INT NOT NULL,
-    type INT NOT NULL,
-    title VARCHAR(30) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    ended_at TIMESTAMP,
-    is_active TINYINT DEFAULT 1,
-    FOREIGN KEY (host_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (type) REFERENCES room_types(id) ON DELETE CASCADE
-);
-
--- 길드 전쟁 방 테이블
-CREATE TABLE guild_war_rooms (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    room_id INT NOT NULL,
-    start_date DATETIME,
-    end_date DATETIME,
-    status ENUM('PREPARING', 'ONGOING', 'ENDED'),
-    FOREIGN KEY (room_id) REFERENCES rooms(room_id) ON DELETE CASCADE
-);
-
 -- 몬스터 테이블
 CREATE TABLE monsters (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -112,7 +83,7 @@ CREATE TABLE actions (
 CREATE TABLE stage_logs (
     log_id INT PRIMARY KEY AUTO_INCREMENT,
     user_id INT NOT NULL,
-    room_id INT NOT NULL,
+    room_id TEXT NOT NULL,
     difficulty INT,
     accuracy FLOAT,
     count INT,
@@ -122,7 +93,6 @@ CREATE TABLE stage_logs (
     damage INT,
     type ENUM('ATTACK', 'DEFEND'),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (room_id) REFERENCES rooms(room_id) ON DELETE CASCADE,
     FOREIGN KEY (action_id) REFERENCES actions(action_id) ON DELETE CASCADE,
     FOREIGN KEY (difficulty) REFERENCES difficulties(id) ON DELETE CASCADE
 );
@@ -130,7 +100,7 @@ CREATE TABLE stage_logs (
 -- 멀티플레이 로그 테이블
 CREATE TABLE multi_logs (
     log_id INT PRIMARY KEY AUTO_INCREMENT,
-    room_id INT NOT NULL,
+    room_id TEXT NOT NULL,
     user_id INT NOT NULL,
     count INT,
     accuracy FLOAT,
@@ -139,14 +109,13 @@ CREATE TABLE multi_logs (
     action_id INT NOT NULL,
     hp INT,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (room_id) REFERENCES rooms(room_id) ON DELETE CASCADE,
     FOREIGN KEY (action_id) REFERENCES actions(action_id) ON DELETE CASCADE
 );
 
 -- 결과 테이블
 CREATE TABLE results (
     result_id INT PRIMARY KEY AUTO_INCREMENT,
-    room_id INT NOT NULL,
+    room_id TEXT NOT NULL,
     user_id INT NOT NULL,
     game_type INT NOT NULL,
     avg_acc FLOAT NOT NULL,
@@ -154,7 +123,5 @@ CREATE TABLE results (
     count_sum INT NOT NULL,
     log_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     game_time TIMESTAMP,
-    FOREIGN KEY (room_id) REFERENCES rooms(room_id) ON DELETE CASCADE,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (game_type) REFERENCES room_types(id)
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );

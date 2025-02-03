@@ -24,7 +24,7 @@ public class Player {
     private int hp = 1000;
     private int accuracy = 0;
     // 현재 운동 고유 id
-    private int currentAction = -1;
+    private int actionId = -1;
     private int count = 0;
     // WAIT, UNREADY, READY, INGAME, RESULT
     private String status = "WAIT";
@@ -48,7 +48,7 @@ public class Player {
                 ", type='" + type + '\'' +
                 ", hp=" + hp +
                 ", accuracy=" + accuracy +
-                ", currentAction=" + currentAction +
+                ", actionId=" + actionId +
                 ", count=" + count +
                 ", status='" + status + '\'' +
                 ", grant='" + grant + '\'' +

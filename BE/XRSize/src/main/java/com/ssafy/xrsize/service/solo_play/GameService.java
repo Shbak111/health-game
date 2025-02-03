@@ -3,6 +3,9 @@ package com.ssafy.xrsize.service.solo_play;
 import com.ssafy.xrsize.dto.solo_play.Monster;
 import com.ssafy.xrsize.dto.solo_play.Player;
 import com.ssafy.xrsize.dto.solo_play.RoomStatus;
+import com.ssafy.xrsize.entity.game.StageLogEntity;
+import com.ssafy.xrsize.exception.XRSizeCustomException;
+import com.ssafy.xrsize.exception.XRSizeErrorCode;
 import com.ssafy.xrsize.service.GameScheduler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,6 +20,7 @@ public class GameService {
 
     private final MonsterService monsterService;
     private final CharacterService characterService;
+    private final StageLogService stageLogService;
 
     // 지금 이 부분을 생성자 주입으로 바꿔야 할지 고민 중.
     private static final ConcurrentHashMap<String, Player> players = new ConcurrentHashMap<>();
@@ -34,6 +38,8 @@ public class GameService {
     public void addPlayer(String sessionId, String nickname) {
        Player player = Player.builder()
                .sessionId(sessionId)
+               // 임시 유저 아이디 1로 고정
+               .userId(1)
                // 임시 캐릭터 이미지는 1로 고정
                .character(1)
                .nickname(nickname)
@@ -102,6 +108,9 @@ public class GameService {
             }
 
             player.setHp(1000);
+            // 임시 액션 아이디 1
+            // 추후 공/방에 따른 랜덤 액션 ID를 생성하는 로직이 필요함
+            player.setActionId(1);
         }
 
         room.setStatus("INGAME");
@@ -181,5 +190,20 @@ public class GameService {
 
         // 게임 종료 후, 결과 화면상태로 바꿔주기 위해서 RESULT로 status를 업데이트 해줌.
         roomStatus.setStatus("RESULT");
+    }
+
+    // 스테이지 모드 로그 저장
+    public void saveStageLog(String roomId) {
+        RoomStatus roomStatus = rooms.get(roomId);
+
+        for(Player player : roomStatus.getPlayers().values()){
+            try {
+                StageLogEntity logEntity = stageLogService.saveStageLog(roomStatus, player);
+                System.out.println("저장되는 log: " + logEntity);
+            } catch (Exception e) {
+                System.out.println("player log 생성 중 에러발생: " + player);
+                throw new XRSizeCustomException(XRSizeErrorCode.INTERNAL_SERVER_ERROR);
+            }
+        }
     }
 }
