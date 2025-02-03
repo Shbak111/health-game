@@ -83,6 +83,14 @@ export const checkDuplicateId = async (loginId) => {
   return response.data;
 };
 
+
+// ✅ 닉네임 중복 체크
+export const checkDuplicateNickname = async (nickname) => {
+  const response = await api.get(`/user/nickname/${nickname}`);
+  console.log("🔥 중복 확인 결과:", response.data); // ✅ 중복 확인 결과 확인
+  return response.data;
+};
+
 // ✅ 로그인 요청
 export const login = async (credentials) => {
     console.log("🔥 로그인 요청 데이터:", credentials); // ✅ 요청이 올바르게 가는지 확인
