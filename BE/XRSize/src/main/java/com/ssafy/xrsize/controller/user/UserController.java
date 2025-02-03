@@ -54,10 +54,6 @@ public class UserController {
     @DeleteMapping("/{loginId}")
     @ResponseStatus(HttpStatus.OK)
     public void deleteUser(@PathVariable String loginId) throws Exception {
-        String currentLoginId = SecurityUtil.getLoginUserId();
-        if (!currentLoginId.equals(loginId)) {
-            throw new XRSizeCustomException(XRSizeErrorCode.INVALID_ACCESS);
-        }
         userService.deleteUser(loginId);
     }
 
@@ -74,10 +70,6 @@ public class UserController {
     @GetMapping("/{loginId}")
     @ResponseStatus(HttpStatus.OK)
     public UserInfoResDto getUserInfo(@PathVariable String loginId) throws Exception {
-        String currentLoginId = SecurityUtil.getLoginUserId();
-        if (!currentLoginId.equals(loginId)) {
-            throw new XRSizeCustomException(XRSizeErrorCode.INVALID_ACCESS);
-        }
         return userService.getUserInfo(loginId);
     }
 

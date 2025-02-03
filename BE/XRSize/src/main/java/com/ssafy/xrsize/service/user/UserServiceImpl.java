@@ -19,10 +19,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Cookie;
 import com.ssafy.xrsize.exception.XRSizeCustomException;
 import com.ssafy.xrsize.exception.XRSizeErrorCode;
-import com.ssafy.xrsize.util.SecurityUtil;
 import com.ssafy.xrsize.dto.user.UserUpdateReqDto;
 import com.ssafy.xrsize.dto.user.UserInfoResDto;
 import com.ssafy.xrsize.dto.user.CheckIdResDto;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -32,6 +33,7 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
+    private static final Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
 
     @Transactional
     @Override
@@ -73,8 +75,9 @@ public class UserServiceImpl implements UserService {
             // 5. Refresh 토큰을 쿠키에 저장
             Cookie refreshTokenCookie = new Cookie("refreshToken", refreshToken);
             refreshTokenCookie.setHttpOnly(true);
-            refreshTokenCookie.setSecure(true);
+            refreshTokenCookie.setSecure(false);
             refreshTokenCookie.setPath("/");
+            refreshTokenCookie.setDomain("localhost");
             refreshTokenCookie.setMaxAge((int) jwtTokenProvider.getRefreshTokenValidTime());
             response.addCookie(refreshTokenCookie);
 
@@ -132,18 +135,41 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public void logout(HttpServletRequest request, HttpServletResponse response) throws Exception {
-        // 리프레시 토큰 쿠키 삭제
-        Cookie cookie = new Cookie("refreshToken", null);
-        cookie.setMaxAge(0);
-        cookie.setPath("/");
-        response.addCookie(cookie);
+        // 토큰 유효성 검사
+        String token = request.getHeader("Authorization");
+        if (token == null || !token.startsWith("Bearer ")) {
+            throw new XRSizeCustomException(XRSizeErrorCode.INVALID_TOKEN);
+        }
+        token = token.substring(7);  // "Bearer " 제거
 
-        // DB에서 리프레시 토큰 제거
-        String loginId = SecurityUtil.getLoginUserId();
-        User user = userRepository.findByLoginId(loginId)
-            .orElseThrow(() -> new XRSizeCustomException(XRSizeErrorCode.USER_NOT_FOUND));
-        user.updateRefreshToken(null);
-        userRepository.save(user);
+        try {
+            if (!jwtTokenProvider.validateToken(token)) {
+                throw new XRSizeCustomException(XRSizeErrorCode.INVALID_TOKEN);
+            }
+
+            // 현재 인증된 사용자 정보 가져오기
+            String loginId = jwtTokenProvider.getUsername(token);
+            User user = userRepository.findByLoginId(loginId)
+                .orElseThrow(() -> new XRSizeCustomException(XRSizeErrorCode.USER_NOT_FOUND));
+
+            // 리프레시 토큰 쿠키 삭제
+            Cookie cookie = new Cookie("refreshToken", null);
+            cookie.setHttpOnly(true);
+            cookie.setSecure(false);
+            cookie.setPath("/");
+            cookie.setMaxAge(0);
+            response.addCookie(cookie);
+
+            // DB에서 리프레시 토큰 제거
+            user.setRefreshToken(null);
+            userRepository.save(user);
+
+        } catch (XRSizeCustomException e) {
+            throw e;
+        } catch (Exception e) {
+            logger.error("Logout failed: ", e);
+            throw new XRSizeCustomException(XRSizeErrorCode.INTERNAL_SERVER_ERROR);
+        }
     }
 
     @Transactional
