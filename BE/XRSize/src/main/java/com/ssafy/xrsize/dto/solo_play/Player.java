@@ -39,9 +39,12 @@ public class Player {
     @Override
     public String toString() {
         return "Player{" +
-                "sessionId='" + sessionId + '\'' +
+                "userId=" + userId +
+                ", sessionId='" + sessionId + '\'' +
                 ", nickname='" + nickname + '\'' +
                 ", character=" + character +
+                ", standingImg='" + standingImg + '\'' +
+                ", attackImg='" + attackImg + '\'' +
                 ", type='" + type + '\'' +
                 ", hp=" + hp +
                 ", accuracy=" + accuracy +

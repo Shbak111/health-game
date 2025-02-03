@@ -33,8 +33,9 @@ public class RoomStatus {
     private String type;
     // 스테이지 모드의 경우 난이도
     private int difficulty;
-    // 스테이지 모드의 경우 현재 몬스터 페이즈 1,2,3
-    private int face = 1;
+    // 스테이지 모드의 경우 현재 몬스터 페이즈 0,1,2 => json에서 list에서 가져다 쓰려면 0,1,2 여야 함.
+    @Builder.Default
+    private int face = 0;
 
     @Override
     public String toString() {
@@ -47,6 +48,7 @@ public class RoomStatus {
                 ", status='" + status + '\'' +
                 ", type='" + type + '\'' +
                 ", difficulty=" + difficulty +
+                ", face=" + face +
                 '}';
     }
 }
