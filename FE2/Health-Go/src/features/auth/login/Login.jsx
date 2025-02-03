@@ -80,7 +80,7 @@ const Login = () => {
           <button type="submit" className="login-button" disabled={loading}>
             {loading ? "로그인 중..." : "로그인"}
           </button>
-          {error && <p className="error-message">{error}</p>}
+          {error && <p className="error-message">{typeof error === 'string' ? error : error.message}</p>}
         </form>
 
         <div className="login-footer">
