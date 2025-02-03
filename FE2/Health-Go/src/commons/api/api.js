@@ -9,7 +9,6 @@ const api = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
-  withCredentials: true, // ✅ 쿠키 자동 포함 (RefreshToken 자동 전송)
 });
 
 // 요청 인터셉터: 요청 전에 토큰을 헤더에 추가
