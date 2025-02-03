@@ -8,9 +8,9 @@ INSERT INTO guilds (name, description, current_members, created_at) VALUES
 
 -- 난이도 테이블 데이터
 INSERT INTO difficulties (name) VALUES
-('Easy'),
-('Medium'),
-('Hard');
+('EASY'),
+('NORMAL'),
+('HARD');
 
 -- 캐릭터 테이블 데이터 삽입
 INSERT INTO characters (start_img, attack_img) VALUES
@@ -37,25 +37,15 @@ INSERT INTO monsters (name, hp, damage, standing_img, attack_img) VALUES
 ('easy3', 1500, 100, '/monsters/easy3_standing.png', '/monsters/easy3_attack.png');
 
 -- 운동 유형 테이블 데이터
-INSERT INTO actions (type, calorie) VALUES
-('Push-up', 10),
-('Squat', 15),
-('Jumping Jack', 8);
+INSERT INTO actions (type, path ,calorie) VALUES
+('Push-up', '/actions/push_up.gif',10),
+('Squat','/actions/squat.gif', 15),
+('Jumping Jack','/actions/jumping_jack.gif',8),
+('Lunges', '/actions/lunges.gif', 12),
+('Plank', '/actions/plank.gif', 5),
+('Burpees', '/actions/burpees.gif', 18),
+('Mountain Climber', '/actions/mountain_climber.gif', 14),
+('Sit-up', '/actions/sit_up.gif', 10),
+('High Knees', '/actions/high_knees.gif', 16),
+('Leg Raises', '/actions/leg_raises.gif', 9);
 
--- 스테이지 플레이 로그 테이블 데이터
-INSERT INTO stage_logs (user_id, room_id, difficulty, accuracy, count, hp, action_id, damage, type) VALUES
-(1, 'room-abc', 1, 95.5, 10, 100, 1, 20, 'ATTACK'),
-(2, 'room-def', 2, 88.2, 8, 90, 2, 15, 'DEFEND'),
-(3, 'room-xyz', 3, 92.7, 12, 80, 3, 25, 'ATTACK');
-
--- 멀티플레이 로그 테이블 데이터
-INSERT INTO multi_logs (room_id, user_id, count, accuracy, type, action_id, hp) VALUES
-('multi-room-001', 1, 5, 97.3, 'ATTACK', 1, 90),
-('multi-room-002', 2, 7, 85.4, 'DEFEND', 2, 85),
-('multi-room-003', 3, 10, 91.2, 'ATTACK', 3, 70);
-
--- 결과 테이블 데이터
-INSERT INTO results (room_id, user_id, game_type, avg_acc, damage_sum, count_sum, game_time) VALUES
-('result-room-001', 1, 1, 95.0, 300.5, 20, NOW()),
-('result-room-002', 2, 2, 89.3, 250.8, 18, NOW()),
-('result-room-003', 3, 1, 92.1, 275.4, 22, NOW());

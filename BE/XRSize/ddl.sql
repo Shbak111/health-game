@@ -7,6 +7,18 @@ CREATE DATABASE ssafy;
 -- 데이터베이스 사용
 USE ssafy;
 
+-- 기존 테이블 삭제
+DROP TABLE IF EXISTS results;
+DROP TABLE IF EXISTS multi_logs;
+DROP TABLE IF EXISTS stage_logs;
+DROP TABLE IF EXISTS actions;
+DROP TABLE IF EXISTS monsters;
+DROP TABLE IF EXISTS guild_users;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS characters;
+DROP TABLE IF EXISTS difficulties;
+DROP TABLE IF EXISTS guilds;
+
 -- 길드 테이블
 CREATE TABLE guilds (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -76,6 +88,7 @@ CREATE TABLE monsters (
 CREATE TABLE actions (
     action_id INT PRIMARY KEY AUTO_INCREMENT,
     type VARCHAR(20) NOT NULL,
+    path VARCHAR(100) NOT NULL,
     calorie INT NOT NULL
 );
 
@@ -91,7 +104,7 @@ CREATE TABLE stage_logs (
     action_id INT NOT NULL,
     log_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     damage INT,
-    type ENUM('ATTACK', 'DEFEND'),
+    type ENUM('ATTACK', 'DEFENSE'),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (action_id) REFERENCES actions(action_id) ON DELETE CASCADE,
     FOREIGN KEY (difficulty) REFERENCES difficulties(id) ON DELETE CASCADE
@@ -105,7 +118,7 @@ CREATE TABLE multi_logs (
     count INT,
     accuracy FLOAT,
     log_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    type ENUM('ATTACK', 'DEFEND'),
+    type ENUM('ATTACK', 'DEFENSE'),
     action_id INT NOT NULL,
     hp INT,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,

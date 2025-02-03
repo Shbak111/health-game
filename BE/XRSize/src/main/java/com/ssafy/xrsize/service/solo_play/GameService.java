@@ -4,6 +4,7 @@ import com.ssafy.xrsize.dto.solo_play.Monster;
 import com.ssafy.xrsize.dto.solo_play.Player;
 import com.ssafy.xrsize.dto.solo_play.RoomStatus;
 import com.ssafy.xrsize.dto.solo_play.StageResult;
+import com.ssafy.xrsize.entity.game.ActionEntity;
 import com.ssafy.xrsize.entity.game.StageLogEntity;
 import com.ssafy.xrsize.exception.XRSizeCustomException;
 import com.ssafy.xrsize.exception.XRSizeErrorCode;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,7 +26,9 @@ public class GameService {
     private final MonsterService monsterService;
     private final CharacterService characterService;
     private final StageLogService stageLogService;
+    private final ActionService actionService;
     private final SimpMessagingTemplate simpMessagingTemplate;
+    private static final SecureRandom secureRandom = new SecureRandom();
 
     // 지금 이 부분을 생성자 주입으로 바꿔야 할지 고민 중.
     private static final ConcurrentHashMap<String, Player> players = new ConcurrentHashMap<>();
@@ -112,9 +116,8 @@ public class GameService {
             }
 
             player.setHp(1000);
-            // 임시 액션 아이디 1
-            // 추후 공/방에 따른 랜덤 액션 ID를 생성하는 로직이 필요함
-            player.setActionId(1);
+            // 액션 랜덤 생성
+            this.setRandomAction(player);
         }
 
         room.setStatus("INGAME");
@@ -131,7 +134,28 @@ public class GameService {
             } else {
                 player.setType("ATTACK");
             }
+
+            // 액션 랜덤 생성
+            this.setRandomAction(player);
         }
+    }
+
+    // action id 랜덤 생성
+    public int randomActionId(String type) {
+        if ("ATTACK".equals(type)) {
+            return secureRandom.nextInt(5) + 1; // 1~5 사이의 랜덤 값
+        } else if ("DEFENSE".equals(type)) {
+            return secureRandom.nextInt(5) + 6; // 6~10 사이의 랜덤 값
+        } else {
+            throw new IllegalArgumentException("Invalid type: " + type);
+        }
+    }
+
+    public void setRandomAction(Player player) {
+        // 액션 랜덤 생성
+        int actionId = this.randomActionId(player.getType());
+        ActionEntity actionEntity = actionService.selectAction(actionId);
+        player.setAction(actionEntity);
     }
     
     // 데미지 계산

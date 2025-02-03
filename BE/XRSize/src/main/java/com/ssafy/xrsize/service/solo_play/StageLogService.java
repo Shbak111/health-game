@@ -19,7 +19,7 @@ public class StageLogService {
                         .roomId(roomStatus.getRoomId())
                         .userId(player.getUserId())
                         .accuracy(player.getAccuracy())
-                        .action(player.getActionId())
+                        .action(player.getAction().getActionId())
                         .damage(player.getDamage())
                         .count(player.getCount())
                         .hp(player.getHp())
