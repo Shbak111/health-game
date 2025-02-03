@@ -7,7 +7,7 @@ import lombok.Getter;
 @Getter
 @Builder
 public class SignUpResDto {
-    private Long id;
+    private Integer id;
     private String loginId;
     private String nickname;
     private Integer characterImg;

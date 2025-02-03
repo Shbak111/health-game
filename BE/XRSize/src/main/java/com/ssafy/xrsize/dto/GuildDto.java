@@ -33,7 +33,7 @@ public class GuildDto {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class Response {
-        private Long id;
+        private Integer id;
         private String name;
         private String description;
         private Integer currentMembers;

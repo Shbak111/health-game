@@ -7,12 +7,12 @@ import lombok.Getter;
 @Getter
 @Builder
 public class UserInfoResDto {
-    private Long id;
+    private Integer id;
     private String loginId;
     private String nickname;
     private Integer characterImg;
     private Integer maxDiff;
-    private Long guildId;
+    private Integer guildId;
     private String guildName;
     private Integer multiWin;
     private Integer multiLose;

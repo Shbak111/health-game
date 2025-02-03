@@ -22,6 +22,7 @@ import com.ssafy.xrsize.exception.XRSizeErrorCode;
 import com.ssafy.xrsize.dto.user.UserUpdateReqDto;
 import com.ssafy.xrsize.dto.user.UserInfoResDto;
 import com.ssafy.xrsize.dto.user.CheckIdResDto;
+import com.ssafy.xrsize.dto.user.CheckNicknameResDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -223,5 +224,13 @@ public class UserServiceImpl implements UserService {
             throw new XRSizeCustomException(XRSizeErrorCode.DUPLICATE_USER);
         }
         return CheckIdResDto.of();
+    }
+
+    @Override
+    public CheckNicknameResDto checkNicknameDuplicate(String nickname) throws Exception {
+        if (userRepository.findByNickname(nickname).isPresent()) {
+            throw new XRSizeCustomException(XRSizeErrorCode.DUPLICATE_NICKNAME);
+        }
+        return CheckNicknameResDto.of();
     }
 }

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class LoginResDto implements Serializable {
     
-    private Long id;
+    private Integer id;
     private String loginId;
     private String nickname;
     private String accessToken;
