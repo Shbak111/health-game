@@ -37,6 +37,9 @@ public class SecurityConfig {
             "/h2/**",
             "/ws/**",
             "/room/**",
+            "/images/**",
+            "/monsters/**",
+            "/characters/**",
     };
 
     private final JwtTokenProvider jwtTokenProvider;

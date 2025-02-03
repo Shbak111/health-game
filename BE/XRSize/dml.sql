@@ -14,9 +14,9 @@ INSERT INTO difficulties (name) VALUES
 
 -- 캐릭터 테이블 데이터 삽입
 INSERT INTO characters (start_img, attack_img) VALUES
-('/images/char1_start.png', '/images/char1_attack.png'),
-('/images/char2_start.png', '/images/char2_attack.png'),
-('/images/char3_start.png', '/images/char3_attack.png');
+('/characters/char1_start.png', '/characters/char1_attack.png'),
+('/characters/char2_start.png', '/characters/char2_attack.png'),
+('/characters/char3_start.png', '/characters/char3_attack.png');
 
 -- 사용자 테이블 데이터 삽입
 INSERT INTO users (login_id, nickname, password, max_diff, character_img, guild_id, multi_win, multi_lose, multi_point, avg_accuracy) VALUES
@@ -50,9 +50,9 @@ INSERT INTO guild_war_rooms (room_id, start_date, end_date, status) VALUES
 
 -- 몬스터 테이블 데이터 삽입
 INSERT INTO monsters (name, hp, damage, standing_img, attack_img) VALUES
-('Dragon', 5000, 150, '/images/dragon_standing.png', '/images/dragon_attack.png'),
-('Goblin', 1000, 50, '/images/goblin_standing.png', '/images/goblin_attack.png'),
-('Troll', 2000, 100, '/images/troll_standing.png', '/images/troll_attack.png');
+('easy1', 1000, 50, '/monsters/easy1_standing.png', '/monsters/easy1_attack.png'),
+('easy2', 1300, 70, '/monsters/easy2_standing.png', '/monsters/easy2_attack.png'),
+('easy3', 1500, 100, '/monsters/easy3_standing.png', '/monsters/easy3_attack.png');
 
 -- 운동 유형 테이블 데이터 삽입
 INSERT INTO actions (type, calorie) VALUES
