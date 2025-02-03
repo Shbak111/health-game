@@ -21,6 +21,7 @@ public class SecurityConfig {
     
     private static final String[] AUTH_WHITELIST = {
             "/user",
+            "/**",
             "/user/**",
             "/v2/api-docs",
             "/v3/api-docs/**",

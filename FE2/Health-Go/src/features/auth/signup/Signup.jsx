@@ -20,6 +20,7 @@ const Signup = () => {
 
   const [passwordError, setPasswordError] = useState(""); // 비밀번호 유효성 검사 오류
   const [confirmError, setConfirmError] = useState(""); // 비밀번호 재확인 오류
+  const [nicknameError, setNicknameError] = useState(""); // 닉네임 유효성 검사 오류
 
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -58,6 +59,7 @@ const Signup = () => {
         setConfirmError(""); // ✅ 일치하면 에러 메시지 제거
       }
     }
+
   };
 
   const handleCheckDuplicate = async () => {
@@ -100,6 +102,11 @@ const Signup = () => {
       return;
     }
 
+    if (formData.nickname === "") {
+      alert("닉네임을 입력하세요");
+      return;
+    }
+
     console.log("전송할 데이터:", formData);  // ✅ 디버깅용 콘솔 로그 추가
     dispatch(setSignupData(formData)); 
     navigate('/characterselect'); 
@@ -132,6 +139,23 @@ const Signup = () => {
               중복 확인
             </button>
         </div>
+
+        <div className="id-container">
+          <input
+            type="text"
+            name="nickname"  // ✅ name 추가
+            placeholder="닉네임"
+            onChange={handleChange}
+            className="signup-input"
+            value={formData.nickname}
+          />
+          {nicknameError && <p className="error-message">{nicknameError}</p>} {/* 🔥 비밀번호 재확인 오류 */}
+
+          <button type="button" className="check-id-button" onClick={handleCheckDuplicate}>
+              중복 확인
+            </button>
+          </div>
+          
           {/* ✅ 메시지 표시 (에러가 있을 경우 에러 메시지 출력) */}
           {errorMessage && <p className="error-message">{errorMessage}</p>}
           {successMessage && <p className="success-message">{successMessage}</p>}
@@ -155,14 +179,6 @@ const Signup = () => {
           />
           {confirmError && <p className="error-message">{confirmError}</p>} {/* 🔥 비밀번호 재확인 오류 */}
 
-          <input
-            type="text"
-            name="nickname"  // ✅ name 추가
-            placeholder="닉네임"
-            onChange={handleChange}
-            className="signup-input"
-            value={formData.nickname}
-          />
           <button type="submit" className="next-button">
             다음
           </button>
