@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Client } from "@stomp/stompjs";
-import SockJS from "sockjs-client";
 import axios from "axios";
 import "./WebSocketComponent.css"; // CSS 파일 추가
 
@@ -16,7 +15,7 @@ const WebSocketComponent = () => {
   const [roomId, setRoomId] = useState(null);
 
   useEffect(() => {
-    const socket = new SockJS("http://localhost:8080/ws");
+    const socket = new WebSocket("ws://localhost:8080/ws");
     const stompClient = new Client({
       webSocketFactory: () => socket,
       onConnect: () => {
@@ -96,6 +95,12 @@ const WebSocketComponent = () => {
         body: JSON.stringify({
           roomid: roomId,
         }),
+      });
+
+      // 결과값 구독
+      stompClientRef.current.subscribe(`/topic/${roomId}/result`, (message) => {
+        const data = JSON.parse(message.body);
+        console.log(`Result from /topic/${roomId}/result:`, data);
       });
 
       startAccuracyUpdate();
