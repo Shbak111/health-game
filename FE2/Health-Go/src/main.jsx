@@ -1,7 +1,7 @@
 // import { StrictMode } from 'react';
 // import { createRoot } from 'react-dom/client';
 import * as ReactDOM from 'react-dom/client';
-import * as React from 'react';
+// import * as React from 'react';
 import {createBrowserRouter, RouterProvider} from 'react-router-dom';
 import "./app/index.css";
 import { Provider } from "react-redux";

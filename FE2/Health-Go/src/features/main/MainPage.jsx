@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux"; // Redux 사용
 import { logoutUser } from "../auth/authSlice"; // 로그아웃 액션 가져오기
-import axios from "axios";
+// import axios from "axios";
 import './MainPage.css';
 import cameraIcon from '../../assets/images/cameraicon.png';
 import profileIcon from '../../assets/images/profileicon.png';
@@ -21,7 +21,7 @@ import loudIcon from '../../assets/images/loudicon.png';
 const MainPage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch(); // Redux 디스패치 선언
-  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated); // ✅ 로그인 상태 확인
+  const auth = useSelector((state) => state.auth); // ✅ 로그인 상태 확인
 
   const [isVolumeModalOpen, setIsVolumeModalOpen] = useState(false);
 
@@ -65,13 +65,14 @@ const MainPage = () => {
 
   // 로그아웃 후 시작 페이지로 이동
   const handleLogout = async () => {
-    if (!isAuthenticated) {
+    console.log("isAuthenticated : ", auth.isAuthenticated)
+    if (!auth.isAuthenticated) {
       alert("로그인 후 이용해주세요!"); // ✅ 로그인 안 된 상태면 알림
       navigate("/login"); // ✅ 로그인 페이지로 이동
       return;
     }
     try {
-      await axios.post("http://localhost:8080/api/logout", {}, { withCredentials: true });
+      // await axios.post("http://localhost:8080/api/logout", {}, { withCredentials: true });
       dispatch(logoutUser()); // ✅ Redux에서 로그아웃 실행
       navigate("/login"); // ✅ 로그인 페이지로 이동
     } catch (error) {
