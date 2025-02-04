@@ -1,4 +1,4 @@
-use ssafy;
+USE ssafy;
 
 -- 길드 테이블 데이터
 INSERT INTO guilds (name, description, current_members, created_at) VALUES

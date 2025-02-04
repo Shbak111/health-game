@@ -41,7 +41,7 @@ CREATE TABLE characters (
     attack_img VARCHAR(100)
 );
 
--- 사용자 테이블
+-- 사용자 테이블 (damage_sum 추가)
 CREATE TABLE users (
     id INT PRIMARY KEY AUTO_INCREMENT,
     login_id VARCHAR(20) NOT NULL,
@@ -54,6 +54,7 @@ CREATE TABLE users (
     multi_lose INT DEFAULT 0,
     multi_point INT DEFAULT 0,
     avg_accuracy FLOAT DEFAULT 0,
+    damage_sum FLOAT DEFAULT 0,  -- ✅ 추가된 부분 (누적 데미지)
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     refresh_token TEXT,

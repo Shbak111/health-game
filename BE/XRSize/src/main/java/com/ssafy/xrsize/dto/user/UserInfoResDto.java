@@ -3,9 +3,11 @@ package com.ssafy.xrsize.dto.user;
 import com.ssafy.xrsize.entity.User;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.AllArgsConstructor;
 
 @Getter
 @Builder
+@AllArgsConstructor
 public class UserInfoResDto {
     private Integer id;
     private String loginId;
