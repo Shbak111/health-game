@@ -28,10 +28,10 @@ CREATE TABLE guilds (
     created_at DATETIME
 );
 
--- 난이도 테이블
+-- 난이도 테이블 추가 ✅
 CREATE TABLE difficulties (
     id INT PRIMARY KEY AUTO_INCREMENT,
-    name TEXT NOT NULL
+    name VARCHAR(20) NOT NULL UNIQUE
 );
 
 -- 캐릭터 테이블
@@ -41,26 +41,26 @@ CREATE TABLE characters (
     attack_img VARCHAR(100)
 );
 
--- 사용자 테이블 (damage_sum 추가)
+-- 사용자 테이블 (difficulty를 ENUM → 외래키로 변경)
 CREATE TABLE users (
     id INT PRIMARY KEY AUTO_INCREMENT,
     login_id VARCHAR(20) NOT NULL,
     nickname VARCHAR(20) NOT NULL,
     password VARCHAR(100) NOT NULL,
-    max_diff INT DEFAULT 0,
+    max_diff INT DEFAULT 1,  -- ✅ ENUM 제거 후 difficulties 테이블과 FK 관계
     character_img INT NOT NULL,
     guild_id INT DEFAULT NULL,
     multi_win INT DEFAULT 0,
     multi_lose INT DEFAULT 0,
     multi_point INT DEFAULT 0,
     avg_accuracy FLOAT DEFAULT 0,
-    damage_sum FLOAT DEFAULT 0,  -- ✅ 추가된 부분 (누적 데미지)
+    damage_sum FLOAT DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     refresh_token TEXT,
     FOREIGN KEY (guild_id) REFERENCES guilds(id) ON DELETE SET NULL,
-    FOREIGN KEY (max_diff) REFERENCES difficulties(id),
-    FOREIGN KEY (character_img) REFERENCES characters(id)
+    FOREIGN KEY (character_img) REFERENCES characters(id),
+    FOREIGN KEY (max_diff) REFERENCES difficulties(id) ON DELETE SET NULL  -- ✅ 난이도 테이블과 관계 맺음
 );
 
 -- 길드 사용자 테이블
@@ -93,12 +93,12 @@ CREATE TABLE actions (
     calorie INT NOT NULL
 );
 
--- 스테이지 플레이 로그 테이블
+-- 스테이지 플레이 로그 테이블 (difficulty → difficulties 테이블과 FK 설정)
 CREATE TABLE stage_logs (
     log_id INT PRIMARY KEY AUTO_INCREMENT,
     user_id INT NOT NULL,
     room_id TEXT NOT NULL,
-    difficulty INT,
+    difficulty INT,  -- ✅ ENUM 제거 후 difficulties 테이블과 FK 관계 설정
     accuracy FLOAT,
     count INT,
     hp INT,
@@ -108,10 +108,10 @@ CREATE TABLE stage_logs (
     type ENUM('ATTACK', 'DEFENSE'),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (action_id) REFERENCES actions(action_id) ON DELETE CASCADE,
-    FOREIGN KEY (difficulty) REFERENCES difficulties(id) ON DELETE CASCADE
+    FOREIGN KEY (difficulty) REFERENCES difficulties(id) ON DELETE SET NULL  -- ✅ 난이도 테이블과 관계 맺음
 );
 
--- 멀티플레이 로그 테이블
+-- 멀티플레이 로그 테이블 (difficulty 제거)
 CREATE TABLE multi_logs (
     log_id INT PRIMARY KEY AUTO_INCREMENT,
     room_id TEXT NOT NULL,
