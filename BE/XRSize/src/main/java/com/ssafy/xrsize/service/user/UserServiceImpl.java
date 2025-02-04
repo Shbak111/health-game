@@ -84,7 +84,7 @@ public class UserServiceImpl implements UserService {
 
             // 6. 응답 생성
             return LoginResDto.builder()
-                    .id(user.getId().longValue())
+                    .id(user.getId())
                     .loginId(user.getLoginId())
                     .nickname(user.getNickname())
                     .accessToken(accessToken)
