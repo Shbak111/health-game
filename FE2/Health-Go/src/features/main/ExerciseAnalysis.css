@@ -1,0 +1,62 @@
+.exercise-analysis {
+    padding: 20px;
+    width: 100%;
+  }
+  
+  .exercise-status {
+    padding: 8px 16px;
+    background-color: #f0f0f0;
+    border-radius: 4px;
+    margin-bottom: 20px;
+  }
+  
+  .exercise-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  
+  .exercise-video img {
+    width: 100%;
+    max-width: 640px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  .exercise-data {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .exercise-angles, .exercise-accuracy {
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  .exercise-angle-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+  }
+  
+  .exercise-angle-item:last-child {
+    border-bottom: none;
+  }
+  
+  .accuracy-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #2196F3;
+    text-align: center;
+    padding: 10px 0;
+  }
+  
+  .exercise-loading {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+  }
