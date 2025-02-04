@@ -4,24 +4,43 @@ import "./CameraSetting.css";
 
 const CameraSetting = () => {
   const navigate = useNavigate();
-  const videoRef = useRef(null);
-  const [accuracy] = useState(96); // 예제 정확도 (추후 변경 가능)
+  const [accuracy, setAccuracy] = useState(null); // 운동 정확도 상태
+  const [exerciseFrame, setExerciseFrame] = useState(null); // 웹캠 분석 이미지
+  const [connectionStatus, setConnectionStatus] = useState("Disconnected");
 
   useEffect(() => {
-    const startCamera = async () => {
+    const ws = new WebSocket("ws://localhost:8000/ws");
+
+    ws.onopen = () => {
+      console.log("Exercise WebSocket Connected");
+      setConnectionStatus("Connected");
+    };
+
+    ws.onmessage = (event) => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: true,
-        });
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
+        const data = JSON.parse(event.data);
+        setAccuracy(data.angle_accuracy.toFixed(2)); // 정확도 수치 업데이트
+        setExerciseFrame(`data:image/jpeg;base64,${data.image}`); // 분석된 웹캠 이미지 업데이트
       } catch (error) {
-        console.error("카메라 접근이 불가능합니다.", error);
+        console.error("Error parsing exercise data:", error);
       }
     };
 
-    startCamera();
+    ws.onerror = (error) => {
+      console.error("Exercise WebSocket error:", error);
+      setConnectionStatus("Error");
+    };
+
+    ws.onclose = () => {
+      console.log("Exercise WebSocket disconnected");
+      setConnectionStatus("Disconnected");
+    };
+
+    return () => {
+      if (ws) {
+        ws.close();
+      }
+    };
   }, []);
 
   return (
@@ -35,10 +54,14 @@ const CameraSetting = () => {
         </p>
 
         <div className="video-container">
-          {/* 내 화면 */}
+          {/* 운동 분석 화면 */}
           <div className="video-frame">
-            <video ref={videoRef} autoPlay playsInline className="webcam-view"></video>
-            <p className="video-label">나의 화면</p>
+            {exerciseFrame ? (
+              <img src={exerciseFrame} alt="Exercise Analysis" className="webcam-view" />
+            ) : (
+              <p>웹캠 데이터를 가져오는 중...</p>
+            )}
+            <p className="video-label">운동 분석 화면</p>
           </div>
 
           {/* 유튜브 예제 운동 */}
@@ -55,9 +78,10 @@ const CameraSetting = () => {
           </div>
         </div>
 
+        {/* 운동 정확도 표시 */}
         <div className="accuracy-display">
           <p>
-            <strong>운동 정확도</strong> <span>{accuracy}%</span>
+            <strong>운동 정확도:</strong> <span>{accuracy ? `${accuracy}%` : "측정 중..."}</span>
           </p>
         </div>
       </div>

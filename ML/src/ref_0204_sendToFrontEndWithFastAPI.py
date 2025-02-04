@@ -210,7 +210,7 @@ async def websocket_endpoint(websocket: WebSocket):
             if result is not None:
                 await websocket.send_json(result)
 
-            await asyncio.sleep(0.03)
+            await asyncio.sleep(0.067)
 
     except Exception as e:
         print(f"WebSocket error: {str(e)}")
