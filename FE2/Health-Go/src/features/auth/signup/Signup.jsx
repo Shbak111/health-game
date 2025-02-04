@@ -129,16 +129,6 @@ const Signup = () => {
   }
 
 
-  // ✅ input 태그에서 벗어날 때 중복 확인 여부 체크 (onBlur 이벤트)
-  const handleBlur = (field) => {
-    if (field === "loginId" && formData.loginId && !idChecked) {
-      alert("아이디 중복 확인을 해주세요!");
-    }
-    if (field === "nickname" && formData.nickname && !nicknameChecked) {
-      alert("닉네임 중복 확인을 해주세요!");
-    }
-  };
-
 
   // 다음 페이지로 넘어가기 전 유효성 검사
   const handleNext = (e) => {
@@ -203,7 +193,6 @@ const Signup = () => {
             name="loginId"  // ✅ name 추가
             placeholder="아이디"
             onChange={handleChange}
-            onBlur={() => handleBlur("loginId")} // ✅ 중복 확인 체크
             className="signup-input"
             value={formData.loginId}
           />
@@ -222,7 +211,6 @@ const Signup = () => {
             name="nickname"  // ✅ name 추가
             placeholder="닉네임"
             onChange={handleChange}
-            onBlur={() => handleBlur("nickname")} // ✅ 중복 확인 체크
             className="signup-input"
             value={formData.nickname}
             />

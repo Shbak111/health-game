@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { loginUser } from "../../auth/authSlice";
 import "./Login.css";
+import BackButton from "../../../commons/button/BackButton";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -46,6 +47,7 @@ const Login = () => {
 
   return (
     <div className="login-container">
+      <BackButton />
       <div className="login-box">
         <div className="login-header">
           <img
