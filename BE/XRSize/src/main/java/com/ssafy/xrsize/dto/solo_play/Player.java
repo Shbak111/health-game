@@ -37,6 +37,8 @@ public class Player {
     private boolean isSuccess;
     // 데미지
     private int damage;
+    // 현재 참가 중인 roomId
+    private String roomId;
 
     @Override
     public String toString() {
@@ -50,12 +52,13 @@ public class Player {
                 ", type='" + type + '\'' +
                 ", hp=" + hp +
                 ", accuracy=" + accuracy +
-                ", actionId=" + action +
+                ", action=" + action +
                 ", count=" + count +
                 ", status='" + status + '\'' +
                 ", grant='" + grant + '\'' +
                 ", isSuccess=" + isSuccess +
                 ", damage=" + damage +
+                ", roomId='" + roomId + '\'' +
                 '}';
     }
 }

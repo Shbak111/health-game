@@ -23,8 +23,8 @@ const WebSocketComponent = () => {
         setIsConnected(true);
         stompClientRef.current = stompClient;
 
-        stompClient.subscribe("/topic/hello", (message) => {
-          console.log("Message from /topic/hello:", message.body);
+        stompClient.subscribe(`/topic/${nickname}/hello`, (message) => {
+          console.log(`Message from /topic/${nickname}/hello:`, message.body);
         });
 
         stompClient.publish({
@@ -146,6 +146,16 @@ const WebSocketComponent = () => {
     }
   };
 
+  const onExitRoom = () => {
+    stompClientRef.current.publish({
+      destination: `/game/exit`,
+      body: JSON.stringify({
+        roomid: roomId,
+        nickname: nickname
+      }),
+    });
+  }
+
   useEffect(() => {
     if (data?.status === "RESULT") {
       clearInterval(accuracyIntervalRef.current);
@@ -158,6 +168,7 @@ const WebSocketComponent = () => {
       <h2>제한시간: {actionTime}</h2>
       <h2>소요시간: {spendTime}</h2>
       <button onClick={onJoinClick}>방 참가</button>
+      <button onClick={onExitRoom}>방 나가기기</button>
       <button onClick={onGameStart}>게임 시작</button>
       <button onClick={onEndClick}>게임 종료</button>
 

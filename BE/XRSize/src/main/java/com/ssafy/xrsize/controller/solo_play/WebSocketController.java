@@ -18,6 +18,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Controller
@@ -37,29 +38,32 @@ public class WebSocketController {
 
         System.out.println("WebSocket disconnected: sessionId = " + sessionId);
 
+        // 연결 종료 시 플레이어 상태가 WAIT이 아니었으면, 방 참가 중이라는 뜻이기 때문에 해당 room에서도 삭제
+        gameService.removePlayerFromRooms(sessionId);
         // 연결 종료 시 sessionId에 해당하는 플레이어 데이터 정리
         gameService.removePlayerBySessionId(sessionId);
+        
+        // 연결 종료 후 현재 플레이어들 log 용 코드
         Map<String, Player> players = gameService.getPlayers();
         System.out.println("Removed player with sessionId: " + sessionId);
         System.out.println("current users: " + players);
     }
 
-    // 웹소켓 연결 시
+    // 웹소켓 초기 연결 시
     @MessageMapping("/game/solo/hello")
-    @SendTo("/topic/hello")
-    public ResponseEntity<?> gameHello(Map<String, Object> request, StompHeaderAccessor headerAccessor) {
+    public void gameHello(Map<String, Object> request, StompHeaderAccessor headerAccessor) {
         String sessionId = headerAccessor.getSessionId();
         String nickname = (String) request.get("nickname");
 
-        gameService.addPlayer(sessionId,nickname);
+        gameService.addPlayer(sessionId, nickname);
         System.out.println("added player: " + gameService.getPlayerByNickname(nickname));
-        // 클라이언트로 보낼 메시지
-        return ResponseEntity.ok("Hello!" + nickname + " You entered the game");
+
+        // 클라이언트로 메시지 전송
+        simpMessagingTemplate.convertAndSend("/topic/hello", "Hello! " + nickname + " You entered the game");
     }
 
-    // 방 생성 및 참가
+    // 스테이지 방 생성 및 참가 => 추후에 두 단계로 구분해야함. 엔드 포인트 분리 해서 방 생성이랑 참가랑 따로
     @MessageMapping("/game/solo/join")
-    @SendTo("/topic/hello")
     public ResponseEntity<?> joinGame(Map<String, Object> request) {
         String roomId = (String) request.get("roomid");
         String nickname = (String) request.get("nickname");
@@ -77,10 +81,40 @@ public class WebSocketController {
 
         // 싱글 플레이 기준 방 생성자는 항상 MANAGER 임
         player.setGrant("MANAGER");
+        // 방 생성
+        gameService.generateStageRoom(roomId);
         // 방 참가
-        gameService.SoloGenerateAndjoin(roomId, player);
+        gameService.joinRoom(roomId, player);
+
+        // 방에 참가 한 후
+        Map<String, Object> response = new HashMap<>();
+        // 참가자 등 최소한의 정보를 가진 roomStatus 업데이트
+        response.put("status", gameService.getRooms().get(roomId));
+        // 클라이언트로 메시지 전송
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
 
         return ResponseEntity.ok(roomId + " join success");
+    }
+
+    // 방 나가기
+    @MessageMapping("/game/exit")
+    public void exit(Map<String, Object> request) {
+        String roomId = (String) request.get("roomid");
+        String nickname = (String) request.get("nickname");
+
+        gameService.exitRoom(roomId, nickname);
+
+        Map<String, Object> response = new HashMap<>();
+        try {
+            response.put("status", gameService.getRooms().get(roomId));
+        } catch (Exception e) {
+            System.out.println("이미 존재하지 않는 방입니다.");
+        }
+        // 방에 아직 있을 모든 클라이언트에게 메시지 전송
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+
+        // 나간 플레이어에게 메세지 전송
+        simpMessagingTemplate.convertAndSend("/topic/" + nickname + "/hello", "방 나가기 성공");
     }
 
     // 게임 시작

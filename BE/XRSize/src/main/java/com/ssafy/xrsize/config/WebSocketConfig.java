@@ -26,6 +26,6 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
         // server -> client, use like subscribe("/topic/status")
         registry.enableSimpleBroker("/topic", "/queue");
         // client -> server, use like publish("/game/hello")
-        registry.setUserDestinationPrefix("/game");
+        registry.setUserDestinationPrefix("/user");
     }
 }
