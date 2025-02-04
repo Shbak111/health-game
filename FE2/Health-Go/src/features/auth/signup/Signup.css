@@ -105,4 +105,37 @@
   .next-button:hover {
     background-color: #555;
   }
+
+  .id-container {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .id-container .signup-input {
+    margin-left: 100px;
+  }  
+  .check-id-button {
+    padding: 15px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+  }
+  
+  .check-id-button:hover {
+    background-color: #0056b3;
+  }
+  
+  .id-success-message {
+    color: green;
+    font-size: 0.9rem;
+  }
+  
+  .id-error-message {
+    color: red;
+    font-size: 0.9rem;
+  }
+  
   

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { signUpUser, setSignupData } from "../../auth/authSlice";
 import "./CharacterSelect.css";
+import BackButton from "../../../commons/button/BackButton";
 
 const CharacterSelect = () => {
   const navigate = useNavigate();
@@ -61,6 +62,7 @@ const CharacterSelect = () => {
 
   return (
     <div className="character-select-container">
+      <BackButton />
       <div className="character-card">
         <div className="character-header">
           <img src="/src/assets/images/dumbell.png" alt="Logo" className="character-logo" />
