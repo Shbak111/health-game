@@ -2,6 +2,7 @@ package com.ssafy.xrsize.service;
 
 import com.ssafy.xrsize.dto.solo_play.RoomStatus;
 import com.ssafy.xrsize.service.solo_play.GameService;
+import com.ssafy.xrsize.service.solo_play.StageLogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
@@ -13,6 +14,7 @@ import java.util.concurrent.*;
 @Service
 @RequiredArgsConstructor
 public class GameScheduler {
+
     private final GameService gameService;
     private final SimpMessagingTemplate simpMessagingTemplate;
     private final Map<String, ScheduledFuture<?>> roomSchedulers = new ConcurrentHashMap<>();
@@ -31,6 +33,7 @@ public class GameScheduler {
         ScheduledFuture<?> scheduledTask = scheduledExecutorService.scheduleAtFixedRate(() -> {
             if (!"INGAME".equals(roomStatus.getStatus())) {
                 stopGameScheduler(roomId, roomStatus);
+                gameService.sendResult(roomId);
                 return; // 게임이 종료되면 스케줄 종료
             }
             updateStatus(roomId, roomStatus);
@@ -66,7 +69,9 @@ public class GameScheduler {
         } else {
             // 추가로, 30초 는 1턴을 의미하기 때문에 데미지 계산을 하고 반영해 줘야 함
             gameService.calculateDamage(roomId);
-
+            // 30초 마다 스테이지 로그 저장
+            gameService.saveStageLog(roomId);
+            
             roomStatus.setActionTime(30); // 시간이 0이 되면 다시 초기화
             // 30초 마다 공/방을 바꿔줘야 함.
             gameService.ChangePlayerType(roomId);

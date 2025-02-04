@@ -2,9 +2,7 @@ version: '3'
 
 services:
   frontend:
-    build:
-      context: ./frontend/xrsize
-      dockerfile: Dockerfile
+    image: airdex/frontend:latest
     container_name: xrsize-frontend
     ports:
       - "80:80"
@@ -12,7 +10,7 @@ services:
       - backend
       - ml-server
     networks:
-      - frontend-network
+      - frontend-networkd
       - backend-network
     restart: unless-stopped
     deploy:
@@ -24,18 +22,17 @@ services:
       - no-new-privileges:true
     read_only: true
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock  # Docker 소켓 마운트
+      - /var/run/docker.sock:/var/run/docker.sock # 이 부분은 보안상 민감할 수 있으므로 확인 필요
 
   backend:
-    build:
-      context: ./backend/xrsize
-      dockerfile: Dockerfile
+    image: airdex/backend:latest
     container_name: xrsize-backend
     ports:
-      - "127.0.0.1:8080:8080"  # localhost로 제한
+      - "127.0.0.1:8080:8080"
     environment:
       - SERVER_PORT=8080
       - SPRING_PROFILES_ACTIVE=prod
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/ssafy
     env_file:
       - ./backend/.env
     networks:
@@ -50,15 +47,15 @@ services:
     security_opt:
       - no-new-privileges:true
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock  # Docker 소켓 마운트
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - mysql
 
   ml-server:
-    build:
-      context: ./ml-server
-      dockerfile: Dockerfile
+    image: airdex/ml-server:latest
     container_name: xrsize-ml-server
     ports:
-      - "127.0.0.1:8000:8000"  # localhost로 제한
+      - "127.0.0.1:8000:8000"
     environment:
       - PORT=8000
       - MODEL_PATH=/app/models
@@ -79,14 +76,49 @@ services:
     security_opt:
       - no-new-privileges:true
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock  # Docker 소켓 마운트
+      - /var/run/docker.sock:/var/run/docker.sock
 
+  mysql:
+    image: mysql:8.0
+    container_name: xrsize-mysql
+    ports:
+      - "127.0.0.1:3306:3306"
+    environment:
+      - MYSQL_DATABASE=ssafy
+      - MYSQL_USER=ssafy
+      - MYSQL_PASSWORD=ssafyssafy
+      - MYSQL_ROOT_PASSWORD=ssafyssafy
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d
+      - ./mysql/conf.d:/etc/mysql/conf.d
+    networks:
+      - db-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+# 네트워크 정의 (중복 제거)
 networks:
   frontend-network:
     driver: bridge
   backend-network:
     driver: bridge
-    internal: true  # 외부 접근 차단
+    internal: true
   db-network:
     driver: bridge
-    internal: true  # 외부 접근 차단
+    internal: true
+
+# 볼륨 정의
+volumes:
+  mysql_data:

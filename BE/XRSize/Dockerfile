@@ -18,7 +18,7 @@ RUN ./gradlew build -x test --no-daemon --refresh-dependencies --info
 # Production stage
 FROM openjdk:17-jdk-slim
 WORKDIR /app
-COPY --from=build /app/build/libs/*.jar app.jar
+COPY --from=build /app/build/libs/XRSize-0.0.1-SNAPSHOT.jar app.jar
 
 # JVM configuration
 ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -Xms512m -Xmx2g"
