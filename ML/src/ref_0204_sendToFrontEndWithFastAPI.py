@@ -155,20 +155,20 @@ class ExercisePhaseAnalyzer:
             "image": base64_image
         }
 
-def get_gif_frames(gif_path):
-    frames = []
-    try:
-        gif = Image.open(gif_path)
-        for frame_idx in range(gif.n_frames):
-            gif.seek(frame_idx)
-            rgb_frame = Image.new("RGB", gif.size, (255, 255, 255))
-            rgb_frame.paste(gif, mask=gif.convert('RGBA').split()[3])
-            opencv_frame = cv2.cvtColor(np.array(rgb_frame), cv2.COLOR_RGB2BGR)
-            frames.append(opencv_frame)
-        return frames
-    except Exception as e:
-        print(f"Error loading GIF: {str(e)}")
-        return None
+# def get_gif_frames(gif_path):
+#     frames = []
+#     try:
+#         gif = Image.open(gif_path)
+#         for frame_idx in range(gif.n_frames):
+#             gif.seek(frame_idx)
+#             rgb_frame = Image.new("RGB", gif.size, (255, 255, 255))
+#             rgb_frame.paste(gif, mask=gif.convert('RGBA').split()[3])
+#             opencv_frame = cv2.cvtColor(np.array(rgb_frame), cv2.COLOR_RGB2BGR)
+#             frames.append(opencv_frame)
+#         return frames
+#     except Exception as e:
+#         print(f"Error loading GIF: {str(e)}")
+#         return None
 
 # FastAPI 앱 생성
 app = FastAPI()
@@ -181,57 +181,93 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
+    """ WebSocket을 통해 실시간으로 웹캠 데이터를 분석하고 클라이언트에 전송 """
     await websocket.accept()
     print("WebSocket connection established")
     
     analyzer = ExercisePhaseAnalyzer()
     exercise_type = "SQUAT"
+    
+    cap = cv2.VideoCapture(0, cv2.CAP_DSHOW)  # 웹캠 사용
 
-    # GIF 파일 경로 설정
-    current_dir = os.path.dirname(os.path.abspath(__file__))
-    parent_dir = os.path.dirname(current_dir)
-    gif_path = os.path.join(parent_dir, 'data', 'gifs', 'refactored', 'squat_10.gif')
-    print(f"\nLoading GIF from: {gif_path}")
-
-    frames = get_gif_frames(gif_path)
-    if frames is None:
-        print("Error: Could not load GIF file")
+    if not cap.isOpened():
+        print("Error: Could not open webcam.")
         return
 
-    print(f"\nLoaded GIF with {len(frames)} frames")
     frame_count = 0
 
     try:
         while True:
-            if frame_count >= len(frames):
-                frame_count = 0  # GIF 반복을 위해 리셋
+            ret, frame = cap.read()
+            if not ret:
+                print("Error: Could not read frame from webcam.")
+                break
             
-            frame = frames[frame_count]
             frame_count += 1
-
             result = analyzer.analyze_frame(frame, exercise_type, frame_count)
             if result is not None:
-                # 웹소켓으로 결과 전송
                 await websocket.send_json(result)
-                
-                # 콘솔에도 결과 출력
-                print("\n" + "="*50)
-                print(f"Frame: {frame_count}")
-                print("\nCurrent Angles:")
-                for angle_name, angle_value in result['current_angles'].items():
-                    print(f"  {angle_name}: {angle_value:.2f}°")
-                if result.get('angle_accuracy') is not None:
-                    print(f"\nAccuracy: {result['angle_accuracy']:.2f}%")
 
-            await asyncio.sleep(0.03)  # 프레임 간 딜레이
+            await asyncio.sleep(0.03)
 
     except Exception as e:
         print(f"WebSocket error: {str(e)}")
     finally:
+        cap.release()
         print("WebSocket connection closed")
+
+# @app.websocket("/ws")
+# async def websocket_endpoint(websocket: WebSocket):
+#     await websocket.accept()
+#     print("WebSocket connection established")
+    
+#     analyzer = ExercisePhaseAnalyzer()
+#     exercise_type = "SQUAT"
+
+#     # GIF 파일 경로 설정
+#     current_dir = os.path.dirname(os.path.abspath(__file__))
+#     parent_dir = os.path.dirname(current_dir)
+#     gif_path = os.path.join(parent_dir, 'data', 'gifs', 'refactored', 'squat_10.gif')
+#     print(f"\nLoading GIF from: {gif_path}")
+
+#     frames = get_gif_frames(gif_path)
+#     if frames is None:
+#         print("Error: Could not load GIF file")
+#         return
+
+#     print(f"\nLoaded GIF with {len(frames)} frames")
+#     frame_count = 0
+
+#     try:
+#         while True:
+#             if frame_count >= len(frames):
+#                 frame_count = 0  # GIF 반복을 위해 리셋
+            
+#             frame = frames[frame_count]
+#             frame_count += 1
+
+#             result = analyzer.analyze_frame(frame, exercise_type, frame_count)
+#             if result is not None:
+#                 # 웹소켓으로 결과 전송
+#                 await websocket.send_json(result)
+                
+#                 # 콘솔에도 결과 출력
+#                 print("\n" + "="*50)
+#                 print(f"Frame: {frame_count}")
+#                 print("\nCurrent Angles:")
+#                 for angle_name, angle_value in result['current_angles'].items():
+#                     print(f"  {angle_name}: {angle_value:.2f}°")
+#                 if result.get('angle_accuracy') is not None:
+#                     print(f"\nAccuracy: {result['angle_accuracy']:.2f}%")
+
+#             await asyncio.sleep(0.03)  # 프레임 간 딜레이
+
+#     except Exception as e:
+#         print(f"WebSocket error: {str(e)}")
+#     finally:
+#         print("WebSocket connection closed")
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
