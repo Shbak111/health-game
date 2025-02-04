@@ -57,6 +57,11 @@ export const loginUser = createAsyncThunk(
       // ✅ 토큰 저장
       localStorage.setItem("token", response.accessToken);
 
+      localStorage.setItem("loginId", response.loginId); // ✅ 로그인 ID 저장
+
+      // ✅ 로그인 후 바로 회원 정보 조회 실행
+      thunkAPI.dispatch(getInfoUser(response.loginId));
+
       return response; // ✅ user 객체 대신 userData 반환
     } catch (error) {
       console.error("🔥 로그인 실패: ", error);
@@ -122,8 +127,20 @@ export const deleteUserAccount = createAsyncThunk(
 
 // 🔥 회원 정보 조회 비동기 처리
 export const getInfoUser = createAsyncThunk(
-
+  "auth/getInfoUser",
+  async (loginId, thunkAPI) => {
+    try {
+      console.log("🔥 회원 정보 조회 요청:", loginId);
+      const response = await getUserInfo(loginId);
+      console.log("✅ 회원 정보 조회 응답:", response);
+      return response;
+    } catch (error) {
+      console.error("🔥 회원 정보 조회 실패:", error);
+      return thunkAPI.rejectWithValue(error.response?.data || "회원 정보 조회 실패");
+    }
+  }
 )
+
 
 const initialState = {
   signupData: {
@@ -134,7 +151,9 @@ const initialState = {
     characterImg: 1, // 기본 캐릭터
   },
   user: null, // 로그인한 유저 정보
+  isAuthenticated: false,
   token: localStorage.getItem("token") || null, // 저장된 토큰 유지
+  loginId: localStorage.getItem("loginId") || null, // ✅ 저장된 loginId 유지
   loading: false,
   error: null,
   isUserIdAvailable: null, // ✅ 아이디 중복 확인 상태 추가
@@ -187,6 +206,7 @@ const authSlice = createSlice({
           nickname: action.payload?.nickname || "unknown",
           accessToken: action.payload?.accessToken || "",
         };
+        state.isAuthenticated = true;
         state.token = action.payload?.accessToken || "";
         state.loading = false;
       })
@@ -212,7 +232,27 @@ const authSlice = createSlice({
       .addCase(deleteUserAccount.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+      })
+
+
+      // 🔥 회원 정보 조회 요청
+      .addCase(getInfoUser.pending, (state) => {
+        console.log("⏳ 회원 정보 불러오는 중...");
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(getInfoUser.fulfilled, (state, action) => {
+        console.log("✅ Redux에 저장된 회원 정보:", action.payload);
+        state.user = action.payload; // 🔥 유저 정보 저장
+        state.isAuthenticated = true;
+        state.loading = false;
+      })
+      .addCase(getInfoUser.rejected, (state, action) => {
+        console.error("❌ Redux 회원 정보 조회 실패:", action.payload);
+        state.loading = false;
+        state.error = action.payload;
       });
+
   },
 });
 

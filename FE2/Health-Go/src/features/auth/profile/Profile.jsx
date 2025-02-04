@@ -1,27 +1,31 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import "./Profile.css";
-import dummyData from "../../../assets/data/dummy.json";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { deleteUserAccount } from "../../auth/authSlice";
+import { deleteUserAccount, getInfoUser } from "../../auth/authSlice";
+import man1 from '../../../assets/images/character/man1.png';
+import man2 from '../../../assets/images/character/man2.png';
+import man3 from '../../../assets/images/character/man3.png';
+import woman1 from '../../../assets/images/character/woman1.png';
+import woman2 from '../../../assets/images/character/woman2.png';
+import woman3 from '../../../assets/images/character/woman3.png';
+
 
 const Profile = () => {
-  const [user, setUser] = useState(null);
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { token } = useSelector((state) => state.auth);
+  const { user, loginId, loading, error, token } = useSelector((state) => state.auth)
 
-
-  // 현재 로그인한 사용자 ID (임시로 첫 번째 유저 사용)
-  const loggedInUserId = 1;
 
   useEffect(() => {
-    // 더미 데이터에서 로그인된 유저 정보 가져오기
-    const foundUser = dummyData.users.find((user) => user.id === loggedInUserId);
-    setUser(foundUser);
-  }, []);
+    console.log("🔥 Profile 페이지 마운트됨");
+    console.log("📌 현재 Redux user 상태:", user);
 
-  if (!user) return <p>로딩 중...</p>;
+    if (!user && loginId) {
+      console.log("🚀 회원 정보 요청 시작! loginId:", loginId);
+      dispatch(getInfoUser(loginId)); // ✅ loginId를 사용하여 회원 정보 조회
+    }
+  }, [dispatch, user, loginId]);
 
   // 🔥 회원 탈퇴 처리
   const handleDeleteAccount = () => {
@@ -47,6 +51,29 @@ const Profile = () => {
     }
   };
 
+  if (loading) {
+    return <p>⏳ 회원 정보를 불러오는 중...</p>;
+  }
+  if (error) {
+    return <p style={{ color: "red" }}>❌ 회원 정보 조회 실패: {error}</p>;
+  }
+  if (!user) {
+    return <p>⏳ 회원 정보 로딩 중...</p>;
+  }
+
+  console.log("✅ 최종 렌더링되는 회원 정보:", user);
+
+  // 🔥 캐릭터 이미지 매핑 (character_img 값에 따라 다른 이미지 선택)
+  const characterImages = {
+    1: man2, 
+    2: man3,
+    3: woman1,
+    4: woman2,
+    5: woman3,
+    6: man1,
+  };
+  const characterImage = characterImages[user.characterImg] || man1; // 기본값 설정
+
   return (
     <div className="profile-container">
       <button className="back-button" onClick={() => navigate(-1)}>⟲</button>
@@ -54,12 +81,12 @@ const Profile = () => {
       <div className="profile-card">
         {/* 좌측: 캐릭터 이미지 */}
         <div className="character-section">
-          <img src={user.character_img} alt="캐릭터" className="character-img" />
+        <img src={characterImage} alt="캐릭터" className="character-img" />
         </div>
 
         {/* 우측: 유저 정보 */}
         <div className="info-section">
-          <h2 className="title">{user.name}</h2>
+          <h2 className="title">{user.nickname}</h2>
 
           <div className="stats">
             <div className="stat-row">
@@ -80,7 +107,7 @@ const Profile = () => {
             </div>
             <div className="stat-row">
               <span>길드명</span>
-              <span className="stat-value">{user.guild_name}</span>
+              <span className="stat-value">{user.guildName || "없음"}</span>
             </div>
           </div>
 

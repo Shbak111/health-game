@@ -108,8 +108,16 @@ export const logout = async () => {
 
 // ✅ 회원 정보 조회
 export const getUserInfo = async (loginId) => {
-  const response = await api.get(`/user/${loginId}`);
-  return response.data;
+  console.log(`🔥 회원 정보 조회 요청: loginId=${loginId}`);
+  
+  try {
+    const response = await api.get(`/user/${loginId}`);
+    console.log("✅ 서버에서 받은 회원 정보 응답:", response);
+    return response.data;
+  } catch (error) {
+    console.error("❌ 회원 정보 조회 API 요청 실패:", error);
+    throw error;
+  }
 };
 
 // ✅ 회원 정보 수정
