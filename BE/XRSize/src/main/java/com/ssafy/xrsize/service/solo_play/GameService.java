@@ -269,6 +269,13 @@ public class GameService {
 
         // 게임 종료 후, 결과 화면상태로 바꿔주기 위해서 RESULT로 status를 업데이트 해줌.
         roomStatus.setStatus("RESULT");
+
+        /**
+         * scheduler나 어디서 이 endGame이 불리는 경우 어차피 유저가
+         * result 화면에서 대기화면으로 이동하면서 exitRoom 메서드를 실행 시킬 것이기 때문에
+         * 모든 유저가 exitRoom을 발생 시키고 나면 알아서 room은 삭제 됨.
+         * 즉, 여기에 추가적인 room 제거 로직을 추가할 필요는 없음.
+         */
     }
 
     // 게임 종료 후 결과 리턴
