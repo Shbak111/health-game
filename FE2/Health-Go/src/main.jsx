@@ -20,6 +20,7 @@ import StageMode from './features/game/single/StageMode.jsx';
 import ChallengeMode from './features/game/single/ChallengeMode.jsx';
 import SingleGamePlay from './features/game/single/SingleGamePlay.jsx';
 import ExerciseAnalysis from './features/main/ExerciseAnalysis.jsx';
+import ProfileUpdate from './features/auth/profile/ProfileUpdate.jsx';
 // import ProtectedRoute from './features/main/ProtectedRoute.jsx';
 
 
@@ -65,6 +66,10 @@ const router = createBrowserRouter([
     element: <Profile />
   },
   {
+    path:'/profile/update', // 회원 정보 수정 페이지
+    element: <ProfileUpdate />
+  },
+  {
     path:'/stage-mode',  // 스테이지 모드 페이지
     element: <StageMode />
   },
@@ -83,11 +88,9 @@ const router = createBrowserRouter([
 ])
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <Provider store={store}>
-      <RouterProvider router={router} />
-    </Provider>
-  </React.StrictMode>
+  <Provider store={store}>
+    <RouterProvider router={router} />
+  </Provider>
   
 )
 

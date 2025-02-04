@@ -16,7 +16,6 @@ const Signup = () => {
     password: "",
     checkPassword: "",
     nickname: "",
-    characterImg: 1, // ✅ 기본 캐릭터 값 추가
   });
 
   const [idChecked, setIdChecked] = useState(false); // ✅ 아이디 중복 확인 여부
