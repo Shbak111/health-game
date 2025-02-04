@@ -16,8 +16,8 @@ public class Guild extends BaseTimeEntity {
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(columnDefinition = "BIGINT")
-    private Long id; // 길드 pk
+    @Column(columnDefinition = "INT UNSIGNED")
+    private Integer id; // 길드 pk
     
     @Column(length = 20, nullable = false, unique = true)
     private String name; // 길드 이름
