@@ -4,7 +4,7 @@ from pathlib import Path
 import cv2
 from PIL import Image
 
-BASE_DIR = Path("C:/Users/gmltj/Desktop/S12P11E202/ML")
+BASE_DIR = Path("C:/Users/SSAFY/Desktop/e202/S12P11E202/ML")
 JSON_PATH = BASE_DIR / "data/truth_values/exercise_templates.json"
 GIF_PATH = BASE_DIR / "data/gifs/refactored"
 
@@ -27,7 +27,7 @@ def load_and_analyze_exercise(exercise_name):
    with open(JSON_PATH, 'r') as f:
        templates = json.load(f)
    
-   gif_path = GIF_PATH / f"{exercise_name.lower()}_1.gif"
+   gif_path = GIF_PATH / f"{exercise_name.lower()}_10.gif"
    frames = get_gif_frames(str(gif_path))
    
    if frames:

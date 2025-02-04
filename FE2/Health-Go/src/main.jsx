@@ -19,6 +19,7 @@ import CameraSetting from './features/main/CameraSetting.jsx';
 import StageMode from './features/game/single/StageMode.jsx';
 import ChallengeMode from './features/game/single/ChallengeMode.jsx';
 import SingleGamePlay from './features/game/single/SingleGamePlay.jsx';
+import ExerciseAnalysis from './features/main/ExerciseAnalysis.jsx';
 // import ProtectedRoute from './features/main/ProtectedRoute.jsx';
 
 
@@ -74,6 +75,10 @@ const router = createBrowserRouter([
   {
     path:'/singlegameplay', // 싱글 플레이 게임 화면
     element: <SingleGamePlay />
+  },
+  {
+    path:'/exerciseanalysis', // 운동 페이지
+    element: <ExerciseAnalysis />
   }
 ])
 

@@ -91,19 +91,19 @@ const Profile = () => {
           <div className="stats">
             <div className="stat-row">
               <span>평균 운동 정확도</span>
-              <span className="stat-value">{user.accuracy}%</span>
+              <span className="stat-value">{user.avgAccuracy}%</span>
             </div>
             <div className="stat-row">
               <span>스테이지 모드 진행도</span>
-              <span className="stat-value">{user.stage_progress}</span>
+              <span className="stat-value">{user.maxDiff}</span>
             </div>
             <div className="stat-row">
               <span>챌린지 모드</span>
-              <span className="stat-value">{user.challenge_rank}</span>
+              <span className="stat-value">{user.multiPoint}</span>
             </div>
             <div className="stat-row">
               <span>멀티 모드</span>
-              <span className="stat-value">{user.multi_rank}</span>
+              <span className="stat-value">{user.multiWin}</span>
             </div>
             <div className="stat-row">
               <span>길드명</span>
