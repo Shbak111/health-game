@@ -4,6 +4,7 @@ import {
   login,
   deleteUser,
   checkDuplicateId,
+  getUserInfo
 } from "../../commons/api/api";
 import api from "../../commons/api/api";
 
@@ -117,6 +118,12 @@ export const deleteUserAccount = createAsyncThunk(
     }
   }
 );
+
+
+// 🔥 회원 정보 조회 비동기 처리
+export const getInfoUser = createAsyncThunk(
+
+)
 
 const initialState = {
   signupData: {
