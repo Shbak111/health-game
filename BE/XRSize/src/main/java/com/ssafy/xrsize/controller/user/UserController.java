@@ -19,6 +19,7 @@ import com.ssafy.xrsize.exception.XRSizeErrorCode;
 import com.ssafy.xrsize.service.user.UserService;
 import com.ssafy.xrsize.dto.user.UserInfoResDto;
 import com.ssafy.xrsize.dto.user.CheckIdResDto;
+import com.ssafy.xrsize.dto.user.CheckNicknameResDto;
 
 @RestController
 @RequiredArgsConstructor
@@ -85,5 +86,11 @@ public class UserController {
     @ResponseStatus(HttpStatus.OK)
     public CheckIdResDto checkLoginIdDuplicate(@PathVariable String loginId) throws Exception {
         return userService.checkLoginIdDuplicate(loginId);
+    }
+
+    @GetMapping("/nickname/{nickname}")
+    @ResponseStatus(HttpStatus.OK)
+    public CheckNicknameResDto checkNicknameDuplicate(@PathVariable String nickname) throws Exception {
+        return userService.checkNicknameDuplicate(nickname);
     }
 }

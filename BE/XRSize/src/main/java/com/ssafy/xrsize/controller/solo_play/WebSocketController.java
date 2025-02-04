@@ -112,8 +112,6 @@ public class WebSocketController {
     public void endGame(@DestinationVariable String roomId) {
         // result로 업데이트
         gameService.endGame(roomId);
-        // 해당 roomId로 log에서 긁어와서 결과 다시 유저에게 보내주는 로직 필요.
-
     }
 
 }

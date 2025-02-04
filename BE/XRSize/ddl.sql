@@ -7,6 +7,18 @@ CREATE DATABASE ssafy;
 -- 데이터베이스 사용
 USE ssafy;
 
+-- 기존 테이블 삭제
+DROP TABLE IF EXISTS results;
+DROP TABLE IF EXISTS multi_logs;
+DROP TABLE IF EXISTS stage_logs;
+DROP TABLE IF EXISTS actions;
+DROP TABLE IF EXISTS monsters;
+DROP TABLE IF EXISTS guild_users;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS characters;
+DROP TABLE IF EXISTS difficulties;
+DROP TABLE IF EXISTS guilds;
+
 -- 길드 테이블
 CREATE TABLE guilds (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -63,29 +75,61 @@ CREATE TABLE guild_users (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- 방 유형 테이블
-CREATE TABLE room_types (
+-- 몬스터 테이블
+CREATE TABLE monsters (
     id INT PRIMARY KEY AUTO_INCREMENT,
-    type VARCHAR(20) NOT NULL
+    name VARCHAR(20) NOT NULL,
+    hp INT NOT NULL,
+    damage INT NOT NULL,
+    standing_img VARCHAR(100),
+    attack_img VARCHAR(100)
 );
 
--- 방 정보 테이블
-CREATE TABLE rooms (
-    room_id INT PRIMARY KEY AUTO_INCREMENT,
-    host_id INT NOT NULL,
-    type INT NOT NULL,
-    title VARCHAR(30) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    ended_at TIMESTAMP,
-    is_active TINYINT DEFAULT 1,
-    FOREIGN KEY (host_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (type) REFERENCES room_types(id) ON DELETE CASCADE
+-- 운동 유형 테이블
+CREATE TABLE actions (
+    action_id INT PRIMARY KEY AUTO_INCREMENT,
+    type VARCHAR(20) NOT NULL,
+    path VARCHAR(100) NOT NULL,
+    calorie INT NOT NULL
+);
+
+-- 스테이지 플레이 로그 테이블
+CREATE TABLE stage_logs (
+    log_id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    room_id TEXT NOT NULL,
+    difficulty INT,
+    accuracy FLOAT,
+    count INT,
+    hp INT,
+    action_id INT NOT NULL,
+    log_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    damage INT,
+    type ENUM('ATTACK', 'DEFENSE'),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (action_id) REFERENCES actions(action_id) ON DELETE CASCADE,
+    FOREIGN KEY (difficulty) REFERENCES difficulties(id) ON DELETE CASCADE
+);
+
+-- 멀티플레이 로그 테이블
+CREATE TABLE multi_logs (
+    log_id INT PRIMARY KEY AUTO_INCREMENT,
+    room_id TEXT NOT NULL,
+    user_id INT NOT NULL,
+    count INT,
+    accuracy FLOAT,
+    log_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    type ENUM('ATTACK', 'DEFENSE'),
+    action_id INT NOT NULL,
+    hp INT,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (action_id) REFERENCES actions(action_id) ON DELETE CASCADE
 );
 
 -- 결과 테이블
 CREATE TABLE results (
     result_id INT PRIMARY KEY AUTO_INCREMENT,
-    room_id INT NOT NULL,
+    room_id TEXT NOT NULL,
     user_id INT NOT NULL,
     game_type INT NOT NULL,
     avg_acc FLOAT NOT NULL,
@@ -93,20 +137,5 @@ CREATE TABLE results (
     count_sum INT NOT NULL,
     log_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     game_time TIMESTAMP,
-    FOREIGN KEY (room_id) REFERENCES rooms(room_id) ON DELETE CASCADE,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (game_type) REFERENCES room_types(id)
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
-
--- ✅ 트리거 추가: results 테이블에 데이터 삽입 시 users 테이블의 damage_sum 업데이트
-DELIMITER //
-CREATE TRIGGER update_user_damage_sum
-AFTER INSERT ON results
-FOR EACH ROW
-BEGIN
-    UPDATE users 
-    SET damage_sum = damage_sum + NEW.damage_sum
-    WHERE id = NEW.user_id;
-END;
-//
-DELIMITER ;

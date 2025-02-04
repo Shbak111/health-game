@@ -3,10 +3,18 @@ package com.ssafy.xrsize.service.solo_play;
 import com.ssafy.xrsize.dto.solo_play.Monster;
 import com.ssafy.xrsize.dto.solo_play.Player;
 import com.ssafy.xrsize.dto.solo_play.RoomStatus;
+import com.ssafy.xrsize.dto.solo_play.StageResult;
+import com.ssafy.xrsize.entity.game.ActionEntity;
+import com.ssafy.xrsize.entity.game.StageLogEntity;
+import com.ssafy.xrsize.exception.XRSizeCustomException;
+import com.ssafy.xrsize.exception.XRSizeErrorCode;
 import com.ssafy.xrsize.service.GameScheduler;
 import lombok.RequiredArgsConstructor;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -17,6 +25,10 @@ public class GameService {
 
     private final MonsterService monsterService;
     private final CharacterService characterService;
+    private final StageLogService stageLogService;
+    private final ActionService actionService;
+    private final SimpMessagingTemplate simpMessagingTemplate;
+    private static final SecureRandom secureRandom = new SecureRandom();
 
     // 지금 이 부분을 생성자 주입으로 바꿔야 할지 고민 중.
     private static final ConcurrentHashMap<String, Player> players = new ConcurrentHashMap<>();
@@ -34,6 +46,8 @@ public class GameService {
     public void addPlayer(String sessionId, String nickname) {
        Player player = Player.builder()
                .sessionId(sessionId)
+               // 임시 유저 아이디 1로 고정
+               .userId(1)
                // 임시 캐릭터 이미지는 1로 고정
                .character(1)
                .nickname(nickname)
@@ -102,6 +116,8 @@ public class GameService {
             }
 
             player.setHp(1000);
+            // 액션 랜덤 생성
+            this.setRandomAction(player);
         }
 
         room.setStatus("INGAME");
@@ -118,7 +134,28 @@ public class GameService {
             } else {
                 player.setType("ATTACK");
             }
+
+            // 액션 랜덤 생성
+            this.setRandomAction(player);
         }
+    }
+
+    // action id 랜덤 생성
+    public int randomActionId(String type) {
+        if ("ATTACK".equals(type)) {
+            return secureRandom.nextInt(5) + 1; // 1~5 사이의 랜덤 값
+        } else if ("DEFENSE".equals(type)) {
+            return secureRandom.nextInt(5) + 6; // 6~10 사이의 랜덤 값
+        } else {
+            throw new IllegalArgumentException("Invalid type: " + type);
+        }
+    }
+
+    public void setRandomAction(Player player) {
+        // 액션 랜덤 생성
+        int actionId = this.randomActionId(player.getType());
+        ActionEntity actionEntity = actionService.selectAction(actionId);
+        player.setAction(actionEntity);
     }
     
     // 데미지 계산
@@ -165,7 +202,7 @@ public class GameService {
                 if(currentMonster.getHp() <= 0) {
                     currentMonster.setHp(0);
 
-                    if(face == 3) roomStatus.setStatus("RESULT");
+                    if(face == 2) this.endGame(roomId);
                     else roomStatus.setFace(face + 1);
                 }
             }
@@ -181,5 +218,35 @@ public class GameService {
 
         // 게임 종료 후, 결과 화면상태로 바꿔주기 위해서 RESULT로 status를 업데이트 해줌.
         roomStatus.setStatus("RESULT");
+    }
+
+    // 게임 종료 후 결과 리턴
+    public void sendResult(String roomId) {
+        RoomStatus roomStatus = rooms.get(roomId);
+        try {
+            for(Player player: roomStatus.getPlayers().values()) {
+                Map<String, Object> response = new HashMap<>();
+                StageResult result = stageLogService.stageStatics(roomId, player.getUserId());
+                response.put("result", result);
+                simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/result", response);
+            }
+        } catch (Exception e) {
+            throw new XRSizeCustomException(XRSizeErrorCode.RETURN_RESULT_ERROR);
+        }
+    }
+
+    // 스테이지 모드 로그 저장
+    public void saveStageLog(String roomId) {
+        RoomStatus roomStatus = rooms.get(roomId);
+
+        for(Player player : roomStatus.getPlayers().values()){
+            try {
+                StageLogEntity logEntity = stageLogService.saveStageLog(roomStatus, player);
+                System.out.println("저장되는 log: " + logEntity);
+            } catch (Exception e) {
+                System.out.println("player log 생성 중 에러발생: " + player);
+                throw new XRSizeCustomException(XRSizeErrorCode.INTERNAL_SERVER_ERROR);
+            }
+        }
     }
 }
