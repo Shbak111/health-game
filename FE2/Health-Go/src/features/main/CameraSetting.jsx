@@ -26,7 +26,7 @@ const CameraSetting = () => {
 
   return (
     <div className="camera-setting-container">
-      <button className="back-button" onClick={() => navigate(-1)}>⟲</button>
+      <button className="back-button" onClick={() => navigate("/exerciseanalysis")}>⟲</button>
 
       <div className="camera-box">
         <h1 className="camera-title">화상 캠 테스트</h1>

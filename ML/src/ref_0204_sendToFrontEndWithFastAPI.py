@@ -38,7 +38,7 @@ class ExercisePhaseAnalyzer:
         
         current_dir = os.path.dirname(os.path.abspath(__file__))
         parent_dir = os.path.dirname(current_dir)
-        template_path = os.path.join(parent_dir, 'data', 'truth_values', 'exercise_templates.json')
+        template_path = os.path.join(parent_dir, 'data', 'truth_values', 'exercise_templates_prev_one.json')
         print(f"Loading templates from: {template_path}")
         
         with open(template_path, 'r', encoding='utf-8') as f:
