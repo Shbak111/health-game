@@ -21,6 +21,7 @@ import ChallengeMode from './features/game/single/ChallengeMode.jsx';
 import SingleGamePlay from './features/game/single/SingleGamePlay.jsx';
 import ExerciseAnalysis from './features/main/ExerciseAnalysis.jsx';
 import ProfileUpdate from './features/auth/profile/ProfileUpdate.jsx';
+import CharacterUpdate from './features/auth/profile/CharacterUpdate.jsx';
 // import ProtectedRoute from './features/main/ProtectedRoute.jsx';
 
 
@@ -64,6 +65,10 @@ const router = createBrowserRouter([
   {
     path:'/profile',  // 프로필 페이지
     element: <Profile />
+  },
+  {
+    path:'/characterupdate',  // 캐릭터 변경 페이지
+    element: <CharacterUpdate />
   },
   {
     path:'/profile/update', // 회원 정보 수정 페이지
