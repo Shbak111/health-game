@@ -16,7 +16,7 @@ INSERT INTO difficulties (name) VALUES
 INSERT INTO characters (start_img, attack_img) VALUES
 ('/characters/char1_start.png', '/characters/char1_attack.png'),
 ('/characters/char2_start.png', '/characters/char2_attack.png'),
-('/characters/char3_start.png', '/characters/char3_attack.png');
+('/characters/char3_start.png', '/characters/char3_attack.png'),
 ('/characters/char4_start.png', '/characters/char4_attack.png'),
 ('/characters/char5_start.png', '/characters/char5_attack.png'),
 ('/characters/char6_start.png', '/characters/char6_attack.png');
