@@ -19,10 +19,12 @@ import org.springframework.security.core.Authentication;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.ssafy.xrsize.repository.UserRepository;
+import com.ssafy.xrsize.service.user.UserDetailsImpl;
 import com.ssafy.xrsize.entity.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import com.ssafy.xrsize.exception.XRSizeCustomException;
 import com.ssafy.xrsize.exception.XRSizeErrorCode;
+import com.ssafy.xrsize.service.user.UserDetailsImpl;
 
 @RequiredArgsConstructor
 @Component
@@ -69,6 +71,8 @@ public class JwtTokenProvider {
         logger.info("Validity time: {}", validityDate);
         logger.info("Token valid for: {} seconds", accessTokenValidTime);
         
+        // 토큰 생성
+        // 토큰에 넣은 정보 : 토큰 타입, 토큰 제목, 로그인 아이디, 발급 시간, 만료 시간, 서명
         return Jwts.builder()
                 .header().add("typ", "JWT")
                 .and()

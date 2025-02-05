@@ -25,33 +25,88 @@ import com.ssafy.xrsize.dto.user.CheckIdResDto;
 import com.ssafy.xrsize.dto.user.CheckNicknameResDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.ssafy.xrsize.entity.Difficulty;
+import com.ssafy.xrsize.repository.DifficultyRepository;
 
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 @Service
 public class UserServiceImpl implements UserService {
+    // 있는 기능들
+    // 1. 회원가입
+    // 2. 로그인
+    // 3. 토큰 재발급
+    // 4. 토큰 생성
+    // 5. 로그아웃
+    // 6. 회원 탈퇴
+    // 7. 회원 정보 수정    
+    // 8. 회원 정보 조회
+    // 9. 아이디 중복 체크
+    // 10. 닉네임 중복 체크
 
     private final UserRepository userRepository;
     private final BCryptPasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
+    private final DifficultyRepository difficultyRepository;
     private static final Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
 
+    // 회원가입
     @Transactional
     @Override
     public SignUpResDto signup(SignUpReqDto signUpReqDto) {
+        // 아이디 중복 체크
         if(userRepository.findByLoginId(signUpReqDto.getLoginId()).isPresent()) {
             throw new XRSizeCustomException(XRSizeErrorCode.DUPLICATE_USER);
         }
 
+        // 비밀번호 확인
         if(!signUpReqDto.getPassword().equals(signUpReqDto.getCheckPassword())) {
             throw new XRSizeCustomException(XRSizeErrorCode.PASSWORD_NOT_MATCH);
         }
 
+        // 닉네임 중복 체크
+        if(userRepository.findByNickname(signUpReqDto.getNickname()).isPresent()) {
+            throw new XRSizeCustomException(XRSizeErrorCode.DUPLICATE_NICKNAME);
+        }
+
+        // 아이디 null 체크
+        if(signUpReqDto.getLoginId() == null) {
+            throw new XRSizeCustomException(XRSizeErrorCode.ID_NOT_FOUND);
+        }
+
+        // 닉네임 null 체크
+        if(signUpReqDto.getNickname() == null) {
+            throw new XRSizeCustomException(XRSizeErrorCode.NICKNAME_NOT_FOUND);
+        }
+
+        // 비밀번호 null 체크
+        if(signUpReqDto.getPassword() == null) {
+            throw new XRSizeCustomException(XRSizeErrorCode.PASSWORD_NOT_FOUND);
+        } 
+
+        // 캐릭터 이미지 조회
+        if(signUpReqDto.getCharacterImg() == null) {
+            throw new XRSizeCustomException(XRSizeErrorCode.CHARACTER_NOT_FOUND);
+        }
+
+        // 기본 난이도(EASY) 설정
+        Difficulty easyDifficulty = difficultyRepository.findByName("EASY");
+        if (easyDifficulty == null) {
+            throw new XRSizeCustomException(XRSizeErrorCode.DIFFICULTY_NOT_FOUND);
+        }
+
+        // 비밀번호 암호화
         signUpReqDto.setPassword(passwordEncoder.encode(signUpReqDto.getPassword()));
-        User savedUser = userRepository.save(signUpReqDto.toEntity());
+        
+        // User 엔티티 생성 시 기본 난이도 설정
+        User user = signUpReqDto.toEntity();
+        user.setMaxDiff(easyDifficulty);
+        
+        User savedUser = userRepository.save(user);
         return SignUpResDto.from(savedUser);
     }
 
+    // 로그인
     @Transactional
     @Override
     public LoginResDto login(LoginReqDto loginReqDto, HttpServletResponse response) {
@@ -95,6 +150,7 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    // 토큰 재발급
     @Transactional
     @Override
     public String refreshAccessToken(HttpServletRequest request) {
@@ -124,6 +180,7 @@ public class UserServiceImpl implements UserService {
         return jwtTokenProvider.createAccessToken(loginId);
     }
 
+    // 토큰 생성
     @Override
     public JwtTokenDto createToken(LoginResDto loginResDto) {
         // JWT 토큰 생성 로직 구현
@@ -173,6 +230,7 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    // 회원 탈퇴
     @Transactional
     @Override
     public void deleteUser(String loginId) throws Exception {
@@ -181,6 +239,7 @@ public class UserServiceImpl implements UserService {
         userRepository.delete(user);
     }
 
+    // 회원 정보 수정
     @Transactional
     @Override
     public void updateUser(String loginId, UserUpdateReqDto userUpdateReqDto) throws Exception {
@@ -211,13 +270,15 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
     }
 
+    // 회원 정보 조회
     @Override
     public UserInfoResDto getUserInfo(String loginId) throws Exception {
-        User user = userRepository.findByLoginId(loginId)
+        User user = userRepository.findByLoginIdWithDifficulty(loginId)
             .orElseThrow(() -> new XRSizeCustomException(XRSizeErrorCode.USER_NOT_FOUND));
         return UserInfoResDto.from(user);
     }
 
+    // 아이디 중복 체크
     @Override
     public CheckIdResDto checkLoginIdDuplicate(String loginId) throws Exception {
         if (userRepository.findByLoginId(loginId).isPresent()) {
@@ -226,6 +287,7 @@ public class UserServiceImpl implements UserService {
         return CheckIdResDto.of();
     }
 
+    // 닉네임 중복 체크
     @Override
     public CheckNicknameResDto checkNicknameDuplicate(String nickname) throws Exception {
         if (userRepository.findByNickname(nickname).isPresent()) {

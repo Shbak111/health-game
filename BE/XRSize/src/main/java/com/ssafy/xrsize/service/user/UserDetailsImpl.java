@@ -1,4 +1,4 @@
-package com.ssafy.xrsize.config;
+package com.ssafy.xrsize.service.user;
 
 import com.ssafy.xrsize.entity.User;
 import lombok.RequiredArgsConstructor;

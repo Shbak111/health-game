@@ -2,6 +2,7 @@ package com.ssafy.xrsize.exception;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import org.springframework.http.HttpStatus;
 
 /**
  * 커스텀 에러코드를 위한 enum
@@ -16,6 +17,10 @@ public enum XRSizeErrorCode {
     USER_NOT_FOUND(404, "C002", "존재하지 않는 아이디입니다."),
     PASSWORD_NOT_MATCH(400, "C003", "비밀번호가 일치하지 않습니다."),
     DUPLICATE_USER(409, "C004", "이미 존재하는 사용자입니다."),
+    CHARACTER_NOT_FOUND(404, "C005", "캐릭터 이미지가 존재하지 않습니다."),
+    ID_NOT_FOUND(404, "C006", "아이디가 존재하지 않습니다."),
+    NICKNAME_NOT_FOUND(404, "C007", "닉네임이 존재하지 않습니다."),
+    PASSWORD_NOT_FOUND(404, "C008", "비밀번호가 존재하지 않습니다."),
 
     // Token 관련 에러 (400-499)
     REFRESH_TOKEN_NOT_FOUND(401, "T001", "리프레시 토큰이 없습니다."),
@@ -25,6 +30,7 @@ public enum XRSizeErrorCode {
 
     // 검증 관련 에러 (400-499)
     INVALID_INPUT_VALUE(400, "V001", "잘못된 입력값입니다."),
+    DIFFICULTY_NOT_FOUND(404, "V002", "난이도를 찾을 수 없습니다."),
 
     // 서버 에러 (500-599)
     INTERNAL_SERVER_ERROR(500, "S001", "서버 내부 오류가 발생했습니다."),

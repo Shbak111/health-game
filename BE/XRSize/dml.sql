@@ -17,12 +17,15 @@ INSERT INTO characters (start_img, attack_img) VALUES
 ('/characters/char1_start.png', '/characters/char1_attack.png'),
 ('/characters/char2_start.png', '/characters/char2_attack.png'),
 ('/characters/char3_start.png', '/characters/char3_attack.png');
+('/characters/char4_start.png', '/characters/char4_attack.png'),
+('/characters/char5_start.png', '/characters/char5_attack.png'),
+('/characters/char6_start.png', '/characters/char6_attack.png');
 
 -- 사용자 테이블 데이터
-INSERT INTO users (login_id, nickname, password, max_diff, character_img, guild_id, multi_win, multi_lose, multi_point, avg_accuracy, refresh_token) VALUES
-('user01', 'Knight', 'pass1234', 2, 1, 1, 10, 5, 1500, 85.5, 'token1'),
-('user02', 'Mage', 'pass5678', 3, 2, 2, 20, 8, 1800, 90.2, 'token2'),
-('user03', 'Archer', 'pass9876', 1, 3, NULL, 15, 7, 1600, 88.8, 'token3');
+INSERT INTO users (login_id, nickname, password, max_diff, character_img, guild_id, multi_win, multi_lose, multi_point, avg_accuracy, damage_sum, refresh_token) VALUES
+('user01', 'Knight', 'pass1234', 2, 1, 1, 10, 5, 1500, 85.5, 1000, 'token1'),
+('user02', 'Mage', 'pass5678', 3, 2, 2, 20, 8, 1800, 90.2, 1500, 'token2'),
+('user03', 'Archer', 'pass9876', 1, 3, NULL, 15, 7, 1600, 88.8, 1200, 'token3');
 
 -- 길드 사용자 테이블 데이터
 INSERT INTO guild_users (guild_id, user_id, joined_at, remaining_tickets, role) VALUES

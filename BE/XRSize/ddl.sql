@@ -47,7 +47,7 @@ CREATE TABLE users (
     login_id VARCHAR(20) NOT NULL,
     nickname VARCHAR(20) NOT NULL,
     password VARCHAR(100) NOT NULL,
-    max_diff INT DEFAULT 0,
+    max_diff VARCHAR(20) DEFAULT 'EASY',
     character_img INT NOT NULL,
     guild_id INT DEFAULT NULL,
     multi_win INT DEFAULT 0,
