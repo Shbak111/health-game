@@ -8,7 +8,9 @@ import com.ssafy.xrsize.entity.game.ActionEntity;
 import com.ssafy.xrsize.entity.game.StageLogEntity;
 import com.ssafy.xrsize.exception.XRSizeCustomException;
 import com.ssafy.xrsize.exception.XRSizeErrorCode;
+import com.ssafy.xrsize.repository.GameRepository;
 import com.ssafy.xrsize.service.GameScheduler;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
@@ -31,15 +33,21 @@ public class GameService {
     private static final SecureRandom secureRandom = new SecureRandom();
 
     // 지금 이 부분을 생성자 주입으로 바꿔야 할지 고민 중.
-    private static final ConcurrentHashMap<String, Player> players = new ConcurrentHashMap<>();
-    private static final ConcurrentHashMap<String, String> nicknameToSession = new ConcurrentHashMap<>();
-    private static final ConcurrentHashMap<String, RoomStatus> rooms = new ConcurrentHashMap<>();
+    private final GameRepository gameRepository;
 
-    public ConcurrentHashMap<String, RoomStatus> getRooms() {
-        return rooms;
+    private ConcurrentHashMap<String, Player> players;
+    private ConcurrentHashMap<String, String> nicknameToSession;
+    private ConcurrentHashMap<String, RoomStatus> rooms;
+
+    @PostConstruct
+    private void init() {
+        this.players = gameRepository.getPlayers();
+        this.nicknameToSession = gameRepository.getNicknameToSession();
+        this.rooms = gameRepository.getRooms();
     }
+
     public ConcurrentHashMap<String, Player> getPlayers() {
-        return players;
+        return gameRepository.getPlayers();
     }
 
     // 세션 id와 닉네임으로 유저 추가
@@ -58,10 +66,28 @@ public class GameService {
        nicknameToSession.put(nickname, sessionId);
     }
 
+    // 특정 방 찾기 (예외 처리 포함)
+    public RoomStatus findRoom(String roomId) {
+        RoomStatus room = rooms.get(roomId);
+        if (room == null) throw new XRSizeCustomException(XRSizeErrorCode.INVALID_ROOM_ID);
+        return room;
+    }
+
+    // 방 삭제
+    public void removeRoom(String roomId) {
+        rooms.remove(roomId);
+    }
+
     // 닉네임으로 플레이어 조회
     public Player getPlayerByNickname(String nickname) {
         String sessionId = nicknameToSession.get(nickname);
-        return players.get(sessionId);
+        Player player = players.get(sessionId);
+
+        if(player == null) {
+            throw new XRSizeCustomException(XRSizeErrorCode.INVALID_PLAYER);
+        }
+
+        return player;
     }
 
     // 세션 ID로 플레이어 삭제
@@ -84,7 +110,7 @@ public class GameService {
 
         String roomId = player.getRoomId();
         // 찾아온 player에서 참가 중 이었던 roomId를 찾아내서 해당 room에서 player 삭제
-        RoomStatus room = rooms.get(roomId);
+        RoomStatus room = findRoom(roomId);
         room.getPlayers().remove(nickname);
         System.out.println(roomId + " 방에서 " + nickname +" 유저 삭제");
 
@@ -92,27 +118,30 @@ public class GameService {
         if(room.getPlayers().isEmpty()){
             room.setStatus("RESULT");
             rooms.remove(roomId);
+            System.out.println("유저가 존재하지 않는 방이므로 방 삭제!");
         }
 
         System.out.println("삭제 후 rooms: " + rooms);
     }
 
-    // 방 나가기
+    // 플레이어가 방에서 나가기
     public void exitRoom(String roomId, String nickname) {
-        RoomStatus room = rooms.get(roomId);
+        RoomStatus room = findRoom(roomId);
         Player player = room.getPlayers().get(nickname);
         player.setRoomId(null);
         player.setGrant(null);
         player.setStatus("WAIT");
         room.getPlayers().remove(nickname);
 
-        if(room.getPlayers().isEmpty()){
+        System.out.println(roomId + " 방 유저 나감: " + room);
+        System.out.println("방 나간 뒤 유저: " + player);
+        if (room.getPlayers().isEmpty()) {
+            System.out.println("유저가 존재하지 않는 방이므로 방 삭제!");
             rooms.remove(roomId);
         }
-
-        System.out.println("나간 후 방: " + rooms);
     }
-    
+
+
     public void generateStageRoom(String roomId) {
         // 1.스테이지 모드 방 생성
         // 추후에 이거 생성할 때, 난이도 받아야 함.
@@ -128,28 +157,24 @@ public class GameService {
         rooms.put(roomId, room);
     }
 
-    // 방에 참가
+    // 방에 참가하기
     public void joinRoom(String roomId, Player player) {
-        RoomStatus room = rooms.get(roomId);
-        // 1. 플레이어가 해당 방에 참가 했음을 알려주기 위해서 roomId set
+        RoomStatus room = findRoom(roomId);
         player.setRoomId(roomId);
-        // 2. 플레이어가 방에 참가 했으므로 player의 status 변경
         player.setStatus("UNREADY");
-        // 3. 해당 방에 플레이어 추가
         room.getPlayers().put(player.getNickname(), player);
 
-        System.out.println("참가한 유저: " + player);
+        System.out.println(roomId + " 방에 유저 참가: " + player);
     }
 
-    // 게임 시작 세팅값으로 세팅 해주는 함수
+    // 게임 시작 전 초기 세팅
     public void SetFirstType(String roomId) {
-        RoomStatus room = rooms.get(roomId);
+        RoomStatus room = findRoom(roomId);
         Map<String, Player> players = room.getPlayers();
         List<Monster> monsters = room.getMonster();
 
-        // 난이도에 따른 몬스터 생성 로직
+        // 난이도에 따른 몬스터 생성
         if (room.getDifficulty() == 4) {
-            // 챌린지 모드
             monsters.add(monsterService.generateMonster(10));
         } else {
             int baseId = (room.getDifficulty() - 1) * 3 + 1;
@@ -158,19 +183,11 @@ public class GameService {
             }
         }
 
-        // plater 초기 공/방 상태 설정
-        for(Player player: players.values()) {
-            // 플레이어가 게임 시작 상태가 됨
+        // 플레이어 초기 설정
+        for (Player player : players.values()) {
             player.setStatus("INGAME");
-
-            if("MANAGER".equals(player.getGrant())){
-                player.setType("ATTACK");
-            } else {
-                player.setType("DEFENSE");
-            }
-
+            player.setType("MANAGER".equals(player.getGrant()) ? "ATTACK" : "DEFENSE");
             player.setHp(1000);
-            // 액션 랜덤 생성
             this.setRandomAction(player);
         }
 
@@ -179,7 +196,7 @@ public class GameService {
 
     // 게임 중에 30초 마다 호출되어 플레이어 공/방 상태 변경
     public void ChangePlayerType(String roomId) {
-        RoomStatus room = rooms.get(roomId);
+        RoomStatus room = findRoom(roomId);
         Map<String, Player> players = room.getPlayers();
 
         for(Player player: players.values()) {
@@ -211,63 +228,57 @@ public class GameService {
         ActionEntity actionEntity = actionService.selectAction(actionId);
         player.setAction(actionEntity);
     }
-    
+
     // 데미지 계산
     // roomStatus를 받아서 해당 roomStatus의 모든 player를 보고, 공/방 성공여부를 결정한 다음 반영.
     public void calculateDamage(String roomId) {
-        RoomStatus roomStatus = rooms.get(roomId);
+        RoomStatus roomStatus = findRoom(roomId);
         int face = roomStatus.getFace();
 
-        // 1) STAGE 모드 데미지 계산
-        for(Player player : roomStatus.getPlayers().values()) {
+        for (Player player : roomStatus.getPlayers().values()) {
             int acc = player.getAccuracy();
             List<Monster> monster = roomStatus.getMonster();
             Monster currentMonster = monster.get(face);
-            // 커스텀 정확도 60. 성공/실패 여부 판단은 추후 조율 예정.
-            if(acc < 60) {
+
+            if (acc < 60) {
                 player.setSuccess(false);
-                if("DEFENSE".equals(player.getType())) {
-                    // 방어 실패 했을 시, 몬스터 공격력 만큼 hp 감소
+                if ("DEFENSE".equals(player.getType())) {
                     player.setHp(player.getHp() - currentMonster.getDamage());
-                    // 유저 체력이 0이하로 내려갔을 시, 게임 끝.
-                    if(player.getHp() <= 0) {
+                    if (player.getHp() <= 0) {
                         player.setHp(0);
                         roomStatus.setStatus("RESULT");
                     }
                 } else {
-                    // 공격 실패 시, 데미지 0
                     player.setDamage(0);
                 }
             } else {
-                System.out.println("공격/방어 성공! : " + player);
                 player.setSuccess(true);
+                if (!"DEFENSE".equals(player.getType())) {
+                    player.setDamage(acc * 6);
+                    currentMonster.setHp(currentMonster.getHp() - (acc * 5));
 
-                // 방어면 그냥 넘김
-                if("DEFENSE".equals(player.getType())) return;
-
-                // 공격이면 계산
-                player.setDamage(acc * 6);
-                // 공격력만큼 hp 감소
-                currentMonster.setHp(currentMonster.getHp() - (acc * 5));
-
-                if(currentMonster.getHp() <= 0) {
-                    currentMonster.setHp(0);
-
-                    if(face == 2) this.endGame(roomId);
-                    else roomStatus.setFace(face + 1);
+                    if (currentMonster.getHp() <= 0) {
+                        currentMonster.setHp(0);
+                        if (face == 2) endGame(roomId);
+                        else roomStatus.setFace(face + 1);
+                    }
                 }
             }
         }
+    }
 
-        // 2) MULTI 데미지 계산
-
+    // 턴 증가
+    public void increaseTurn(String roomId) {
+        RoomStatus room = findRoom(roomId);
+        room.setTurn(room.getTurn() + 1);
+        
+        // 한계 턴 수인 10턴을 넘어가면 게임 종료
+        if(room.getTurn() > 10) endGame(roomId);
     }
 
     // 게임 종료
     public void endGame(String roomId) {
-        RoomStatus roomStatus = rooms.get(roomId);
-
-        // 게임 종료 후, 결과 화면상태로 바꿔주기 위해서 RESULT로 status를 업데이트 해줌.
+        RoomStatus roomStatus = findRoom(roomId);
         roomStatus.setStatus("RESULT");
 
         /**
@@ -280,9 +291,9 @@ public class GameService {
 
     // 게임 종료 후 결과 리턴
     public void sendResult(String roomId) {
-        RoomStatus roomStatus = rooms.get(roomId);
+        RoomStatus roomStatus = findRoom(roomId);
         try {
-            for(Player player: roomStatus.getPlayers().values()) {
+            for (Player player : roomStatus.getPlayers().values()) {
                 Map<String, Object> response = new HashMap<>();
                 StageResult result = stageLogService.stageStatics(roomId, player.getUserId());
                 response.put("result", result);
@@ -295,7 +306,7 @@ public class GameService {
 
     // 스테이지 모드 로그 저장
     public void saveStageLog(String roomId) {
-        RoomStatus roomStatus = rooms.get(roomId);
+        RoomStatus roomStatus = findRoom(roomId);
 
         for(Player player : roomStatus.getPlayers().values()){
             try {
