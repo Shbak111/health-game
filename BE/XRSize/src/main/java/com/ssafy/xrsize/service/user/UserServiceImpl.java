@@ -246,7 +246,9 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findByLoginId(loginId)
             .orElseThrow(() -> new XRSizeCustomException(XRSizeErrorCode.USER_NOT_FOUND));
 
-        // 닉네임 변경 요청이 있을 경우에만 처리
+        boolean isChanged = false; // 변경 여부를 추적하는 플래그
+
+        // 닉네임 변경 요청이 있을 경우
         if (userUpdateReqDto.getNickname() != null && !userUpdateReqDto.getNickname().isEmpty()) {
             // 닉네임 길이 검증 (2~10자)
             if (userUpdateReqDto.getNickname().length() < 2 || userUpdateReqDto.getNickname().length() > 10) {
@@ -257,10 +259,11 @@ public class UserServiceImpl implements UserService {
                     throw new XRSizeCustomException(XRSizeErrorCode.DUPLICATE_NICKNAME);
                 }
                 user.setNickname(userUpdateReqDto.getNickname());
+                isChanged = true;
             }
         }
 
-        // 비밀번호 변경 요청이 있을 경우에만 처리
+        // 비밀번호 변경 요청이 있을 경우
         if (userUpdateReqDto.getPassword() != null && !userUpdateReqDto.getPassword().isEmpty()) {
             // 비밀번호 형식 검증 (영문, 숫자, 특수문자 포함 8~16자)
             if (!userUpdateReqDto.getPassword().matches("^(?=.*[A-Za-z])(?=.*\\d)(?=.*[@$!%*#?&])[A-Za-z\\d@$!%*#?&]{8,16}$")) {
@@ -269,12 +272,24 @@ public class UserServiceImpl implements UserService {
             if (!userUpdateReqDto.getPassword().equals(userUpdateReqDto.getCheckPassword())) {
                 throw new XRSizeCustomException(XRSizeErrorCode.PASSWORD_NOT_MATCH);
             }
-            user.setPassword(passwordEncoder.encode(userUpdateReqDto.getPassword()));
+            String encodedPassword = passwordEncoder.encode(userUpdateReqDto.getPassword());
+            if (!user.getPassword().equals(encodedPassword)) {
+                user.setPassword(encodedPassword);
+                isChanged = true;
+            }
         }
 
-        // 캐릭터 이미지 변경 요청이 있을 경우에만 처리
+        // 캐릭터 이미지 변경 요청이 있을 경우
         if (userUpdateReqDto.getCharacterImg() != null) {
-            user.setCharacterImg(userUpdateReqDto.getCharacterImg());
+            if (!user.getCharacterImg().equals(userUpdateReqDto.getCharacterImg())) {
+                user.setCharacterImg(userUpdateReqDto.getCharacterImg());
+                isChanged = true;
+            }
+        }
+
+        // 아무 변경사항이 없는 경우
+        if (!isChanged) {
+            throw new XRSizeCustomException(XRSizeErrorCode.NO_CHANGES_MADE);
         }
 
         userRepository.save(user);

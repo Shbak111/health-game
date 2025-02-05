@@ -22,6 +22,7 @@ public enum XRSizeErrorCode {
     PASSWORD_NOT_FOUND(404, "C008", "비밀번호가 존재하지 않습니다."),
     INVALID_NICKNAME_LENGTH(400, "N002", "닉네임은 2자 이상 10자 이하로 입력해주세요."),
     INVALID_PASSWORD_FORMAT(400, "P001", "비밀번호는 8자 이상 16자 이하로 영문 대소문자, 숫자, 특수문자를 포함해야 합니다."),
+    NO_CHANGES_MADE(400, "P002", "변경된 내용이 없습니다."),
     // Token 관련 에러 (400-499)
     REFRESH_TOKEN_NOT_FOUND(401, "T001", "리프레시 토큰이 없습니다."),
     INVALID_REFRESH_TOKEN(401, "T002", "유효하지 않은 리프레시 토큰입니다."),
