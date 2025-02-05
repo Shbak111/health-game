@@ -176,6 +176,10 @@ class ExercisePhaseAnalyzer:
 # FastAPI 앱 생성
 app = FastAPI()
 
+@app.get("/health")
+def health_check():
+    return {"status": "OK"}
+
 # CORS 설정
 app.add_middleware(
     CORSMiddleware,
