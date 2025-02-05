@@ -182,11 +182,13 @@ const WebSocketComponent = () => {
             alt="User Character"
           />
           <p>닉네임: {nickname}</p>
+          <p>유저 상태: {data?.players?.[nickname]?.status}</p>
           <p>정확도: {data?.players?.[nickname]?.accuracy}</p>
           <p>공격 횟수: {data?.players?.[nickname]?.count}</p>
           <p>체력: {data?.players?.[nickname]?.hp}</p>
           <p>타입: {data?.players?.[nickname]?.type}</p>
           <p>권한: {data?.players?.[nickname]?.grant}</p>
+          <p>턴: {data?.turn} / 10</p>
         </div>
 
         {/* 몬스터 정보 */}

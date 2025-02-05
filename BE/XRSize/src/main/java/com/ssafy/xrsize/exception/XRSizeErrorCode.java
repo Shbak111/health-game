@@ -39,7 +39,9 @@ public enum XRSizeErrorCode {
     INVALID_MONSTER_ERROR(400, "M001", "존재하지 않는 몬스터 코드입니다."),
 
     // 게임 관련 에러
-    RETURN_RESULT_ERROR(500, "G001", "결과 반환 중 문제 발생");
+    RETURN_RESULT_ERROR(500, "G001", "결과 반환 중 문제 발생"),
+    INVALID_ROOM_ID(400, "G002", "존재하지 않는 room id 입니다!"),
+    INVALID_PLAYER(404, "G003", "접속중인 플레이어가 아닙니다.");
     // 원하는 커스텀 에러코드를 추가하면 됌.
 
     private final int status;

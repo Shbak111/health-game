@@ -24,7 +24,7 @@ public class GameScheduler {
 
     // ✅ 게임 시작 시 특정 roomId에 대한 스케줄 실행
     public void startGameScheduler(String roomId) {
-        RoomStatus roomStatus = gameService.getRooms().get(roomId);
+        RoomStatus roomStatus = gameService.findRoom(roomId);
 
         if (roomSchedulers.containsKey(roomId)) {
             return; // 이미 스케줄링 중이라면 중복 실행 방지
@@ -33,7 +33,7 @@ public class GameScheduler {
         ScheduledFuture<?> scheduledTask = scheduledExecutorService.scheduleAtFixedRate(() -> {
             // 플레이어가 강제종료 되거나 뭐 그러면 scheduled 종료
             if(roomStatus == null || roomStatus.getPlayers().isEmpty()) {
-                gameService.getRooms().remove(roomId);
+                gameService.removeRoom(roomId);
                 return;
             }
             if (!"INGAME".equals(roomStatus.getStatus())) {
@@ -76,6 +76,8 @@ public class GameScheduler {
             gameService.calculateDamage(roomId);
             // 30초 마다 스테이지 로그 저장
             gameService.saveStageLog(roomId);
+            // 턴 지났으므로 턴 증가
+            gameService.increaseTurn(roomId);
             
             roomStatus.setActionTime(30); // 시간이 0이 되면 다시 초기화
             // 30초 마다 공/방을 바꿔줘야 함.
