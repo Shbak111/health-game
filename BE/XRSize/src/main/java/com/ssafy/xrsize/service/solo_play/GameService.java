@@ -52,18 +52,29 @@ public class GameService {
 
     // 세션 id와 닉네임으로 유저 추가
     public void addPlayer(String sessionId, String nickname) {
-       Player player = Player.builder()
-               .sessionId(sessionId)
-               // 임시 유저 아이디 1로 고정
-               .userId(1)
-               // 임시 캐릭터 이미지는 1로 고정
-               .character(1)
-               .nickname(nickname)
-               .build();
-       characterService.setCharacterImg(player, 1);
+        // 기존 sessionId 찾기
+        String oldSessionId = nicknameToSession.get(nickname);
 
-       players.put(sessionId, player);
-       nicknameToSession.put(nickname, sessionId);
+        // 기존 세션이 존재하면 연결 해제
+        if (oldSessionId != null) {
+            players.remove(oldSessionId);  // 기존 플레이어 삭제
+            nicknameToSession.remove(nickname);  // 기존 닉네임-세션 매핑 삭제
+            System.out.println("기존 세션 연결 해제: " + oldSessionId);
+        }
+
+        // 새로운 플레이어 생성 및 추가
+        Player player = Player.builder()
+                .sessionId(sessionId)
+                .userId(1)  // 임시 유저 아이디 1로 고정
+                .character(1)  // 임시 캐릭터 1로 고정
+                .nickname(nickname)
+                .build();
+        characterService.setCharacterImg(player, 1);
+
+        players.put(sessionId, player);
+        nicknameToSession.put(nickname, sessionId);
+
+        System.out.println("새로운 플레이어 추가: " + sessionId + " - " + nickname);
     }
 
     // 특정 방 찾기 (예외 처리 포함)
