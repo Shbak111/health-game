@@ -1,10 +1,11 @@
 import { configureStore } from "@reduxjs/toolkit";
-import authReducer from "../features/auth/authSlice"; // authSlice 가져오기
+import authReducer from "../features/auth/authSlice";
+import websocketReducer from "../features/websocket/websocketSlice"; // ✅ 추가
 
-// ✅ Redux store 설정
 const store = configureStore({
   reducer: {
-    auth: authReducer, // auth 관련 state 저장
+    auth: authReducer,
+    websocket: websocketReducer, // ✅ 웹소켓 리듀서 추가
   },
 });
 

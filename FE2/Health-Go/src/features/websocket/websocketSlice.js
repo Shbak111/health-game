@@ -12,6 +12,7 @@ const websocketSlice = createSlice({
   initialState,
   reducers: {
     connectWebSocket: (state) => {
+      console.log("🟢 WebSocket Connecting");
       if (!state.isConnected) {
         const socket = new WebSocket("ws://localhost:8080/ws");
         const stompClient = new Client({
