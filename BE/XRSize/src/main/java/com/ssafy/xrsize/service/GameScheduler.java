@@ -20,7 +20,7 @@ public class GameScheduler {
     private final Map<String, ScheduledFuture<?>> roomSchedulers = new ConcurrentHashMap<>();
     private final ScheduledExecutorService scheduledExecutorService = Executors.newScheduledThreadPool(10);
 
-    private final static int CHALLENGE_LIMIT = 300;
+    private final static int CHALLENGE_TIME_LIMIT = 300;
 
     // ✅ 게임 시작 시 특정 roomId에 대한 스케줄 실행
     public void startGameScheduler(String roomId) {
@@ -66,25 +66,47 @@ public class GameScheduler {
         Map<String, Object> response = new HashMap<>();
         response.put("status", roomStatus);
 
-        // 타이머 감소
-        if (roomStatus.getActionTime() > 0) {
-            roomStatus.setActionTime(roomStatus.getActionTime() - 1);
-            // 전체 소요 시간 증가
+        // 챌린지 모드인 경우
+        if ("CHALLENGE".equals(roomStatus.getType())) {
             roomStatus.setSpendTime(roomStatus.getSpendTime() + 1);
-        } else {
-            // 추가로, 30초 는 1턴을 의미하기 때문에 데미지 계산을 하고 반영해 줘야 함
-            gameService.calculateDamage(roomId);
-            // 30초 마다 스테이지 로그 저장
-            gameService.saveStageLog(roomId);
+            roomStatus.setRemainingTime(roomStatus.getRemainingTime() - 1);
             
-            roomStatus.setActionTime(30); // 시간이 0이 되면 다시 초기화
-            // 30초 마다 공/방을 바꿔줘야 함.
-            gameService.ChangePlayerType(roomId);
-        }
+            // 시간 제한 체크
+            if (roomStatus.getSpendTime() >= CHALLENGE_TIME_LIMIT) {
+                gameService.endGame(roomId);
+                return;
+            }
 
-        // 챌린지 모드의 경우 총 소요시간이 정해진 limit을 넘으면 종료
-        if(roomStatus.getDifficulty() == 4 && roomStatus.getSpendTime() >= CHALLENGE_LIMIT) {
-            gameService.endGame(roomId);
+            // 30초마다 데미지 계산 및 로그 저장
+            if (roomStatus.getActionTime() <= 0) {
+                gameService.calculateChallengeModeDamage(roomId);
+                gameService.saveStageLog(roomId);
+                roomStatus.setActionTime(30);
+            } else {
+                roomStatus.setActionTime(roomStatus.getActionTime() - 1);
+            }
+        } else {
+            // 기존 솔로 모드 로직
+            // 타이머 감소
+            if (roomStatus.getActionTime() > 0) {
+                roomStatus.setActionTime(roomStatus.getActionTime() - 1);
+                // 전체 소요 시간 증가
+                roomStatus.setSpendTime(roomStatus.getSpendTime() + 1);
+            } else {
+                // 추가로, 30초 는 1턴을 의미하기 때문에 데미지 계산을 하고 반영해 줘야 함
+                gameService.calculateDamage(roomId);
+                // 30초 마다 스테이지 로그 저장
+                gameService.saveStageLog(roomId);
+                
+                roomStatus.setActionTime(30); // 시간이 0이 되면 다시 초기화
+                // 30초 마다 공/방을 바꿔줘야 함.
+                gameService.ChangePlayerType(roomId);
+            }
+
+            // 챌린지 모드의 경우 총 소요시간이 정해진 limit을 넘으면 종료
+            if(roomStatus.getDifficulty() == 4 && roomStatus.getSpendTime() >= CHALLENGE_TIME_LIMIT) {
+                gameService.endGame(roomId);
+            }
         }
 
         // 클라이언트로 메시지 전송
