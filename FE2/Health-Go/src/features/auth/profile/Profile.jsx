@@ -86,11 +86,15 @@ const Profile = () => {
         {/* 좌측: 캐릭터 이미지 */}
         <div className="character-section">
         <img src={characterImage} alt="캐릭터" className="character-img" />
+        <button>캐릭터 변경</button>
         </div>
 
         {/* 우측: 유저 정보 */}
         <div className="info-section">
-          <h2 className="title">{user.nickname}</h2>
+          <div className="title">
+          <button className="nickname-update-button">닉네임 변경</button>
+          <h2>{user.nickname}</h2>
+          </div>
 
           <div className="stats">
             <div className="stat-row">
@@ -116,7 +120,7 @@ const Profile = () => {
           </div>
 
           <div className="profile-button-container">
-            <button className="edit-button" onClick={handleUpdate}>회원 정보 수정</button>
+            <button className="edit-button" onClick={handleUpdate}>비밀 번호 변경</button>
             <button className="delete-button" onClick={handleDeleteAccount}>회원 탈퇴</button>
           </div>
         </div>

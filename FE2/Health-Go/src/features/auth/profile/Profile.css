@@ -64,6 +64,7 @@
   }
   
   .title {
+    display: flex;
     background: black;
     color: white;
     font-family: "BinggraeBold";
@@ -72,6 +73,10 @@
     text-align: center;
     padding: 15px;
     border-radius: 10px;
+  }
+
+  .nickname-update-button {
+    margin-right: 5%;
   }
   
   /* 스탯 정보 */

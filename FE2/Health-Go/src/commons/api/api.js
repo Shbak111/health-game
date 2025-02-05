@@ -122,8 +122,16 @@ export const getUserInfo = async (loginId) => {
 
 // ✅ 회원 정보 수정
 export const updateUserInfo = async (loginId, updateData) => {
-  const response = await api.put(`/user/${loginId}`, updateData);
-  return response.data;
+  console.log(`🔥 회원 정보 수정 요청: ${loginId}, ${updateData.nickname}`);
+
+  try {
+    const response = await api.put(`/user/${loginId}`, updateData);
+    console.log("✅ 서버에서 받은 회원 정보 수정 응답:", response);
+    return response.data;
+  } catch (error) {
+    console.error("❌ 회원 정보 수정 API 요청 실패:", error);
+    throw error;
+  }
 };
 
 // ✅ 회원 탈퇴 (soft delete)
