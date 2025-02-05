@@ -246,23 +246,33 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findByLoginId(loginId)
             .orElseThrow(() -> new XRSizeCustomException(XRSizeErrorCode.USER_NOT_FOUND));
 
-        // 닉네임 변경 시 중복 체크
-        if (userUpdateReqDto.getNickname() != null && !user.getNickname().equals(userUpdateReqDto.getNickname())) {
-            if (userRepository.findByNickname(userUpdateReqDto.getNickname()).isPresent()) {
-                throw new XRSizeCustomException(XRSizeErrorCode.DUPLICATE_NICKNAME);
+        // 닉네임 변경 요청이 있을 경우에만 처리
+        if (userUpdateReqDto.getNickname() != null && !userUpdateReqDto.getNickname().isEmpty()) {
+            // 닉네임 길이 검증 (2~10자)
+            if (userUpdateReqDto.getNickname().length() < 2 || userUpdateReqDto.getNickname().length() > 10) {
+                throw new XRSizeCustomException(XRSizeErrorCode.INVALID_NICKNAME_LENGTH);
             }
-            user.setNickname(userUpdateReqDto.getNickname());
+            if (!user.getNickname().equals(userUpdateReqDto.getNickname())) {
+                if (userRepository.findByNickname(userUpdateReqDto.getNickname()).isPresent()) {
+                    throw new XRSizeCustomException(XRSizeErrorCode.DUPLICATE_NICKNAME);
+                }
+                user.setNickname(userUpdateReqDto.getNickname());
+            }
         }
 
-        // 비밀번호 변경
-        if (userUpdateReqDto.getPassword() != null) {
+        // 비밀번호 변경 요청이 있을 경우에만 처리
+        if (userUpdateReqDto.getPassword() != null && !userUpdateReqDto.getPassword().isEmpty()) {
+            // 비밀번호 형식 검증 (영문, 숫자, 특수문자 포함 8~16자)
+            if (!userUpdateReqDto.getPassword().matches("^(?=.*[A-Za-z])(?=.*\\d)(?=.*[@$!%*#?&])[A-Za-z\\d@$!%*#?&]{8,16}$")) {
+                throw new XRSizeCustomException(XRSizeErrorCode.INVALID_PASSWORD_FORMAT);
+            }
             if (!userUpdateReqDto.getPassword().equals(userUpdateReqDto.getCheckPassword())) {
                 throw new XRSizeCustomException(XRSizeErrorCode.PASSWORD_NOT_MATCH);
             }
             user.setPassword(passwordEncoder.encode(userUpdateReqDto.getPassword()));
         }
 
-        // 캐릭터 이미지 변경
+        // 캐릭터 이미지 변경 요청이 있을 경우에만 처리
         if (userUpdateReqDto.getCharacterImg() != null) {
             user.setCharacterImg(userUpdateReqDto.getCharacterImg());
         }
