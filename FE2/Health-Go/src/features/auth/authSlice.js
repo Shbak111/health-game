@@ -145,9 +145,9 @@ export const getInfoUser = createAsyncThunk(
 // 🔥 회원 정보 수정 비동기 처리
 export const updateUserInfoSlice = createAsyncThunk(
   "auth/updateUserInfo",
-  async (loginId, userData, thunkAPI) => {
+  async ({loginId, userData}, thunkAPI) => {
     try {
-      console.log("🔥 회원 정보 수정 요청:", loginId);
+      console.log("🔥 회원 정보 수정 요청:", loginId, userData);
       const response = await updateUserInfo(loginId, userData);
       console.log("✅ 회원 정보 수정 응답:", response);
       return response;

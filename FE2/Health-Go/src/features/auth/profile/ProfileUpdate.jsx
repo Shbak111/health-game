@@ -1,36 +1,57 @@
 import './ProfileUpdate.css';
 import BackButton from '../../../commons/button/BackButton';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from "react-redux";
 import { updateUserInfoSlice } from "../../auth/authSlice";
 import { checkDuplicateNickname } from "../../../commons/api/api";
-import { useNavigate } from 'react-router-dom';
+// import { useNavigate } from 'react-router-dom';
 
 
 const ProfileUpdate = () => {
 
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
   const dispatch = useDispatch();
   
-  const { loginId } = useSelector((state) => state.auth)
+  const { loginId, user } = useSelector((state) => state.auth)
 
   const [nicknameChecked, setNicknameChecked] = useState(false); // ✅ 닉네임 중복 확인 여부
 
   const [nicknameSuccessMessage, setNicknameSuccessMessage] = useState("");
   const [nicknameErrorMessage, setNicknameErrorMessage] = useState("");
+  
+  const [passwordError, setPasswordError] = useState(""); // 비밀번호 유효성 검사 오류
+  const [confirmError, setConfirmError] = useState(""); // 비밀번호 재확인 오류
 
   const [formData, setFormData] = useState({
-    // loginId: "",
-    // password: "",
-    // checkPassword: "",
-    nickname: "",
+    // loginId: loginId,
+    password: "",
+    checkPassword: "",
+    nickname: user?.nickname || "", // 기존 닉네임을 기본값으로 설정
   });
 
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        password: "",
+        checkPassword: "",
+        nickname: user.nickname || "", // ✅ 기존 닉네임 적용
+      });
+    }
+  }, [user]); // 🔥 user 정보가 업데이트되면 formData도 업데이트
+  
+  // 🔥 비밀번호 유효성 검사 함수
+  const validatePassword = (password) => {
+    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,16}$/;
+    return passwordRegex.test(password);
+  };
+
+  
   // 입력 시 검사
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
+    console.log(formData)
 
     // 닉네임
     if (name == "nickname") {
@@ -38,6 +59,24 @@ const ProfileUpdate = () => {
       setNicknameErrorMessage("");
     }
 
+    // ✅ 비밀번호 유효성 검사
+    if (name === "password") {
+      if (!validatePassword(value)) {
+        setPasswordError("비밀번호는 8~16자로 영문, 숫자, 특수문자를 포함해야 합니다.");
+      } else {
+        setPasswordError(""); // ✅ 올바르면 에러 메시지 제거
+      }
+    }
+
+    // ✅ 비밀번호 재확인 검사
+    if (name === "checkPassword") {
+      if (value !== formData.password) {
+        setConfirmError("비밀번호가 일치하지 않습니다.");
+      } else {
+        setConfirmError(""); // ✅ 일치하면 에러 메시지 제거
+      }
+    }
+    
   }
 
   // 닉네임 중복 검사
@@ -68,33 +107,38 @@ const ProfileUpdate = () => {
   const handleNext = (e) => {
     e.preventDefault(); 
 
-    // // ✅ 비밀번호 유효성 검사
-    // if (!validatePassword(formData.password)) {
-    //   alert("비밀번호를 올바르게 입력하세요!");
-    //   return;
-    // }
+    // ✅ 비밀번호 유효성 검사
+    if (!validatePassword(formData.password)) {
+      alert("비밀번호를 올바르게 입력하세요!");
+      return;
+    }
 
-    // // ✅ 비밀번호 재확인 검사
-    // if (formData.password !== formData.checkPassword) {
-    //   alert("비밀번호가 일치하지 않습니다!");
-    //   return;
-    // }
+    // ✅ 비밀번호 재확인 검사
+    if (formData.password !== formData.checkPassword) {
+      alert("비밀번호가 일치하지 않습니다!");
+      return;
+    }
 
     if (formData.nickname === "") {
       alert("닉네임을 입력하세요");
       return;
     }
 
-    if (!nicknameChecked) {
+    if (!nicknameChecked && formData.password === "") {
       alert("닉네임 중복 확인을 해주세요!");
       return;
     }
 
     console.log("전송할 데이터:", loginId, formData);  // ✅ 디버깅용 콘솔 로그 추가
-    dispatch(updateUserInfoSlice(loginId, formData)); 
+    try {
+      dispatch(updateUserInfoSlice({loginId, userData:formData})); 
+      alert("")
+    } catch (error) {
+      console.error(error)
+    }
     // const response = await updateUserInfo(loginId, formData);
 
-    navigate('/characterselect'); 
+    // navigate('/characterselect'); 
   };
   
 
@@ -114,6 +158,7 @@ const ProfileUpdate = () => {
         </div>
         <form className="profile-update-form" onSubmit={handleNext}>
         
+          <p>닉네임 변경</p>
         <div className="profile-update-id-container">
           <input
             type="text"
@@ -132,25 +177,26 @@ const ProfileUpdate = () => {
           {nicknameErrorMessage && <p className="profile-update-error-message">{nicknameErrorMessage}</p>}
           {nicknameSuccessMessage && <p className="profile-update-success-message">{nicknameSuccessMessage}</p>}
           
-          {/* <input
+          <p>비밀번호 변경</p>
+          <input
             type="password"
             name="password"  // ✅ name 추가
-            placeholder="비밀번호"
+            placeholder="변경하고 싶은 비밀번호를 입력하세요"
             onChange={handleChange}
             className="profile-update-input"
             value={formData.password}
-          /> */}
-          {/* {passwordError && <p className="profile-update-error-message">{passwordError}</p>} 🔥 비밀번호 오류 메시지 */}
+          />
+          {passwordError && <p className="profile-update-error-message">{passwordError}</p>} {/* 🔥 비밀번호 오류 메시지 */}
 
-          {/* <input
+          <input
             type="password"
             name="checkPassword"  // ✅ name 추가
-            placeholder="비밀번호 확인"
+            placeholder="비밀번호를 한 번 더 입력해주세요"
             onChange={handleChange}
             className="profile-update-input"
             value={formData.checkPassword}
-          /> */}
-          {/* {confirmError && <p className="profile-update-error-message">{confirmError}</p>} 🔥 비밀번호 재확인 오류 */}
+          />
+          {confirmError && <p className="profile-update-error-message">{confirmError}</p>} {/* 🔥 비밀번호 재확인 오류*/}
 
           <button type="submit" className="profile-update-next-button">
             회원 정보 변경
