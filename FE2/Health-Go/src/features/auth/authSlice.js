@@ -5,7 +5,8 @@ import {
   login,
   deleteUser,
   checkDuplicateId,
-  getUserInfo
+  getUserInfo,
+  updateUserInfo
 } from "../../commons/api/api";
 import api from "../../commons/api/api";
 
@@ -146,6 +147,22 @@ export const getInfoUser = createAsyncThunk(
   }
 )
 
+// 🔥 회원 정보 수정 비동기 처리
+export const updateUserInfoSlice = createAsyncThunk(
+  "auth/updateUserInfo",
+  async ({loginId, userData}, thunkAPI) => {
+    try {
+      console.log("🔥 회원 정보 수정 요청:", loginId, userData);
+      const response = await updateUserInfo(loginId, userData);
+      console.log("✅ 회원 정보 수정 응답:", response);
+      return response;
+    } catch (error) {
+      console.error("🔥 회원 정보 수정 실패:", error);
+      return thunkAPI.rejectWithValue(error.response?.data || "회원 정보 수정 실패");
+    }
+  }
+)
+
 
 const initialState = {
   signupData: {
@@ -256,8 +273,24 @@ const authSlice = createSlice({
         console.error("❌ Redux 회원 정보 조회 실패:", action.payload);
         state.loading = false;
         state.error = action.payload;
-      });
+      })
 
+      // 🔥 회원 정보 수정 요청
+      .addCase(updateUserInfoSlice.pending, (state) => {
+        console.log("⏳ 회원 정보 수정하는 중...");
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(updateUserInfoSlice.fulfilled, (state, action) => {
+        console.log("✅ Redux에 수정 후 저장된 회원 정보:", action.payload);
+        state.user = action.payload; // 🔥 유저 정보 저장
+        state.loading = false;
+      })
+      .addCase(updateUserInfoSlice.rejected, (state, action) => {
+        console.error("❌ Redux 회원 정보 수정 실패:", action.payload);
+        state.loading = false;
+        state.error = action.payload;
+      });
   },
 });
 

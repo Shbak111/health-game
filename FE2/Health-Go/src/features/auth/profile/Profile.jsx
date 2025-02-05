@@ -63,6 +63,10 @@ const Profile = () => {
 
   console.log("✅ 최종 렌더링되는 회원 정보:", user);
 
+  const handleUpdate = () => {
+    navigate("/profile/update")
+  }
+
   // 🔥 캐릭터 이미지 매핑 (character_img 값에 따라 다른 이미지 선택)
   const characterImages = {
     1: man2, 
@@ -82,11 +86,15 @@ const Profile = () => {
         {/* 좌측: 캐릭터 이미지 */}
         <div className="character-section">
         <img src={characterImage} alt="캐릭터" className="character-img" />
+        <button>캐릭터 변경</button>
         </div>
 
         {/* 우측: 유저 정보 */}
         <div className="info-section">
-          <h2 className="title">{user.nickname}</h2>
+          <div className="title">
+          <button className="nickname-update-button">닉네임 변경</button>
+          <h2>{user.nickname}</h2>
+          </div>
 
           <div className="stats">
             <div className="stat-row">
@@ -112,7 +120,7 @@ const Profile = () => {
           </div>
 
           <div className="profile-button-container">
-            <button className="edit-button">회원 정보 수정</button>
+            <button className="edit-button" onClick={handleUpdate}>비밀 번호 변경</button>
             <button className="delete-button" onClick={handleDeleteAccount}>회원 탈퇴</button>
           </div>
         </div>
