@@ -1,16 +1,17 @@
 USE ssafy;
 
+-- 난이도 테이블 데이터 삽입 (먼저 실행)
+INSERT INTO difficulties (name) VALUES
+('EASY'),
+('NORMAL'),
+('HARD'),
+('CHALLENGE');
+
 -- 길드 테이블 데이터
 INSERT INTO guilds (name, description, current_members, created_at) VALUES
 ('Warriors', '전투를 즐기는 길드', 10, NOW()),
 ('Mystics', '마법을 연구하는 길드', 8, NOW()),
 ('Hunters', '사냥꾼들의 모임', 12, NOW());
-
--- 난이도 테이블 데이터
-INSERT INTO difficulties (name) VALUES
-('EASY'),
-('NORMAL'),
-('HARD');
 
 -- 캐릭터 테이블 데이터 삽입
 INSERT INTO characters (start_img, attack_img) VALUES
@@ -21,11 +22,11 @@ INSERT INTO characters (start_img, attack_img) VALUES
 ('/characters/char5_start.png', '/characters/char5_attack.png'),
 ('/characters/char6_start.png', '/characters/char6_attack.png');
 
--- 사용자 테이블 데이터
+-- 사용자 테이블 데이터 (max_diff 값을 difficulties의 ID 값으로 변경)
 INSERT INTO users (login_id, nickname, password, max_diff, character_img, guild_id, multi_win, multi_lose, multi_point, avg_accuracy, damage_sum, refresh_token) VALUES
-('user01', 'Knight', 'pass1234', 2, 1, 1, 10, 5, 1500, 85.5, 1000, 'token1'),
-('user02', 'Mage', 'pass5678', 3, 2, 2, 20, 8, 1800, 90.2, 1500, 'token2'),
-('user03', 'Archer', 'pass9876', 1, 3, NULL, 15, 7, 1600, 88.8, 1200, 'token3');
+('user01', 'Knight', 'pass1234', (SELECT id FROM difficulties WHERE name = 'NORMAL'), 1, 1, 10, 5, 1500, 85.5, 5000, 'token1'),
+('user02', 'Mage', 'pass5678', (SELECT id FROM difficulties WHERE name = 'HARD'), 2, 2, 20, 8, 1800, 90.2, 7000, 'token2'),
+('user03', 'Archer', 'pass9876', (SELECT id FROM difficulties WHERE name = 'EASY'), 3, NULL, 15, 7, 1600, 88.8, 6000, 'token3');
 
 -- 길드 사용자 테이블 데이터
 INSERT INTO guild_users (guild_id, user_id, joined_at, remaining_tickets, role) VALUES
@@ -35,15 +36,15 @@ INSERT INTO guild_users (guild_id, user_id, joined_at, remaining_tickets, role) 
 
 -- 몬스터 테이블 데이터 삽입
 INSERT INTO monsters (name, hp, damage, standing_img, attack_img) VALUES
-('easy1', 1000, 50, '/monsters/easy1_standing.png', '/monsters/easy1_attack.png'),
-('easy2', 1300, 70, '/monsters/easy2_standing.png', '/monsters/easy2_attack.png'),
-('easy3', 1500, 100, '/monsters/easy3_standing.png', '/monsters/easy3_attack.png');
+('easy1', 100, 50, '/monsters/easy1_standing.png', '/monsters/easy1_attack.png'),
+('easy2', 300, 70, '/monsters/easy2_standing.png', '/monsters/easy2_attack.png'),
+('easy3', 500, 100, '/monsters/easy3_standing.png', '/monsters/easy3_attack.png');
 
 -- 운동 유형 테이블 데이터
-INSERT INTO actions (type, path ,calorie) VALUES
-('Push-up', '/actions/push_up.gif',10),
-('Squat','/actions/squat.gif', 15),
-('Jumping Jack','/actions/jumping_jack.gif',8),
+INSERT INTO actions (type, path, calorie) VALUES
+('Push-up', '/actions/push_up.gif', 10),
+('Squat', '/actions/squat.gif', 15),
+('Jumping Jack', '/actions/jumping_jack.gif', 8),
 ('Lunges', '/actions/lunges.gif', 12),
 ('Plank', '/actions/plank.gif', 5),
 ('Burpees', '/actions/burpees.gif', 18),
@@ -51,4 +52,3 @@ INSERT INTO actions (type, path ,calorie) VALUES
 ('Sit-up', '/actions/sit_up.gif', 10),
 ('High Knees', '/actions/high_knees.gif', 16),
 ('Leg Raises', '/actions/leg_raises.gif', 9);
-

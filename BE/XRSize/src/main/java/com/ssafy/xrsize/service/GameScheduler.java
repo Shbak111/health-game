@@ -31,6 +31,11 @@ public class GameScheduler {
         }
 
         ScheduledFuture<?> scheduledTask = scheduledExecutorService.scheduleAtFixedRate(() -> {
+            // 플레이어가 강제종료 되거나 뭐 그러면 scheduled 종료
+            if(roomStatus == null || roomStatus.getPlayers().isEmpty()) {
+                gameService.getRooms().remove(roomId);
+                return;
+            }
             if (!"INGAME".equals(roomStatus.getStatus())) {
                 stopGameScheduler(roomId, roomStatus);
                 gameService.sendResult(roomId);
@@ -53,7 +58,7 @@ public class GameScheduler {
         // 제거
         ScheduledFuture<?> scheduledTask = roomSchedulers.remove(roomId);
         if (scheduledTask != null) {
-            scheduledTask.cancel(false); // 실행 중인 작업을 즉시 취소하지 않고 안전하게 종료
+            scheduledTask.cancel(true); // 실행 중인 작업을 즉시 취소하지 않고 안전하게 종료
         }
     }
 

@@ -34,7 +34,7 @@ public class GameService {
     private static final ConcurrentHashMap<String, Player> players = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, String> nicknameToSession = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, RoomStatus> rooms = new ConcurrentHashMap<>();
-    
+
     public ConcurrentHashMap<String, RoomStatus> getRooms() {
         return rooms;
     }
@@ -72,8 +72,48 @@ public class GameService {
             System.out.println("Removed player: " + player.getNickname());
         }
     }
+
+    // 강제 연결 종료 시 room에서 플레이어 삭제
+    public void removePlayerFromRooms(String sessionId) {
+
+        // players에서 sessionId로 플레이어 찾아오기
+        Player player = players.get(sessionId);
+        String nickname = player.getNickname();
+
+        if("WAIT".equals(player.getStatus())) return;
+
+        String roomId = player.getRoomId();
+        // 찾아온 player에서 참가 중 이었던 roomId를 찾아내서 해당 room에서 player 삭제
+        RoomStatus room = rooms.get(roomId);
+        room.getPlayers().remove(nickname);
+        System.out.println(roomId + " 방에서 " + nickname +" 유저 삭제");
+
+        // 플레이어를 삭제 했는데, room의 players가 비었으면 해당 방은 그냥 삭제
+        if(room.getPlayers().isEmpty()){
+            room.setStatus("RESULT");
+            rooms.remove(roomId);
+        }
+
+        System.out.println("삭제 후 rooms: " + rooms);
+    }
+
+    // 방 나가기
+    public void exitRoom(String roomId, String nickname) {
+        RoomStatus room = rooms.get(roomId);
+        Player player = room.getPlayers().get(nickname);
+        player.setRoomId(null);
+        player.setGrant(null);
+        player.setStatus("WAIT");
+        room.getPlayers().remove(nickname);
+
+        if(room.getPlayers().isEmpty()){
+            rooms.remove(roomId);
+        }
+
+        System.out.println("나간 후 방: " + rooms);
+    }
     
-    public void SoloGenerateAndjoin(String roomId, Player player) {
+    public void generateStageRoom(String roomId) {
         // 1.스테이지 모드 방 생성
         // 추후에 이거 생성할 때, 난이도 받아야 함.
         RoomStatus room = rooms.computeIfAbsent(roomId, id ->
@@ -84,10 +124,21 @@ public class GameService {
                         .type("STAGE")
                         .difficulty(1)
                         .build());
-        // 2. 해당 방에 플레이어 추가
-        room.getPlayers().put(player.getNickname(), player);
-        // 3. rooms에 추가
+        // 2. rooms에 추가
         rooms.put(roomId, room);
+    }
+
+    // 방에 참가
+    public void joinRoom(String roomId, Player player) {
+        RoomStatus room = rooms.get(roomId);
+        // 1. 플레이어가 해당 방에 참가 했음을 알려주기 위해서 roomId set
+        player.setRoomId(roomId);
+        // 2. 플레이어가 방에 참가 했으므로 player의 status 변경
+        player.setStatus("UNREADY");
+        // 3. 해당 방에 플레이어 추가
+        room.getPlayers().put(player.getNickname(), player);
+
+        System.out.println("참가한 유저: " + player);
     }
 
     // 게임 시작 세팅값으로 세팅 해주는 함수
@@ -109,6 +160,9 @@ public class GameService {
 
         // plater 초기 공/방 상태 설정
         for(Player player: players.values()) {
+            // 플레이어가 게임 시작 상태가 됨
+            player.setStatus("INGAME");
+
             if("MANAGER".equals(player.getGrant())){
                 player.setType("ATTACK");
             } else {
@@ -196,9 +250,6 @@ public class GameService {
                 // 공격력만큼 hp 감소
                 currentMonster.setHp(currentMonster.getHp() - (acc * 5));
 
-                // 현재는 1번 몬스터의 hp가 0 이하가되면 바로 게임이 끝남.
-                // 추가적으로 3번 몬스터까지 확장해야 함.
-                // 생각) roomStatus에 face를 넣고 face가 3인지 아닌지를 넣으면 될듯?
                 if(currentMonster.getHp() <= 0) {
                     currentMonster.setHp(0);
 
@@ -218,6 +269,13 @@ public class GameService {
 
         // 게임 종료 후, 결과 화면상태로 바꿔주기 위해서 RESULT로 status를 업데이트 해줌.
         roomStatus.setStatus("RESULT");
+
+        /**
+         * scheduler나 어디서 이 endGame이 불리는 경우 어차피 유저가
+         * result 화면에서 대기화면으로 이동하면서 exitRoom 메서드를 실행 시킬 것이기 때문에
+         * 모든 유저가 exitRoom을 발생 시키고 나면 알아서 room은 삭제 됨.
+         * 즉, 여기에 추가적인 room 제거 로직을 추가할 필요는 없음.
+         */
     }
 
     // 게임 종료 후 결과 리턴
