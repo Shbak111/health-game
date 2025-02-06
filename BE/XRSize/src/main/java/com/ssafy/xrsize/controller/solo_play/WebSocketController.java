@@ -161,7 +161,7 @@ public class WebSocketController {
         gameService.joinRoom(roomId, player);
 
         Map<String, Object> response = new HashMap<>();
-        response.put("status", gameService.getRooms().get(roomId));
+        response.put("status", gameService.findRoom(roomId));
         simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
 
         return ResponseEntity.ok(roomId + " challenge join success");
