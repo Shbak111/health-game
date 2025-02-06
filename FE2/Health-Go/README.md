@@ -157,12 +157,12 @@ $ npm install PropTypes
 ### ProtectedRoute.jsx 생성
 - 로그인 하지 않은 채로 다른 페이지로 갈 수 없도록 해줌
 - main.jsx에서 router 지정해줄 때 아래와 같이 지정해주면 됨(다른 페이지로 이동할 때 로그인 페이지로 바로 이동)
-```jsx
-  {
-    path:'/main',   // 메인 페이지
-    element: <ProtectedRoute element={<MainPage />} />
-  },
-```
+  ```jsx
+    {
+      path:'/main',   // 메인 페이지
+      element: <ProtectedRoute element={<MainPage />} />
+    },
+  ```
 
 # 2025/02/04 변경사항 <이원재>
 ### 회원 정보 수정 페이지 구현 중
@@ -181,3 +181,16 @@ $ npm install PropTypes
 
 ### 해야할 것
 - 비밀번호 변경은 많이 미흡해서 내일 해야함...
+
+
+# 2025/02/06 변경사항 <이원재>
+### isAuthenticated 초기화 문제
+- 새로고침을 누를 때마다 isAuthencticated가 false로 바뀌는 문제 해결
+- authSlice.js의 initialState에 있는 isAuthenticated을 아래와 같이 수정
+  ```javascript
+  isAuthenticated: localStorage.getItem("token") ? true : false,
+  ```
+- 메인 페이지에서 로그아웃, 회원 정보 조회, 수정 모두 이상 없음
+
+### 애니메이션 연습용 게임 화면 페이지 제작
+- 피그마에 있는 게임 화면 기준으로 제작 중
