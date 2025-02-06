@@ -153,7 +153,7 @@ public class GameService {
     }
 
 
-    public void generateStageRoom(String roomId) {
+    public void generateStageRoom(String roomId, String type, int difficulty) {
         // 1.스테이지 모드 방 생성
         // 추후에 이거 생성할 때, 난이도 받아야 함.
         RoomStatus room = rooms.computeIfAbsent(roomId, id ->
@@ -162,8 +162,8 @@ public class GameService {
                         .actionTime(30)
                         .status("WAIT")
                         // 난이도가 4인 경우 챌린지 모드
-                        .type("STAGE")
-                        .difficulty(4)
+                        .type(type)
+                        .difficulty(difficulty)
                         .build());
         
         // 2. rooms에 추가
