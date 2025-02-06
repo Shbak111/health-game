@@ -2,6 +2,7 @@ package com.ssafy.xrsize.controller.solo_play;
 
 import com.ssafy.xrsize.dto.solo_play.Player;
 import com.ssafy.xrsize.dto.solo_play.RoomStatus;
+import com.ssafy.xrsize.exception.XRSizeErrorCode;
 import com.ssafy.xrsize.service.GameScheduler;
 import com.ssafy.xrsize.service.solo_play.MonsterService;
 import com.ssafy.xrsize.service.solo_play.GameService;
@@ -71,11 +72,6 @@ public class WebSocketController {
         // 대기하면서 플레이어를 검색
         Player player = gameService.getPlayerByNickname(nickname);
 
-        if (player == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Player not found. Please try again.");
-        }
-
         System.out.println("try join game: " + roomId + " nickname: " + nickname);
         System.out.println(player);
 
@@ -89,7 +85,8 @@ public class WebSocketController {
         // 방에 참가 한 후
         Map<String, Object> response = new HashMap<>();
         // 참가자 등 최소한의 정보를 가진 roomStatus 업데이트
-        response.put("status", gameService.getRooms().get(roomId));
+        RoomStatus room = gameService.findRoom(roomId);
+        response.put("status", room);
         // 클라이언트로 메시지 전송
         simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
 
@@ -106,7 +103,7 @@ public class WebSocketController {
 
         Map<String, Object> response = new HashMap<>();
         try {
-            response.put("status", gameService.getRooms().get(roomId));
+            response.put("status", gameService.findRoom(roomId));
         } catch (Exception e) {
             System.out.println("이미 존재하지 않는 방입니다.");
         }
@@ -136,7 +133,7 @@ public class WebSocketController {
         String nickname = (String) request.get("nickname");
         int acc = (int) request.get("accuracy");
 
-        RoomStatus roomStatus = gameService.getRooms().get(roomId);
+        RoomStatus roomStatus = gameService.findRoom(roomId);
         Player player = roomStatus.getPlayers().get(nickname);
         player.setAccuracy(acc);
     }

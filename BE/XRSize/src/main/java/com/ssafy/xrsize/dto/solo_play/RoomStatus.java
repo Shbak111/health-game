@@ -36,6 +36,9 @@ public class RoomStatus {
     // 스테이지 모드의 경우 현재 몬스터 페이즈 0,1,2 => json에서 list에서 가져다 쓰려면 0,1,2 여야 함.
     @Builder.Default
     private int face = 0;
+    // 현재 턴 수
+    @Builder.Default
+    private int turn = 1;
 
     // 챌린지 모드일 경우 제한시간 (10분 = 600초)
     private static final int CHALLENGE_TIME_LIMIT = 600;
@@ -55,7 +58,7 @@ public class RoomStatus {
                 ", type='" + type + '\'' +
                 ", difficulty=" + difficulty +
                 ", face=" + face +
-                ", remainingTime=" + remainingTime +
+                ", turn=" + turn +
                 '}';
     }
 }

@@ -3,6 +3,9 @@ FROM python:3.10-slim
 # 작업 디렉토리 설정
 WORKDIR /app
 
+# PYTHONPATH 설정 추가
+ENV PYTHONPATH=/app
+
 # 시스템 의존성 설치 및 정리
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1-mesa-glx \
@@ -20,10 +23,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt /app/
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 소스 코드와 데이터 파일 복사
-COPY src/ /app/src/
-COPY ./data/truth_values/ /app/data/truth_values/
-
+# 전체 프로젝트 복사
+COPY . /app/
 
 # Healthcheck 추가
 HEALTHCHECK --interval=30s --timeout=3s \
@@ -33,4 +34,4 @@ HEALTHCHECK --interval=30s --timeout=3s \
 EXPOSE 8000
 
 # FastAPI 애플리케이션 실행
-CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "src.ref_0204_sendToFrontEndWithFastAPI:app", "--host", "0.0.0.0", "--port", "8000"]
