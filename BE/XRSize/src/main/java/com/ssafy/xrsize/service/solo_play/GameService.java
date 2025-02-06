@@ -162,8 +162,8 @@ public class GameService {
                         .actionTime(30)
                         .status("WAIT")
                         // 난이도가 4인 경우 챌린지 모드
-                        // .type(difficulty == 4 ? "CHALLENGE" : "STAGE")
-                        .difficulty(1)
+                        .type("STAGE")
+                        .difficulty(4)
                         .build());
         
         // 2. rooms에 추가
