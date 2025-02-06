@@ -331,30 +331,4 @@ public class GameService {
             }
         }
     }
-
-    // 챌린지 모드용 데미지 계산 (방어 없이 공격만)
-    public void calculateChallengeModeDamage(String roomId) {
-        RoomStatus roomStatus = rooms.get(roomId);
-        Monster currentMonster = roomStatus.getMonster().get(0);
-
-        for (Player player : roomStatus.getPlayers().values()) {
-            int acc = player.getAccuracy();
-            
-            // 60% 이상일 때만 데미지 적용
-            if (acc >= 60) {
-                player.setSuccess(true);
-                int damage = acc * 6; // 데미지 계산
-                player.setDamage(damage);
-                currentMonster.setHp(currentMonster.getHp() - damage);
-
-                if (currentMonster.getHp() <= 0) {
-                    currentMonster.setHp(0);
-                    this.endGame(roomId);
-                }
-            } else {
-                player.setSuccess(false);
-                player.setDamage(0);
-            }
-        }
-    }
 }
