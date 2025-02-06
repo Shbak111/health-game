@@ -68,6 +68,8 @@ public class WebSocketController {
     public ResponseEntity<?> joinGame(Map<String, Object> request) {
         String roomId = (String) request.get("roomid");
         String nickname = (String) request.get("nickname");
+        int difficulty = (int) request.get("difficulty");
+        String type = (String) request.get("type");
 
         // 대기하면서 플레이어를 검색
         Player player = gameService.getPlayerByNickname(nickname);
@@ -78,7 +80,7 @@ public class WebSocketController {
         // 싱글 플레이 기준 방 생성자는 항상 MANAGER 임
         player.setGrant("MANAGER");
         // 방 생성
-        gameService.generateStageRoom(roomId);
+        gameService.generateStageRoom(roomId, type, difficulty);
         // 방 참가
         gameService.joinRoom(roomId, player);
 
@@ -143,28 +145,6 @@ public class WebSocketController {
     public void endGame(@DestinationVariable String roomId) {
         // result로 업데이트
         gameService.endGame(roomId);
-    }
-
-    // 챌린지 모드 참가
-    @MessageMapping("/game/challenge/generate")
-    public ResponseEntity<?> generateChallengeGame(Map<String, Object> request) {
-        String roomId = (String) request.get("roomid");
-        String nickname = (String) request.get("nickname");
-        
-        Player player = gameService.getPlayerByNickname(nickname);
-        player.setType("ATTACK"); // 챌린지 모드는 항상 공격
-        player.setGrant("MANAGER");
-        
-        // 챌린지 방 생성
-        //지금 챌린지 방을 따로 생성할지 그냥 스테이지에서 생성한걸 따라갈지 ?
-        gameService.generateStageRoom(roomId);
-        gameService.joinRoom(roomId, player);
-
-        Map<String, Object> response = new HashMap<>();
-        response.put("status", gameService.findRoom(roomId));
-        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
-
-        return ResponseEntity.ok(roomId + " challenge join success");
     }
 
 }
