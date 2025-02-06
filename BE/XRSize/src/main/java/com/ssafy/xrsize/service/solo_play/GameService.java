@@ -245,7 +245,7 @@ public class GameService {
     public void calculateDamage(String roomId) {
         RoomStatus roomStatus = findRoom(roomId);
         int face = roomStatus.getFace();
-
+        
         for (Player player : roomStatus.getPlayers().values()) {
             int acc = player.getAccuracy();
             List<Monster> monster = roomStatus.getMonster();
