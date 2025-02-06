@@ -71,6 +71,7 @@ const WebSocketComponent = () => {
           roomid: roomId,
           nickname: "user1",
           difficulty: 1,
+          type: "STAGE",
         }),
       });
       console.log(`Published to /game/solo/join with roomId: ${roomId}`);
@@ -135,17 +136,6 @@ const WebSocketComponent = () => {
       }
     };
   }, []);
-
-  const onEndClick = () => {
-    stompClientRef.current.publish({
-      destination: `/game/solo/${roomId}/end`,
-      body: JSON.stringify({}),
-    });
-
-    if (accuracyIntervalRef.current) {
-      clearInterval(accuracyIntervalRef.current);
-    }
-  };
 
   const onExitRoom = () => {
     stompClientRef.current.publish({
