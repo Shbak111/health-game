@@ -12,7 +12,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserRankingDTO {
-    private Long userId;
+    private int userId;
     private String nickname;
     private int multiWin;
     private int ranking;

@@ -29,8 +29,9 @@ public class User extends BaseTimeEntity implements Serializable {
     @Column(nullable = false, unique = true)
     private String nickname; // 닉네임
 
-    @Column(name = "max_diff")
-    private Integer maxDiff; // 최대 난이도
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "max_diff")
+    private Difficulty maxDiff;
 
     @Column(name = "character_img", nullable = false)
     private Integer characterImg; // 캐릭터 이미지

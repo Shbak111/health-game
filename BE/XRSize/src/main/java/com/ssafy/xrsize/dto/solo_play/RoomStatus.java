@@ -39,6 +39,7 @@ public class RoomStatus {
     // 현재 턴 수
     @Builder.Default
     private int turn = 1;
+    
 
     @Override
     public String toString() {

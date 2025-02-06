@@ -12,9 +12,10 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class DamageRankingDTO {
-    private Long userId;
+    private int userId;
     private String nickname;
-    private Float totalDamage;
+    private float totalDamage;
     private int ranking;
 }
+
 

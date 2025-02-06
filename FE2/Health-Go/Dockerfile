@@ -1,32 +1,24 @@
-# 1. 빌드 단계
 FROM node:18 AS build
 
-# 작업 디렉토리 설정
 WORKDIR /app
 
-# package.json 및 package-lock.json 파일 복사
 COPY package.json package-lock.json ./
-
-# 의존성 설치
 RUN npm install
 
-# 소스 코드 복사
 COPY . ./
-
-# Vite 앱 빌드
 RUN npm run build
 
 # 2. 프로덕션 단계
-FROM node:18-slim
+FROM nginx:alpine
 
-# 작업 디렉토리 설정
-WORKDIR /app
+# Nginx 설정 파일 복사 (필요한 경우)
+COPY nginx.conf /etc/nginx/nginx.conf
 
-# 빌드된 파일을 복사
-COPY --from=build /app/dist /app/dist
+# 빌드 결과물을 Nginx의 기본 서브 디렉토리로 복사
+COPY --from=build /app/dist /usr/share/nginx/html
 
-# 3000 포트 열기
-EXPOSE 3000
+# 80 포트 노출
+EXPOSE 80
 
-# Vite 서버 실행
-CMD ["npm", "run", "preview", "--host", "0.0.0.0", "--port", "3000"]
+# Nginx 실행
+CMD ["nginx", "-g", "daemon off;"]

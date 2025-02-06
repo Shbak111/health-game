@@ -36,6 +36,9 @@ class ExercisePhaseAnalyzer:
             min_tracking_confidence=0.5
         )
         
+        #멀티스레드
+        cv2.setNumThreads(4)
+
         current_dir = os.path.dirname(os.path.abspath(__file__))
         parent_dir = os.path.dirname(current_dir)
         template_path = os.path.join(parent_dir, 'data', 'truth_values', 'exercise_templates_prev_one.json')
@@ -173,10 +176,14 @@ class ExercisePhaseAnalyzer:
 # FastAPI 앱 생성
 app = FastAPI()
 
+@app.get("/health")
+def health_check():
+    return {"status": "OK"}
+
 # CORS 설정
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],  # React 앱의 주소
+    allow_origins=["http://localhost:5173"],  # React 앱의 주소
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

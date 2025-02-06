@@ -1,7 +1,7 @@
 version: '3'
 
 services:
-  frontend:
+ frontend:
     image: airdex/frontend:latest
     container_name: xrsize-frontend
     ports:
@@ -10,7 +10,7 @@ services:
       - backend
       - ml-server
     networks:
-      - frontend-networkd
+      - frontend-network
       - backend-network
     restart: unless-stopped
     deploy:
@@ -20,74 +20,74 @@ services:
           memory: 1G
     security_opt:
       - no-new-privileges:true
-    read_only: true
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock # 이 부분은 보안상 민감할 수 있으므로 확인 필요
-
-  backend:
-    image: airdex/backend:latest
-    container_name: xrsize-backend
-    ports:
-      - "127.0.0.1:8080:8080"
-    environment:
-      - SERVER_PORT=8080
-      - SPRING_PROFILES_ACTIVE=prod
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/ssafy
-    env_file:
-      - ./backend/.env
-    networks:
-      - backend-network
-      - db-network
-    restart: unless-stopped
-    deploy:
-      resources:
-        limits:
-          cpus: '1'
-          memory: 4G
-    security_opt:
-      - no-new-privileges:true
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    depends_on:
-      - mysql
-
-  ml-server:
-    image: airdex/ml-server:latest
-    container_name: xrsize-ml-server
-    ports:
-      - "127.0.0.1:8000:8000"
-    environment:
-      - PORT=8000
-      - MODEL_PATH=/app/models
-      - MAX_CONNECTIONS=10
-    env_file:
-      - ./ml-server/.env
-    deploy:
-      resources:
-        limits:
-          cpus: '2.5'
-          memory: 8G
-        reservations:
-          cpus: '1'
-          memory: 4G
-    networks:
-      - backend-network
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
+    # read_only: true 제거
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
 
-  mysql:
+ backend:
+   image: airdex/backend:latest
+   container_name: xrsize-backend
+   ports:
+     - "8080:8080"  # localhost 바인딩 제거
+   environment:
+     - SERVER_PORT=8080
+     - SPRING_PROFILES_ACTIVE=prod
+     - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/ssafy
+   env_file:
+     - ./backend/.env
+   networks:
+     - backend-network
+     - db-network
+   restart: unless-stopped
+   deploy:
+     resources:
+       limits:
+         cpus: '1'
+         memory: 4G
+   security_opt:
+     - no-new-privileges:true
+   volumes:
+     - /var/run/docker.sock:/var/run/docker.sock
+   depends_on:
+     - mysql
+
+ ml-server:
+   image: airdex/ml-server:latest
+   container_name: xrsize-ml-server
+   ports:
+     - "8000:8000"  # localhost 바인딩 제거
+   environment:
+     - PORT=8000
+     - MODEL_PATH=/app/models
+     - MAX_CONNECTIONS=10
+   env_file:
+     - ./ml-server/.env
+   deploy:
+     resources:
+       limits:
+         cpus: '2.5'
+         memory: 8G
+       reservations:
+         cpus: '1'
+         memory: 4G
+   networks:
+     - backend-network
+   restart: unless-stopped
+   security_opt:
+     - no-new-privileges:true
+   volumes:
+     - /var/run/docker.sock:/var/run/docker.sock
+
+ mysql:
     image: mysql:8.0
     container_name: xrsize-mysql
     ports:
-      - "127.0.0.1:3306:3306"
+      - "3306:3306"  # localhost 바인딩 제거
     environment:
-      - MYSQL_DATABASE=ssafy
-      - MYSQL_USER=ssafy
-      - MYSQL_PASSWORD=ssafyssafy
-      - MYSQL_ROOT_PASSWORD=ssafyssafy
+      - MYSQL_DATABASE=${MYSQL_DATABASE}  # .env에서 가져오기
+      - MYSQL_USER=${MYSQL_USER}          # .env에서 가져오기
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}  # .env에서 가져오기
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}  # .env에서 가져오기
     volumes:
       - mysql_data:/var/lib/mysql
       - ./mysql/init:/docker-entrypoint-initdb.d
@@ -108,17 +108,9 @@ services:
       timeout: 5s
       retries: 5
 
-# 네트워크 정의 (중복 제거)
-networks:
-  frontend-network:
-    driver: bridge
-  backend-network:
-    driver: bridge
-    internal: true
-  db-network:
-    driver: bridge
-    internal: true
-
-# 볼륨 정의
 volumes:
   mysql_data:
+
+networks:
+  db-network:
+    driver: bridge

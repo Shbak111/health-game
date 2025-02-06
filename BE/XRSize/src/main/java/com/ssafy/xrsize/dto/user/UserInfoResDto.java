@@ -13,13 +13,15 @@ public class UserInfoResDto {
     private String loginId;
     private String nickname;
     private Integer characterImg;
-    private Integer maxDiff;
+    private String maxDiff;
+    private String characterAttackImgUrl;
     private Integer guildId;
     private String guildName;
     private Integer multiWin;
     private Integer multiLose;
     private Integer multiPoint;
     private Float avgAccuracy;
+    private Float damageSum;
     
     public static UserInfoResDto from(User user) {
         return UserInfoResDto.builder()
@@ -27,13 +29,14 @@ public class UserInfoResDto {
                 .loginId(user.getLoginId())
                 .nickname(user.getNickname())
                 .characterImg(user.getCharacterImg())
-                .maxDiff(user.getMaxDiff())
+                .maxDiff(user.getMaxDiff().getName())
                 .guildId(user.getGuild() != null ? user.getGuild().getId() : null)
                 .guildName(user.getGuild() != null ? user.getGuild().getName() : null)
                 .multiWin(user.getMultiWin())
                 .multiLose(user.getMultiLose())
                 .multiPoint(user.getMultiPoint())
                 .avgAccuracy(user.getAvgAccuracy())
+                .damageSum(user.getDamageSum())
                 .build();
     }
 } 
