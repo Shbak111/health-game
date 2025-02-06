@@ -173,7 +173,9 @@ const Signup = () => {
   
   return (
     <div className="signup-container">
-      <BackButton />
+      <BackButton 
+        locate="login"
+      />
       <div className="signup-box">
         <div className="signup-header">
           <img
