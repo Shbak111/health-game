@@ -25,6 +25,82 @@ body {
   background-size: cover;
 }
 
+/* 운동 가이드 모달 */
+.exercise-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 700px;
+  background: rgba(0, 0, 0, 0.85);
+  color: white;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  text-align: center;
+}
+
+.exercise-modal h1 {
+  font-size: 28px;
+  margin-bottom: 15px;
+}
+
+.exercise-modal ul {
+  text-align: left;
+  padding: 0;
+}
+
+.exercise-modal ul li {
+  list-style: none;
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+/* 운동 예시 및 사용자 화면 */
+.exercise-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 15px;
+}
+
+.exercise-preview,
+.exercise-example {
+  width: 48%;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.exercise-preview img,
+.exercise-example img {
+  width: 100%;
+  border-radius: 5px;
+}
+
+.exercise-preview p,
+.exercise-example p {
+  font-size: 16px;
+  margin-top: 8px;
+}
+
+/* 게임 시작 버튼 */
+.game-start-button {
+  margin-top: 20px;
+  padding: 10px 20px;
+  font-size: 18px;
+  background: #ffcc00;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.game-start-button:hover {
+  background: #ff9900;
+}
+
 /* 체력 바 */
 .game-status {
   display: flex;
@@ -56,10 +132,29 @@ body {
   background: red;
 }
 
-.timer {
-  font-size: 1.5rem;
+/* 공격/방어 턴 표시 */
+.turn-indicator {
+  font-size: 22px;
   font-weight: bold;
+  margin-top: 10px;
+}
+
+.turn-indicator.attack {
+  color: red;
+}
+
+.turn-indicator.defense {
+  color: blue;
+}
+
+/* 타이머 */
+.timer {
+  margin-top: 15px;
+  font-size: 18px;
   color: white;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 8px 12px;
+  border-radius: 5px;
 }
 
 /* 배틀 장면 */

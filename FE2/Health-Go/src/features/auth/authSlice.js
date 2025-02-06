@@ -53,7 +53,7 @@ export const loginUser = createAsyncThunk(
   async (credentials, thunkAPI) => {
     try {
       const response = await login(credentials, { withCredentials: true }); // ✅ credentials 전달
-      console.log("🔥 서버 응답 데이터:", response);
+      console.log("🔥 서버 응답 데이터aa:", response);
 
       // ✅ 토큰 저장
       localStorage.setItem("token", response.accessToken);
