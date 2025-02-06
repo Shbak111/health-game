@@ -147,4 +147,69 @@ public class WebSocketController {
         gameService.endGame(roomId);
     }
 
+    // 민우 코딩 추가
+
+    // 솔로 챌린지 시작
+    @MessageMapping("/game/solo_challenge/join")
+    public ResponseEntity<?> joinChallengeGame(Map<String, Object> request) {
+        String roomId = (String) request.get("roomid");
+        String nickname = (String) request.get("nickname");
+        int difficulty = (int) request.get("difficulty");
+        String type = (String) request.get("type");
+
+        // 대기하면서 플레이어를 검색
+        Player player = gameService.getPlayerByNickname(nickname);
+
+        System.out.println("try join challenge game: " + roomId + " nickname: " + nickname);
+        System.out.println(player);
+
+        // 싱글 플레이 기준 방 생성자는 항상 MANAGER 임
+        player.setGrant("MANAGER");
+        // 챌린지 모드용 방 생성 (공격 전용)
+        gameService.generateStageRoom(roomId, type, difficulty);
+        // 방 참가
+        gameService.joinRoom(roomId, player);
+
+        // 방에 참가 한 후
+        Map<String, Object> response = new HashMap<>();
+        // 참가자 등 최소한의 정보를 가진 roomStatus 업데이트
+        RoomStatus room = gameService.findRoom(roomId);
+        response.put("status", room);
+        // 클라이언트로 메시지 전송
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+
+        return ResponseEntity.ok(roomId + " join success");
+    }
+
+    // 솔로 챌린지 게임 시작
+    @MessageMapping("/game/solo_challenge/start_game")
+    public void startChallengeGame(Map<String, Object> request) {
+        String roomId = (String) request.get("roomid");
+
+            // 게임을 시작하기 위한 초기 게임값으로 세팅
+            gameService.SetFirstType(roomId);
+            // 게임 스케쥴링 시작
+            gameScheduler.startGameScheduler(roomId);
+    
+            simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", "game start");
+        }
+    
+    // 솔로 챌린지 정확도 수신
+    @MessageMapping("/game/solo_challenge/{roomId}/acc")
+    public void listenChallengeAccuracy(@DestinationVariable String roomId, Map<String, Object> request) {
+        String nickname = (String) request.get("nickname");
+        int acc = (int) request.get("accuracy");
+
+        RoomStatus roomStatus = gameService.findRoom(roomId);
+        Player player = roomStatus.getPlayers().get(nickname);
+        player.setAccuracy(acc);
+    }
+
+    // 솔로 챌린지 게임 끝내기
+    @MessageMapping("/game/solo_challenge/{roomId}/end")
+    public void endChallengeGame(@DestinationVariable String roomId) {
+        // result로 업데이트
+        gameService.endGame(roomId);
+    }
+
 }
