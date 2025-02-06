@@ -154,7 +154,7 @@
 
 
 /* 닉네임 변경 모달 */
-.modal-overlay {
+.nickname-modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
@@ -169,40 +169,42 @@
 .nickname-container {
   display: flex;
   gap: 10px;
+  justify-content: space-around;
   align-items: center;
+  margin-top: 8%;
+  margin-bottom: 8%;
 }
 
-.modal {
+.nickname-modal {
   background: white;
   padding: 20px;
+  width: 30%;
   border-radius: 10px;
   text-align: center;
-  width: 300px;
   box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
 }
 
-.modal h2 {
+.nickname-modal h2 {
   font-family: "BinggraeBold";
   font-size: 1.8rem;
   margin-bottom: 15px;
 }
 
 .nickname-input {
-  width: 90%;
+  width: 75%;
   padding: 10px;
   border: 2px solid #ddd;
   border-radius: 5px;
   font-size: 1.2rem;
-  margin-bottom: 15px;
 }
 
-.modal-buttons {
+.nickname-modal-buttons {
   display: flex;
   justify-content: space-between;
   gap: 10px;
 }
 
-.modal-confirm, .modal-cancel {
+.nickname-modal-confirm, .nickname-modal-cancel {
   width: 45%;
   padding: 10px;
   border: none;
@@ -212,12 +214,12 @@
   cursor: pointer;
 }
 
-.modal-confirm {
+.nickname-modal-confirm {
   background: green;
   color: white;
 }
 
-.modal-cancel {
+.nickname-modal-cancel {
   background: red;
   color: white;
 }
