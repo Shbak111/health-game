@@ -12,7 +12,6 @@ import logoutIcon from '../../assets/images/logouticon.png';
 import muteIcon from '../../assets/images/muteicon.png';
 import loudIcon from '../../assets/images/loudicon.png';
 
-
 // 더미 데이터 사용법
 // import dummy from '../../assets/data/dummy.json';
 // const users = dummy.users;
@@ -24,7 +23,6 @@ const MainPage = () => {
   const auth = useSelector((state) => state.auth); // ✅ 로그인 상태 확인
 
   const [isVolumeModalOpen, setIsVolumeModalOpen] = useState(false);
-
   const [volume, setVolume] = useState(50);  // 기본 음량 50%
 
 

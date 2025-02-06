@@ -70,6 +70,7 @@ const WebSocketComponent = () => {
         body: JSON.stringify({
           roomid: roomId,
           nickname: "user1",
+          difficulty: 1,
         }),
       });
       console.log(`Published to /game/solo/join with roomId: ${roomId}`);
