@@ -93,4 +93,47 @@ public class GameScheduler {
         simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
         System.out.println("Broadcasting time for Room " + roomId + ": " + roomStatus);
     }
+
+    // ✅ 특정 roomId의 게임을 일시정지
+    public void pauseGameScheduler(String roomId) {
+        RoomStatus roomStatus = gameService.findRoom(roomId);
+        if (roomStatus == null) return;
+
+        // 게임 상태를 "PAUSED"로 변경
+        roomStatus.setStatus("PAUSED");
+
+        // 현재 실행 중인 스케줄러 중단
+        ScheduledFuture<?> scheduledTask = roomSchedulers.remove(roomId);
+        if (scheduledTask != null) {
+            scheduledTask.cancel(false); // 현재 실행 중인 작업을 즉시 취소하지 않고 안전하게 종료
+        }
+
+        // 클라이언트에게 상태 업데이트 전송
+        Map<String, Object> response = new HashMap<>();
+        response.put("paused", roomStatus);
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+
+        System.out.println("Game Paused for Room " + roomId);
+    }
+
+    // ✅ 특정 roomId의 게임을 다시 시작
+    public void resumeGameScheduler(String roomId) {
+        RoomStatus roomStatus = gameService.findRoom(roomId);
+        if (roomStatus == null) return;
+
+        // "PAUSED" 상태가 아니라면 재개할 필요 없음
+        if (!"PAUSED".equals(roomStatus.getStatus())) return;
+
+        // 게임 상태를 다시 "INGAME"으로 변경
+        roomStatus.setStatus("INGAME");
+
+        // 클라이언트에게 상태 업데이트 전송
+        Map<String, Object> response = new HashMap<>();
+        response.put("resume", roomStatus);
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+
+        // 스케줄러 다시 실행
+        startGameScheduler(roomId);
+        System.out.println("Game Resumed for Room " + roomId);
+    }
 }

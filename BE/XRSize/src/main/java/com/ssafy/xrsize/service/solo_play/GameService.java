@@ -1,6 +1,5 @@
 package com.ssafy.xrsize.service.solo_play;
 
-import com.ssafy.xrsize.config.CustomWebSocketHandler;
 import com.ssafy.xrsize.dto.solo_play.Monster;
 import com.ssafy.xrsize.dto.solo_play.Player;
 import com.ssafy.xrsize.dto.solo_play.RoomStatus;
@@ -10,13 +9,10 @@ import com.ssafy.xrsize.entity.game.StageLogEntity;
 import com.ssafy.xrsize.exception.XRSizeCustomException;
 import com.ssafy.xrsize.exception.XRSizeErrorCode;
 import com.ssafy.xrsize.repository.GameRepository;
-import com.ssafy.xrsize.service.GameScheduler;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.web.socket.WebSocketHandler;
-import org.springframework.web.socket.WebSocketSession;
 
 import java.security.SecureRandom;
 import java.util.HashMap;
@@ -33,7 +29,6 @@ public class GameService {
     private final StageLogService stageLogService;
     private final ActionService actionService;
     private final SimpMessagingTemplate simpMessagingTemplate;
-    private final CustomWebSocketHandler customWebSocketHandler;
     private static final SecureRandom secureRandom = new SecureRandom();
 
     // 지금 이 부분을 생성자 주입으로 바꿔야 할지 고민 중.
@@ -63,7 +58,6 @@ public class GameService {
         if (oldSessionId != null) {
             players.remove(oldSessionId);  // 기존 플레이어 삭제
             nicknameToSession.remove(nickname);  // 기존 닉네임-세션 매핑 삭제
-            customWebSocketHandler.disconnectSession(sessionId);
             System.out.println("기존 세션 연결 해제: " + oldSessionId);
         }
 
