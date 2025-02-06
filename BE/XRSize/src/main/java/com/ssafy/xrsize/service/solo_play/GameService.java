@@ -161,11 +161,9 @@ public class GameService {
                         .roomId(id)
                         .actionTime(30)
                         .status("WAIT")
-                        // 난이도가 4인 경우 챌린지 모드
                         .type("STAGE")
-                        .difficulty(4)
+                        .difficulty(1)
                         .build());
-        
         // 2. rooms에 추가
         rooms.put(roomId, room);
     }
@@ -247,7 +245,7 @@ public class GameService {
     public void calculateDamage(String roomId) {
         RoomStatus roomStatus = findRoom(roomId);
         int face = roomStatus.getFace();
-
+        
         for (Player player : roomStatus.getPlayers().values()) {
             int acc = player.getAccuracy();
             List<Monster> monster = roomStatus.getMonster();
@@ -328,32 +326,6 @@ public class GameService {
             } catch (Exception e) {
                 System.out.println("player log 생성 중 에러발생: " + player);
                 throw new XRSizeCustomException(XRSizeErrorCode.INTERNAL_SERVER_ERROR);
-            }
-        }
-    }
-
-    // 챌린지 모드용 데미지 계산 (방어 없이 공격만)
-    public void calculateChallengeModeDamage(String roomId) {
-        RoomStatus roomStatus = rooms.get(roomId);
-        Monster currentMonster = roomStatus.getMonster().get(0);
-
-        for (Player player : roomStatus.getPlayers().values()) {
-            int acc = player.getAccuracy();
-            
-            // 60% 이상일 때만 데미지 적용
-            if (acc >= 60) {
-                player.setSuccess(true);
-                int damage = acc * 6; // 데미지 계산
-                player.setDamage(damage);
-                currentMonster.setHp(currentMonster.getHp() - damage);
-
-                if (currentMonster.getHp() <= 0) {
-                    currentMonster.setHp(0);
-                    this.endGame(roomId);
-                }
-            } else {
-                player.setSuccess(false);
-                player.setDamage(0);
             }
         }
     }
