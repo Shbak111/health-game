@@ -4,7 +4,9 @@ import BackButton from '../../../commons/button/BackButton';
 const ChallengeMode = () => {
   return (
     <div className="ChallengeMode">
-      <BackButton />
+      <BackButton
+        locate="single"
+      />
       <h1>ChallengeMode</h1>
     </div>
   )

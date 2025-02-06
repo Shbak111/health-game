@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import axios from "axios";
+import BackButton from "../../../commons/button/BackButton";
 
 const SinglePlayMode = () => {
   const navigate = useNavigate();
@@ -48,7 +49,9 @@ const SinglePlayMode = () => {
 
   return (
     <div className="singleplay-container">
-      <button className="back-button" onClick={() => navigate(-1)}>⟲</button>
+      <BackButton
+        locate="main"
+      />
 
       <div className="mode-selection">
         {/* 스테이지 모드 카드 */}

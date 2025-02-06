@@ -107,7 +107,9 @@ useEffect(() => {
 
   return (
     <div className="singlegameplay-container">
-      <WhiteBackButton />
+      <WhiteBackButton
+        locate="stage-mode"
+      />
       {/* 체력 바 & 타이머 */}
       <div className="game-status">
         <div className="hp-bar-container">

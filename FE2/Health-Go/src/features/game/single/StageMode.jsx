@@ -57,7 +57,9 @@ const StageMode = () => {
 
   return (
     <div className="stagemode-container">
-      <BackButton />
+      <BackButton
+        locate="single"
+      />
       <div className="stage-mode-title">
         <h2>스테이지 모드</h2>
       </div>
