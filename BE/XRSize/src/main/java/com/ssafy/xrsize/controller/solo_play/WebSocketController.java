@@ -2,6 +2,7 @@ package com.ssafy.xrsize.controller.solo_play;
 
 import com.ssafy.xrsize.dto.solo_play.Player;
 import com.ssafy.xrsize.dto.solo_play.RoomStatus;
+import com.ssafy.xrsize.exception.XRSizeCustomException;
 import com.ssafy.xrsize.exception.XRSizeErrorCode;
 import com.ssafy.xrsize.service.GameScheduler;
 import com.ssafy.xrsize.service.solo_play.MonsterService;
@@ -40,10 +41,18 @@ public class WebSocketController {
         System.out.println("WebSocket disconnected: sessionId = " + sessionId);
 
         // 연결 종료 시 플레이어 상태가 WAIT이 아니었으면, 방 참가 중이라는 뜻이기 때문에 해당 room에서도 삭제
-        gameService.removePlayerFromRooms(sessionId);
+        try {
+            gameService.removePlayerFromRooms(sessionId);
+        } catch (Exception e) {
+            throw new XRSizeCustomException(XRSizeErrorCode.INVALID_ROOM_ID);
+        }
         // 연결 종료 시 sessionId에 해당하는 플레이어 데이터 정리
-        gameService.removePlayerBySessionId(sessionId);
-        
+        try {
+            gameService.removePlayerBySessionId(sessionId);
+        } catch (Exception e) {
+            throw new XRSizeCustomException(XRSizeErrorCode.INVALID_PLAYER);
+        }
+
         // 연결 종료 후 현재 플레이어들 log 용 코드
         Map<String, Player> players = gameService.getPlayers();
         System.out.println("Removed player with sessionId: " + sessionId);
@@ -138,6 +147,18 @@ public class WebSocketController {
         RoomStatus roomStatus = gameService.findRoom(roomId);
         Player player = roomStatus.getPlayers().get(nickname);
         player.setAccuracy(acc);
+    }
+
+    // 게임 일시정지 신호 수신
+    @MessageMapping("/game/solo/{roomId}/pause")
+    public void listenPause(@DestinationVariable String roomId) {
+        gameScheduler.pauseGameScheduler(roomId);
+    }
+
+    // 게임 재시작 신호 수신
+    @MessageMapping("/game/solo/{roomId}/resume")
+    public void listenResume(@DestinationVariable String roomId) {
+        gameScheduler.resumeGameScheduler(roomId);
     }
 
     // 게임 끝내기
