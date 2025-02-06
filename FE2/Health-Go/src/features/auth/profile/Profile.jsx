@@ -79,7 +79,7 @@ const Profile = () => {
   }
 
   const handlePasswordUpdate = () => {
-    navigate("/profile/update")
+    navigate("/passwordupdate")
   }
 
   // ✅ 닉네임 변경 모달 열기
@@ -195,8 +195,8 @@ const Profile = () => {
 
       {/* ✅ 닉네임 변경 모달 */}
       {isModalOpen && (
-        <div className="modal-overlay">
-          <div className="modal">
+        <div className="nickname-modal-overlay">
+          <div className="nickname-modal">
               <h2>닉네임 변경</h2>
             <div className="nickname-container">
               <input
@@ -211,9 +211,9 @@ const Profile = () => {
           {nicknameErrorMessage && <p className="profile-update-error-message">{nicknameErrorMessage}</p>}
           {nicknameSuccessMessage && <p className="profile-update-success-message">{nicknameSuccessMessage}</p>}
 
-            <div className="modal-buttons">
-              <button className="modal-confirm" onClick={handleNicknameUpdate}>닉네임 변경</button>
-              <button className="modal-cancel" onClick={closeModal}>취소</button>
+            <div className="nickname-modal-buttons">
+              <button className="nickname-modal-confirm" onClick={handleNicknameUpdate}>닉네임 변경</button>
+              <button className="nickname-modal-cancel" onClick={closeModal}>취소</button>
             </div>
         </div>
       </div>
