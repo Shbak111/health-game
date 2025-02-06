@@ -1,6 +1,6 @@
 // import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux"; // Redux 사용
 import { logoutUser } from "../auth/authSlice"; // 로그아웃 액션 가져오기
 // import axios from "axios";
@@ -11,6 +11,7 @@ import volumeIcon from '../../assets/images/volumeicon.png';
 import logoutIcon from '../../assets/images/logouticon.png';
 import muteIcon from '../../assets/images/muteicon.png';
 import loudIcon from '../../assets/images/loudicon.png';
+import { getInfoUser } from "../auth/authSlice";
 
 // 더미 데이터 사용법
 // import dummy from '../../assets/data/dummy.json';
@@ -25,6 +26,13 @@ const MainPage = () => {
   const [isVolumeModalOpen, setIsVolumeModalOpen] = useState(false);
   const [volume, setVolume] = useState(50);  // 기본 음량 50%
 
+  useEffect(() => {
+    const loginId = localStorage.getItem("loginId");
+    if (loginId) {
+      console.log("🔥 Redux 상태 복원: 회원 정보 조회 실행");
+      dispatch(getInfoUser(loginId)); // ✅ Redux 상태 복원
+    }
+  }, [dispatch]);
 
   // 싱글 플레이 로비로 이동
   const handleSingle = () => {
