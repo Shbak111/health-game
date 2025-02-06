@@ -1,5 +1,4 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { connectWebSocket, disconnectWebSocket } from "../websocket/websocketSlice";
 import {
   signUp,
   login,
@@ -64,19 +63,10 @@ export const loginUser = createAsyncThunk(
       // ✅ 로그인 후 바로 회원 정보 조회 실행
       thunkAPI.dispatch(getInfoUser(response.loginId));
 
-      thunkAPI.dispatch(connectWebSocket()); // ✅ 로그인 시 웹소켓 연결
-
       return response; // ✅ user 객체 대신 userData 반환
     } catch (error) {
       console.error("🔥 로그인 실패: ", error);
-
-      // ✅ error.response가 있는 경우와 없는 경우 구분
-      if (error.response) {
-        console.log("🔥 서버 응답 에러:", error.response.data);
-        return thunkAPI.rejectWithValue(error.response.data || "로그인 실패");
-      } else {
-        return thunkAPI.rejectWithValue("네트워크 오류 또는 서버 응답 없음");
-      }
+      return thunkAPI.rejectWithValue(error.response?.data || "로그인 실패");
     }
   }
 );
@@ -100,8 +90,6 @@ export const logoutUser = createAsyncThunk(
       // ✅ 토큰 삭제 (성공 시 삭제)
       localStorage.removeItem("token");
       window.location.href="/login"
-
-      thunkAPI.dispatch(disconnectWebSocket()); // ✅ 로그아웃 시 웹소켓 해제
 
       return response.data.message || "로그아웃 성공"; // ✅ Redux에서 성공 메시지 반환
     } catch (error) {
