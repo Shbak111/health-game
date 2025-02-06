@@ -20,9 +20,9 @@ import StageMode from './features/game/single/StageMode.jsx';
 import ChallengeMode from './features/game/single/ChallengeMode.jsx';
 import SingleGamePlay from './features/game/single/SingleGamePlay.jsx';
 import ExerciseAnalysis from './features/main/ExerciseAnalysis.jsx';
-import ProfileUpdate from './features/auth/profile/ProfileUpdate.jsx';
+import PasswordUpdate from './features/auth/profile/PasswordUpdate.jsx';
 import CharacterUpdate from './features/auth/profile/CharacterUpdate.jsx';
-// import ProtectedRoute from './features/main/ProtectedRoute.jsx';
+
 
 
 const router = createBrowserRouter([
@@ -71,8 +71,8 @@ const router = createBrowserRouter([
     element: <CharacterUpdate />
   },
   {
-    path:'/profile/update', // 회원 정보 수정 페이지
-    element: <ProfileUpdate />
+    path:'/passwordupdate', // 회원 정보 수정 페이지
+    element: <PasswordUpdate />
   },
   {
     path:'/stage-mode',  // 스테이지 모드 페이지
