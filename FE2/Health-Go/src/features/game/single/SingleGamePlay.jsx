@@ -1,11 +1,21 @@
 import "./SingleGamePlay.css";
 import WhiteBackButton from "../../../commons/button/WhiteBackButton";
 import { useState, useEffect, useRef } from "react";
+import { useSelector } from "react-redux";
+import { useLocation } from "react-router-dom";
 import man1 from "../../../assets/images/character/man1.png";
 import easy3 from "../../../assets/images/monster/easy3.png";
 import SingleGameResult from "./SingleGameResult";
+import { getStompClient } from "../../../middleware/websocketMiddleware"; // ✅ WebSocket 가져오기
 
 const SingleGamePlay = () => {
+  const location = useLocation();
+  const roomId = location.state?.roomId || null; // ✅ `stageMode.jsx`에서 전달된 roomId
+  const difficulty = location.state?.difficulty || 1;
+  const nickname = "user1"; // ✅ 현재 플레이어 닉네임 (임시 값)
+
+  const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 가져오기
+  const stompClient =  getStompClient()// ✅ Redux에서 WebSocket 클라이언트 가져오기
 
   // ✅ 운동 정확도 관련 상태
   const [accuracy, setAccuracy] = useState(null); // 운동 정확도 상태
@@ -13,6 +23,29 @@ const SingleGamePlay = () => {
   const [connectionStatus, setConnectionStatus] = useState("Disconnected");
   const [webcamImage, setWebcamImage] = useState(""); // WebSocket에서 받아온 이미지 데이터
   const [wsConnectionStatus, setWsConnectionStatus] = useState("Disconnected");
+
+  // ✅ 방 나가기 함수
+  const onExitRoom = () => {
+    console.log("스톰프", stompClient, "연결", isConnected);
+    if (stompClient && isConnected) {
+      stompClient.publish({
+        destination: "/game/exit",
+        body: JSON.stringify({
+          roomid: roomId,
+          nickname: nickname,
+        }),
+      });
+      console.log(`🚪 플레이어 ${nickname}가 방 ${roomId}에서 퇴장`);
+    }
+  };
+
+  // ✅ 페이지 언마운트 시 방 나가기 실행
+  useEffect(() => {
+    return () => {
+      console.log("❌ SingleGamePlay 언마운트 → onExitRoom 실행");
+      onExitRoom();
+    };
+  }, []);
 
 // ✅ FastAPI WebSocket을 통해 운동 데이터 수신
 useEffect(() => {
