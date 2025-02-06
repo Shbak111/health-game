@@ -3,7 +3,10 @@ import { connectWebSocket, disconnectWebSocket } from "../features/websocket/web
 import { loginUser, logoutUser } from "../features/auth/authSlice";
 import { Client } from "@stomp/stompjs";
 
-let stompClient = null;
+let stompClient = null; // ✅ 전역 WebSocket 클라이언트
+
+// ✅ stompClient를 가져오는 함수 추가
+export const getStompClient = () => stompClient;
 
 const websocketMiddleware = (store) => (next) => (action) => {
   if (action.type === loginUser.fulfilled.type) {
