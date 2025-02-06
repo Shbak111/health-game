@@ -32,10 +32,15 @@ public class SignUpReqDto {
     @Builder
     public User toEntity() {
         return User.builder()
-                .loginId(loginId)
-                .password(password)
-                .nickname(nickname)
-                .characterImg(characterImg)
+                .loginId(this.loginId)
+                .password(this.password)
+                .nickname(this.nickname)
+                .characterImg(this.characterImg)
+                .multiWin(0)
+                .multiLose(0)
+                .multiPoint(0)
+                .avgAccuracy(0F)
+                .damageSum(0F)
                 .build();
     }
 }

@@ -40,6 +40,12 @@ public class RoomStatus {
     @Builder.Default
     private int turn = 1;
 
+    // 챌린지 모드일 경우 제한시간 (10분 = 600초)
+    private static final int CHALLENGE_TIME_LIMIT = 600;
+    
+    // 남은 시간 계산을 위한 필드
+    private int remainingTime = CHALLENGE_TIME_LIMIT;
+
     @Override
     public String toString() {
         return "RoomStatus{" +

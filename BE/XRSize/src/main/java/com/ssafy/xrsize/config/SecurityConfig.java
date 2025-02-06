@@ -8,16 +8,15 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import com.ssafy.xrsize.repository.UserRepository;
 import com.ssafy.xrsize.service.user.CustomUserDetailsService;
 
 import lombok.RequiredArgsConstructor;
-import java.util.Arrays;
 
 @Configuration
 @RequiredArgsConstructor
 public class SecurityConfig {
+    
+    private final CustomUserDetailsService customUserDetailsService;
     
     private static final String[] AUTH_WHITELIST = {
             "/user",
@@ -52,6 +51,7 @@ public class SecurityConfig {
                         .requestMatchers("/user/**").permitAll()
                         .anyRequest().authenticated() // ✅ 중복 제거
                 )
+                .userDetailsService(customUserDetailsService)
                 .formLogin(form -> form.disable()) // 기본 로그인 폼 비활성화
                 .httpBasic(httpBasic -> httpBasic.disable()); // HTTP Basic 인증 비활성화
 
@@ -75,10 +75,5 @@ public class SecurityConfig {
     @Bean
     public BCryptPasswordEncoder bCryptPasswordEncoder() {
         return new BCryptPasswordEncoder();
-    }
-
-    @Bean
-    public UserDetailsService userDetailsService(UserRepository userRepository) {
-        return new CustomUserDetailsService(userRepository);
     }
 }

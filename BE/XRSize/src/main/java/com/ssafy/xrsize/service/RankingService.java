@@ -2,7 +2,6 @@ package com.ssafy.xrsize.service;
 
 import com.ssafy.xrsize.dto.DamageRankingDTO;
 import com.ssafy.xrsize.dto.UserRankingDTO;
-import com.ssafy.xrsize.repository.MultiWinRankingRepository;
 import com.ssafy.xrsize.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,7 +24,7 @@ public class RankingService {
 
         for (Object[] row : results) {
             rankings.add(new UserRankingDTO(
-                    ((Number) row[0]).longValue(), // user_id
+                    ((Number) row[0]).intValue(), // user_id
                     (String) row[1], // nickname
                     ((Number) row[2]).intValue(), // multi_win
                     rank++
@@ -42,7 +41,7 @@ public class RankingService {
 
         for (Object[] row : results) {
             rankingList.add(new DamageRankingDTO(
-                    ((Number) row[0]).longValue(), // user_id
+                    ((Number) row[0]).intValue(), // user_id
                     (String) row[1], // nickname
                     ((Number) row[2]).floatValue(), // damage_sum
                     rank++

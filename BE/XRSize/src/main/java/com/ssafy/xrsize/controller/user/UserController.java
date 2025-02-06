@@ -28,30 +28,35 @@ public class UserController {
 
     private final UserService userService;
 
+    // 회원가입
     @PostMapping("")
     @ResponseStatus(HttpStatus.CREATED)
     public SignUpResDto join(@Valid @RequestBody SignUpReqDto signUpReqDto) throws Exception {
         return userService.signup(signUpReqDto);
     }
 
+    // 로그인
     @PostMapping("/session")
     @ResponseStatus(HttpStatus.OK)
     public LoginResDto login(@Valid @RequestBody LoginReqDto loginReqDto, HttpServletResponse response) throws Exception {
         return userService.login(loginReqDto, response);
     }
 
+    // 토큰 재발급
     @PostMapping("/refresh")
     @ResponseStatus(HttpStatus.OK)
     public String refreshAccessToken(HttpServletRequest request) throws Exception {
         return userService.refreshAccessToken(request);
     }
 
+    // 로그아웃
     @DeleteMapping("/session")
     @ResponseStatus(HttpStatus.OK)
     public void logout(HttpServletRequest request, HttpServletResponse response) throws Exception {
         userService.logout(request, response);
     }
-
+    
+    // 회원 탈퇴
     @DeleteMapping("/{loginId}")
     @ResponseStatus(HttpStatus.OK)
     public void deleteUser(@PathVariable String loginId) throws Exception {
@@ -62,16 +67,20 @@ public class UserController {
         userService.deleteUser(loginId);
     }
 
+    // 회원 정보 수정
     @PutMapping("/{loginId}")
     @ResponseStatus(HttpStatus.OK)
     public void updateUser(@PathVariable String loginId, @Valid @RequestBody UserUpdateReqDto userUpdateReqDto) throws Exception {
+        // 현재 로그인한 유저 아이디 조회
         String currentLoginId = SecurityUtil.getLoginUserId();
+        // 현재 로그인한 유저와 수정하려는 유저가 다를 경우 예외 발생
         if (!currentLoginId.equals(loginId)) {
             throw new XRSizeCustomException(XRSizeErrorCode.INVALID_ACCESS);
         }
         userService.updateUser(loginId, userUpdateReqDto);
     }
 
+    // 회원 정보 조회
     @GetMapping("/{loginId}")
     @ResponseStatus(HttpStatus.OK)
     public UserInfoResDto getUserInfo(@PathVariable String loginId) throws Exception {
@@ -82,12 +91,14 @@ public class UserController {
         return userService.getUserInfo(loginId);
     }
 
+    // 아이디 중복 체크
     @GetMapping("/signup/{loginId}")
     @ResponseStatus(HttpStatus.OK)
     public CheckIdResDto checkLoginIdDuplicate(@PathVariable String loginId) throws Exception {
         return userService.checkLoginIdDuplicate(loginId);
     }
 
+    // 닉네임 중복 체크
     @GetMapping("/nickname/{nickname}")
     @ResponseStatus(HttpStatus.OK)
     public CheckNicknameResDto checkNicknameDuplicate(@PathVariable String nickname) throws Exception {
