@@ -161,8 +161,8 @@ public class GameService {
                         .actionTime(30)
                         .status("WAIT")
                         // 난이도가 4인 경우 챌린지 모드
-                        .type(type)
-                        .difficulty(difficulty)
+                        .type("CHALLENGE")
+                        .difficulty(4)
                         .build());
         
         // 2. rooms에 추가
@@ -185,24 +185,31 @@ public class GameService {
         Map<String, Player> players = room.getPlayers();
         List<Monster> monsters = room.getMonster();
 
-        // 난이도에 따른 몬스터 생성
+        // 난이도에 따른 몬스터 생성 
+        // 난이도에 따른 플레이어 상태 설정을 IF ELSE문안에 넣기(민우)
         if (room.getDifficulty() == 4) {
             monsters.add(monsterService.generateMonster(10));
+            for (Player player : players.values()) {
+                player.setStatus("INGAME");
+                player.setHp(1000);
+                player.setType("ATTACK");
+                this.setRandomAction(player);
+            }
         } else {
             int baseId = (room.getDifficulty() - 1) * 3 + 1;
             for (int i = 0; i < 3; i++) {
                 monsters.add(monsterService.generateMonster(baseId + i));
             }
+            // 일반 모드에서는 공수고대를 설정
+            for (Player player : players.values()) {
+                player.setStatus("INGAME");
+                player.setHp(1000);
+                player.setType("MANAGER".equals(player.getGrant()) ? "ATTACK" : "DEFENSE");
+                this.setRandomAction(player);
+            }
         }
 
         // 플레이어 초기 설정
-        for (Player player : players.values()) {
-            player.setStatus("INGAME");
-            player.setType("MANAGER".equals(player.getGrant()) ? "ATTACK" : "DEFENSE");
-            player.setHp(1000);
-            this.setRandomAction(player);
-        }
-
         room.setStatus("INGAME");
     }
 
@@ -285,7 +292,8 @@ public class GameService {
         room.setTurn(room.getTurn() + 1);
         
         // 한계 턴 수인 10턴을 넘어가면 게임 종료
-        if(room.getTurn() > 10) endGame(roomId);
+        // 챌린지에서는 턴 수 제한이 필요없어서 제외(민우)
+        if(room.getDifficulty() != 4 && room.getTurn() > 10) endGame(roomId);
     }
 
     // 게임 종료
