@@ -1,11 +1,50 @@
 import "./SinglePlayPage.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import axios from "axios";
 
 const SinglePlayMode = () => {
   const navigate = useNavigate();
   const [showStageInfo, setShowStageInfo] = useState(false);
   const [showChallengeInfo, setShowChallengeInfo] = useState(false);
+  const [roomId, setRoomId] = useState(null);
+  const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 확인
+
+  // ✅ 페이지 마운트 시 `generateRoomId()` 실행
+  useEffect(() => {
+    if (isConnected) {
+      generateRoomId();
+    }
+  }, [isConnected]); // WebSocket 연결된 후 실행되도록 의존성 배열 추가
+
+  // ✅ 방 ID 생성 함수
+  const generateRoomId = async () => {
+    try {
+      const res = await axios.get("http://localhost:8080/room/generate");
+      setRoomId(res.data.roomId);
+      console.log("Generated Room ID:", res.data.roomId);
+    } catch (error) {
+      console.error("Error generating room ID:", error);
+    }
+  };
+
+  // ✅ roomId가 설정된 후에야 페이지 이동 가능하도록 변경
+  const handleStageModeClick = () => {
+    if (roomId) {
+      navigate("/stage-mode", { state: { roomId } });
+    } else {
+      console.error("❌ roomId가 아직 생성되지 않았습니다.");
+    }
+  };
+
+  const handleChallengeModeClick = () => {
+    if (roomId) {
+      navigate("/challenge-mode", { state: { roomId } });
+    } else {
+      console.error("❌ roomId가 아직 생성되지 않았습니다.");
+    }
+  };
 
   return (
     <div className="singleplay-container">
@@ -13,7 +52,7 @@ const SinglePlayMode = () => {
 
       <div className="mode-selection">
         {/* 스테이지 모드 카드 */}
-        <div className="mode-card stage-mode" onClick={() => navigate("/stage-mode")}>
+        <div className="mode-card stage-mode" onClick={handleStageModeClick}>
           <span className="info-icon" onClick={(e) => {
             e.stopPropagation(); // 클릭 이벤트 버블링 방지
             setShowStageInfo(true);
@@ -23,7 +62,7 @@ const SinglePlayMode = () => {
         </div>
 
         {/* 챌린지 모드 카드 */}
-        <div className="mode-card challenge-mode" onClick={() => navigate("/challenge-mode")}>
+        <div className="mode-card challenge-mode" onClick={handleChallengeModeClick}>
           <span className="info-icon" onClick={(e) => {
             e.stopPropagation(); // 클릭 이벤트 버블링 방지
             setShowChallengeInfo(true);

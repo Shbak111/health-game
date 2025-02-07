@@ -30,7 +30,7 @@ class ExercisePhaseAnalyzer:
         self.mp_pose = mp.solutions.pose
         self.pose = self.mp_pose.Pose(
             static_image_mode=False,
-            model_complexity=0,
+            model_complexity=2,
             smooth_landmarks=True,
             min_detection_confidence=0.5,
             min_tracking_confidence=0.5
@@ -183,7 +183,7 @@ def health_check():
 # CORS 설정
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # React 앱의 주소
+    allow_origins=["http://localhost:3000"],  # React 앱의 주소
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
