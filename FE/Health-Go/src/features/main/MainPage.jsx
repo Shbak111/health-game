@@ -33,7 +33,7 @@ const MainPage = () => {
 
   // 멀티 플레이 로비로 이동
   const handleMulti = () => {
-    navigate("/multi"); 
+    navigate("/multitest"); 
   }
 
   // 랭킹 페이지로 이동

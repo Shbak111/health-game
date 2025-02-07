@@ -15,6 +15,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,7 +51,7 @@ public class GameService {
     }
 
     // 세션 id와 닉네임으로 유저 추가
-    public void addPlayer(String sessionId, String nickname) {
+    public void addPlayer(String sessionId, String nickname, int userId, int character) {
         // 기존 sessionId 찾기
         String oldSessionId = nicknameToSession.get(nickname);
 
@@ -64,11 +65,11 @@ public class GameService {
         // 새로운 플레이어 생성 및 추가
         Player player = Player.builder()
                 .sessionId(sessionId)
-                .userId(1)  // 임시 유저 아이디 1로 고정
-                .character(1)  // 임시 캐릭터 1로 고정
+                .userId(userId)
+                .character(character)
                 .nickname(nickname)
                 .build();
-        characterService.setCharacterImg(player, 1);
+        characterService.setCharacterImg(player, character);
 
         players.put(sessionId, player);
         nicknameToSession.put(nickname, sessionId);
@@ -151,8 +152,8 @@ public class GameService {
         }
     }
 
-
-    public void generateStageRoom(String roomId, String type, int difficulty) {
+    // 방 생성
+    public void generateRoom(String roomId, String type, int difficulty) {
         // 1.스테이지 모드 방 생성
         // 추후에 이거 생성할 때, 난이도 받아야 함.
         RoomStatus room = rooms.computeIfAbsent(roomId, id ->
@@ -160,15 +161,27 @@ public class GameService {
                         .roomId(id)
                         .actionTime(30)
                         .status("WAIT")
-                        // 난이도가 4인 경우 챌린지 모드
-                        .type("CHALLENGE")
-                        .difficulty(4)
+                        .type(type)
+                        .difficulty(difficulty)
                         .build());
         
         // 2. rooms에 추가
         rooms.put(roomId, room);
     }
 
+    // 타입을 입력받아 해당 타입에 맞는 방 리스트 조회
+    public List<RoomStatus> selectRoomList(String type) {
+        List<RoomStatus> roomList = new ArrayList<>();
+
+        for(RoomStatus room: rooms.values()) {
+            if(type.equals(room.getType())) {
+                roomList.add(room);
+            }
+        }
+
+        return roomList;
+    }
+    
     // 방에 참가하기
     public void joinRoom(String roomId, Player player) {
         RoomStatus room = findRoom(roomId);
@@ -185,27 +198,42 @@ public class GameService {
         Map<String, Player> players = room.getPlayers();
         List<Monster> monsters = room.getMonster();
 
+        // 스테이지 모드의 경우
         // 난이도에 따른 몬스터 생성 
         // 난이도에 따른 플레이어 상태 설정을 IF ELSE문안에 넣기(민우)
-        if (room.getDifficulty() == 4) {
-            monsters.add(monsterService.generateMonster(10));
-            for (Player player : players.values()) {
-                player.setStatus("INGAME");
-                player.setHp(1000);
-                player.setType("ATTACK");
-                this.setRandomAction(player);
+        if("STAGE".equals(room.getType())){
+            if (room.getDifficulty() == 4) {
+                monsters.add(monsterService.generateMonster(10));
+                for (Player player : players.values()) {
+                    player.setStatus("INGAME");
+                    player.setHp(1000);
+                    player.setType("ATTACK");
+                    this.setRandomAction(player);
+                }
+            } else {
+                int baseId = (room.getDifficulty() - 1) * 3 + 1;
+                for (int i = 0; i < 3; i++) {
+                    monsters.add(monsterService.generateMonster(baseId + i));
+                }
+                // 일반 모드에서는 공수교대를 설정
+                for (Player player : players.values()) {
+                    player.setStatus("INGAME");
+                    player.setHp(1000);
+                    player.setType("MANAGER".equals(player.getGrant()) ? "ATTACK" : "DEFENSE");
+                    setRandomAction(player);
+                }
             }
-        } else {
-            int baseId = (room.getDifficulty() - 1) * 3 + 1;
-            for (int i = 0; i < 3; i++) {
-                monsters.add(monsterService.generateMonster(baseId + i));
-            }
-            // 일반 모드에서는 공수고대를 설정
+        // 방 타입이 MULTI인 경우
+        } else if ("MULTI".equals(room.getType())) {
+            // 게임을 시작하고자 하는데, 방의 참가자가 다 차지 않은 경우 게임 실행 불가.
+            if(players.size() < 2) throw new XRSizeCustomException(XRSizeErrorCode.NOT_FULL);
+
+            // 일반 모드에서는 공수교대를 설정
             for (Player player : players.values()) {
                 player.setStatus("INGAME");
                 player.setHp(1000);
                 player.setType("MANAGER".equals(player.getGrant()) ? "ATTACK" : "DEFENSE");
-                this.setRandomAction(player);
+                setRandomAction(player);
             }
         }
 
