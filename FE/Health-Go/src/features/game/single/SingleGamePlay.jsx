@@ -41,7 +41,11 @@ const SingleGamePlay = () => {
 
         stompClient.publish({
           destination: "/game/solo/hello",
-          body: JSON.stringify({ nickname: nickname }),
+          body: JSON.stringify({ 
+            nickname: nickname,
+            userid: 1,
+            character: 2,
+          }),
         });
         console.log("Published to /game/solo/hello");
       },
@@ -80,11 +84,11 @@ const SingleGamePlay = () => {
   const onJoinClick = () => {
     if (roomId && isConnected) {
       stompClientRef.current.publish({
-        destination: "/game/solo/join",
+        destination: "/game/solo/generate",
         body: JSON.stringify({
           roomid: roomId,
           nickname: nickname,
-          difficulty: 1,
+          difficulty: 4,
           type: "STAGE",
         }),
       });
