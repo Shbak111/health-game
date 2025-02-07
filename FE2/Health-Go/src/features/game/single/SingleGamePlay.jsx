@@ -198,7 +198,9 @@ const SingleGamePlay = () => {
 
   return (
     <div className="singlegameplay-container">
-      <WhiteBackButton />
+      <WhiteBackButton
+        locate="main"
+      />
 
       {/* ✅ 운동 가이드 모달 */}
       {showExerciseModal && (
