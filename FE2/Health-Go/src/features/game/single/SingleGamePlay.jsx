@@ -198,7 +198,9 @@ const SingleGamePlay = () => {
 
   return (
     <div className="singlegameplay-container">
-      <WhiteBackButton />
+      <WhiteBackButton
+        locate="main"
+      />
 
       {/* ✅ 운동 가이드 모달 */}
       {showExerciseModal && (
@@ -213,14 +215,14 @@ const SingleGamePlay = () => {
           <div className="exercise-content">
             <div className="exercise-preview">
               {exerciseFrame ? (
-                <img src={exerciseFrame} alt="운동 분석 화면" />
+                <img src={exerciseFrame} alt="운동 분석 화면" className="exercise-preview-img"/>
               ) : (
                 <p>웹캠 데이터를 가져오는 중...</p>
               )}
               <p>나의 화면</p>
             </div>
             <div className="exercise-example">
-              <img src={squatGif} alt="스쿼트 예시" />
+              <img src={squatGif} alt="스쿼트 예시" className="exercise-example-img"/>
               <p>예시 운동</p>
             </div>
           </div>
@@ -228,6 +230,10 @@ const SingleGamePlay = () => {
           <button className="game-start-button" onClick={onGameStart}>
             게임 시작
           </button>
+
+          <div className="exercise-example-accuracy">
+            <p>운동 정확도 : {accuracy}%</p>
+          </div>
         </div>
       )}
 
