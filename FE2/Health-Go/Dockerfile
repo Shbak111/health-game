@@ -1,24 +1,16 @@
-FROM node:18 AS build
+# 기본 Node.js 이미지를 사용
+FROM node:18
 
+# 작업 디렉토리 설정
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+# 종속성 설치
+COPY package.json ./
+COPY package-lock.json ./
 RUN npm install
 
-COPY . ./
-RUN npm run build
+# 앱 소스 복사
+COPY . .
 
-# 2. 프로덕션 단계
-FROM nginx:alpine
-
-# Nginx 설정 파일 복사 (필요한 경우)
-COPY nginx.conf /etc/nginx/nginx.conf
-
-# 빌드 결과물을 Nginx의 기본 서브 디렉토리로 복사
-COPY --from=build /app/dist /usr/share/nginx/html
-
-# 80 포트 노출
-EXPOSE 80
-
-# Nginx 실행
-CMD ["nginx", "-g", "daemon off;"]
+# Vite 개발 서버 실행 명령어
+CMD ["vite", "preview", "--port", "3000", "--host", "0.0.0.0"]
