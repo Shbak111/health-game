@@ -41,6 +41,14 @@ public class WebSocketController {
 
         System.out.println("WebSocket disconnected: sessionId = " + sessionId);
 
+        // 연결 끊기면 방 업데이트 해주는 코드
+        // 근데 지금은 단순하게 player가 빠진 rooomStatus 데이터를 제공하기만 함
+        // 그래서 이런 경우에 즉, INGAME인 상태에 players의 size가 2이하가 되면 남아 있는 플레이어에게 승리 저장,
+        // 지금 지워지는 유저에게는 패배를 저장하는 로직을 실행 시키면 될듯?
+        Player player = gameService.getPlayers().get(sessionId);
+        Map<String, RoomStatus> response = new HashMap<>();
+        response.put("status", gameService.findRoom(player.getRoomId()));
+
         // 연결 종료 시 플레이어 상태가 WAIT이 아니었으면, 방 참가 중이라는 뜻이기 때문에 해당 room에서도 삭제
         try {
             gameService.removePlayerFromRooms(sessionId);
@@ -58,6 +66,8 @@ public class WebSocketController {
         Map<String, Player> players = gameService.getPlayers();
         System.out.println("Removed player with sessionId: " + sessionId);
         System.out.println("current users: " + players);
+
+        simpMessagingTemplate.convertAndSend("/topic/" + player.getRoomId() + "/status", response);
     }
 
     // 웹소켓 초기 연결 시
