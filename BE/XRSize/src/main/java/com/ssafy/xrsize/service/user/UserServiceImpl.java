@@ -365,4 +365,26 @@ public class UserServiceImpl implements UserService {
             throw e;
         }
     }
+
+    // 최대 난이도 업데이트
+    @Transactional
+    public void updateMaxDifficulty(int userId, int currentGameDiffId) {
+        User user = userRepository.findById((long) userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Difficulty currentMaxDiff = user.getMaxDiff();
+
+        // maxDiff가 현재 게임 난이도보다 높은 경우 업데이트 X
+        if (currentMaxDiff.getId() > currentGameDiffId) {
+            return;
+        }
+
+        // maxDiff가 현재 난이도와 같으면 다음 난이도 가져오기
+        Difficulty nextDiff = difficultyRepository.findById(currentGameDiffId + 1)
+                .orElse(null);
+
+        if (nextDiff != null) {
+            userRepository.updateMaxDiffIfEligible(userId, currentGameDiffId, nextDiff);
+        }
+    }
 }

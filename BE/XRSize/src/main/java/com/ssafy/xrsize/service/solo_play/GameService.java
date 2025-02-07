@@ -9,6 +9,7 @@ import com.ssafy.xrsize.entity.game.StageLogEntity;
 import com.ssafy.xrsize.exception.XRSizeCustomException;
 import com.ssafy.xrsize.exception.XRSizeErrorCode;
 import com.ssafy.xrsize.repository.GameRepository;
+import com.ssafy.xrsize.service.user.UserService;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -29,6 +30,7 @@ public class GameService {
     private final CharacterService characterService;
     private final StageLogService stageLogService;
     private final ActionService actionService;
+    private final UserService userService;
     private final SimpMessagingTemplate simpMessagingTemplate;
     private static final SecureRandom secureRandom = new SecureRandom();
 
@@ -302,14 +304,14 @@ public class GameService {
                 } else {
                     player.setSuccess(true);
                     if (!"DEFENSE".equals(player.getType())) {
-                        player.setDamage(acc * 6);
-                        currentMonster.setHp(currentMonster.getHp() - (acc * 5));
+                        player.setDamage((player.getAccSum() / player.getAccCount()) * 4);
+                        currentMonster.setHp(currentMonster.getHp() - player.getDamage());
 
                         if (currentMonster.getHp() <= 0) {
                             currentMonster.setHp(0);
                             if (face == 2) {
                                 // 여기엔 user의 max_diff를 업데이트 하는 로직이 들어가야 함.
-
+                                userService.updateMaxDifficulty(player.getUserId(), roomStatus.getDifficulty());
                                 endGame(roomId);
                             }
                             else roomStatus.setFace(face + 1);

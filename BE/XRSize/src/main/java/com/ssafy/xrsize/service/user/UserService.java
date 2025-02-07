@@ -33,4 +33,6 @@ public interface UserService {
     CheckIdResDto checkLoginIdDuplicate(String loginId) throws Exception;
     // 닉네임 중복 체크
     CheckNicknameResDto checkNicknameDuplicate(String nickname) throws Exception;
+    // max_diff 업데이트
+    void updateMaxDifficulty(int userId, int currentGameDiffId);
 }
