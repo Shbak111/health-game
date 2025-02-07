@@ -40,8 +40,8 @@
   }
   
   .character-img {
-    width: 250px;
-    height: auto;
+    width: auto;
+    height: 70%;
   }
   
   /* 우측 정보 섹션 */

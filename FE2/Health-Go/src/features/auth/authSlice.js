@@ -53,7 +53,7 @@ export const loginUser = createAsyncThunk(
   async (credentials, thunkAPI) => {
     try {
       const response = await login(credentials, { withCredentials: true }); // ✅ credentials 전달
-      console.log("🔥 서버 응답 데이터:", response);
+      console.log("🔥 서버 응답 데이터aa:", response);
 
       // ✅ 토큰 저장
       localStorage.setItem("token", response.accessToken);
@@ -89,8 +89,10 @@ export const logoutUser = createAsyncThunk(
 
       // ✅ 토큰 삭제 (성공 시 삭제)
       localStorage.removeItem("token");
-      window.location.href="/login"
-
+      localStorage.removeItem("loginId");
+      localStorage.removeItem("user");
+      
+      
       return response.data.message || "로그아웃 성공"; // ✅ Redux에서 성공 메시지 반환
     } catch (error) {
       console.error("❌ 로그아웃 실패:", error);
@@ -161,7 +163,7 @@ const initialState = {
     characterImg: 1, // 기본 캐릭터
   },
   user: null, // 로그인한 유저 정보
-  isAuthenticated: false,
+  isAuthenticated: localStorage.getItem("token") ? true : false,
   token: localStorage.getItem("token") || null, // 저장된 토큰 유지
   loginId: localStorage.getItem("loginId") || null, // ✅ 저장된 loginId 유지
   loading: false,

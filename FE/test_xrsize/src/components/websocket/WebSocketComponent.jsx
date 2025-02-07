@@ -137,17 +137,6 @@ const WebSocketComponent = () => {
     };
   }, []);
 
-  const onEndClick = () => {
-    stompClientRef.current.publish({
-      destination: `/game/solo/${roomId}/end`,
-      body: JSON.stringify({}),
-    });
-
-    if (accuracyIntervalRef.current) {
-      clearInterval(accuracyIntervalRef.current);
-    }
-  };
-
   const onExitRoom = () => {
     stompClientRef.current.publish({
       destination: `/game/exit`,

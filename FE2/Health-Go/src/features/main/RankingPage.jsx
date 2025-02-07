@@ -43,7 +43,9 @@ const RankingPage = () => {
 
   return (
     <div className="rankingpage-container">
-      <BackButton />
+      <BackButton
+        locate="main"
+      />
       <div className="ranking-title">
         <p>랭킹</p>
       </div>
