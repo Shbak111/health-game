@@ -1,26 +1,51 @@
 import './RankingPage.css';
 import BackButton from '../../commons/button/BackButton';
-import dummy from '../../assets/data/dummy.json';
-import { useState } from 'react';
-
-const challengeRankingData = dummy.challengeRankingData
-const multiplayRankingData = dummy.multiplayRankingData
+import { useState, useEffect } from 'react';
+import { getDamageRanking, getMultiWinRanking } from '../../commons/api/api';
 
 const RankingPage = () => {
-
-  // 점수를 기준으로 내림차순 정렬 후 rank 부여
-  // sort : 내림차순 정렬
-  // map : 정렬 후 순위 부여
-  const challengeRanking = challengeRankingData
-    .sort((a, b) => b.score - a.score)
-    .map((player, index) => ({ rank: index + 1, ...player }));
-
-  const multiplayerRanking = multiplayRankingData
-    .sort((a, b) => b.wins - a.wins)
-    .map((player, index) => ({ rank: index + 1, ...player }));
-
+  const [challengeRanking, setChallengeRanking] = useState([]);
+  const [multiplayerRanking, setMultiplayerRanking] = useState([]);
   const [challengePage, setChallengePage] = useState(0);
   const [multiplayerPage, setMultiplayerPage] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // API로 랭킹 데이터 가져오기
+  useEffect(() => {
+    const fetchRankings = async () => {
+      try {
+        const [damageData, multiWinData] = await Promise.all([
+          getDamageRanking(),
+          getMultiWinRanking()
+        ]);
+
+        // 데미지 랭킹 데이터 가공
+        const processedDamageRanking = damageData
+          .map((player, index) => ({
+            rank: index + 1,
+            name: player.nickname,
+            score: player.totalDamage
+          }));
+
+        // 멀티플레이 승리 랭킹 데이터 가공
+        const processedMultiWinRanking = multiWinData
+          .map((player, index) => ({
+            rank: index + 1,
+            name: player.nickname,
+            wins: player.multiWin
+          }));
+
+        setChallengeRanking(processedDamageRanking);
+        setMultiplayerRanking(processedMultiWinRanking);
+      } catch (error) {
+        console.error('랭킹 데이터 로딩 실패:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchRankings();
+  }, []);
 
   // 한 페이지 당 나오는 랭킹 개수
   const itemsPerPage = 5;
@@ -28,7 +53,6 @@ const RankingPage = () => {
   // 전체 페이지 개수
   const challengeTotalPages = Math.ceil(challengeRanking.length / itemsPerPage);
   const multiplayerTotalPages = Math.ceil(multiplayerRanking.length / itemsPerPage);
-
 
   // 페이지에 보여지는 랭킹 인덱스
   const challengeDisplayed = challengeRanking.slice(
@@ -41,11 +65,13 @@ const RankingPage = () => {
     (multiplayerPage + 1) * itemsPerPage
   );
 
+  if (isLoading) {
+    return <div className="rankingpage-container">로딩 중...</div>;
+  }
+
   return (
     <div className="rankingpage-container">
-      <BackButton
-        locate="main"
-      />
+      <BackButton locate="main" />
       <div className="ranking-title">
         <p>랭킹</p>
       </div>
@@ -127,7 +153,7 @@ const RankingPage = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
 export default RankingPage;
