@@ -11,6 +11,7 @@ const StageMode = () => {
   const location = useLocation();
   const roomId = location.state?.roomId; // ✅ SinglePlayPage에서 전달받은 roomId
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 확인
+  const userNickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기
 
   // Easy 모드 클리어 여부 상태값
   const [isEasyCleared, setIsEasyCleared] = useState(false);
@@ -48,26 +49,43 @@ const StageMode = () => {
   //         })
   //       );
   //     };
-    const onJoinClick = (difficulty) => {
-      const stompClient = getStompClient(); // ✅ WebSocket 클라이언트 가져오기
-      if (roomId && isConnected) {
-        stompClient.publish({
-          destination: "/game/solo/join",
-          body: JSON.stringify({
-            roomid: roomId,
-            nickname: "user1",
-            difficulty: 1,
-            type: "STAGE"
-          }),
-        });
-        console.log(`Published to /game/solo/join with roomId: ${roomId}`);
+  const onJoinClick = (difficulty) => {
+    const stompClient = getStompClient(); // ✅ WebSocket 클라이언트 가져오기
+    console.log(roomId)
 
-      // 선택한 난이도에 따라 페이지 이동
-      navigate("/singlegameplay", { state: { roomId, difficulty } });
-    } else {
+    if (!isConnected) {
       console.error("❌ WebSocket 연결이 되어있지 않습니다.");
+      return;
     }
-  };
+
+    if (!roomId) {
+      console.error("❌ roomId가 존재하지 않습니다.");
+      return;
+    }
+
+    if (!userNickname) {
+      console.error("❌ 닉네임을 가져올 수 없습니다. 로그인 상태를 확인하세요.");
+      return;
+    }
+    
+    if (roomId && isConnected) {
+      stompClient.publish({
+        destination: "/game/solo/generate",
+        body: JSON.stringify({
+          roomid: roomId,
+          nickname: userNickname,
+          difficulty: difficulty,
+          type: "STAGE"
+        }),
+      });
+      console.log(`Published to /game/solo/join with roomId: ${roomId}`);
+
+    // 선택한 난이도에 따라 페이지 이동
+    navigate("/singlegameplay", { state: { roomId, difficulty } });
+  } else {
+    console.error("❌ WebSocket 연결이 되어있지 않습니다.");
+  }
+};
 
   return (
     <div className="stagemode-container">
