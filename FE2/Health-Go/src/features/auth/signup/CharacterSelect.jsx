@@ -38,7 +38,7 @@ const CharacterSelect = () => {
   const handleSignup = async () => {
     const finalSignupData = {
       ...signupData, 
-      characterImg: selectedCharacter, 
+      characterImg: selectedCharacter + 1, 
     };
     console.log("회원가입 최종 데이터:", finalSignupData);
 
@@ -62,7 +62,9 @@ const CharacterSelect = () => {
 
   return (
     <div className="character-select-container">
-      <BackButton />
+      <BackButton
+        locate="signup"
+      />
       <div className="character-card">
         <div className="character-header">
           <img src="/src/assets/images/dumbell.png" alt="Logo" className="character-logo" />

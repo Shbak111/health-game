@@ -136,18 +136,20 @@ const Profile = () => {
 
   // 🔥 캐릭터 이미지 매핑 (character_img 값에 따라 다른 이미지 선택)
   const characterImages = {
-    1: man2, 
-    2: man3,
-    3: woman1,
-    4: woman2,
-    5: woman3,
-    6: man1,
+    1: man1,
+    2: man2, 
+    3: man3,
+    4: woman1,
+    5: woman2,
+    6: woman3,
   };
   const characterImage = characterImages[user.characterImg] || man1; // 기본값 설정
 
   return (
     <div className="profile-container">
-      <BackButton />
+      <BackButton 
+        locate="main"
+      />
 
       <div className="profile-card">
         {/* 좌측: 캐릭터 이미지 */}
@@ -180,10 +182,10 @@ const Profile = () => {
               <span>멀티 모드</span>
               <span className="stat-value">{user.multiWin}</span>
             </div>
-            <div className="stat-row">
+            {/* <div className="stat-row">
               <span>길드명</span>
               <span className="stat-value">{user.guildName || "없음"}</span>
-            </div>
+            </div> */}
           </div>
 
           <div className="profile-button-container">

@@ -4,6 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import lockicon from "../../../assets/images/lockicon.png";
+import { getStompClient } from "../../../middleware/websocketMiddleware";
 
 const StageMode = () => {
   const navigate = useNavigate();
@@ -27,26 +28,39 @@ const StageMode = () => {
     setIsNormalCleared(true); // Normal 모드 클리어하면 상태 업데이트
   };
   // ✅ 방 참가 함수 (난이도 선택 시 실행)
-  const onJoinClick = (difficulty) => {
-    console.log("커넥트여부", isConnected);
-    console.log("룸아이디", roomId);
-    if (isConnected && roomId) {
-      console.log(`🟢 방 참가 요청: ${roomId}, 난이도: ${difficulty}`);
+  // const onJoinClick = (difficulty) => {
+  //   console.log("커넥트여부", isConnected);
+  //   console.log("룸아이디", roomId);
+  //   if (isConnected && roomId) {
+  //     console.log(`🟢 방 참가 요청: ${roomId}, 난이도: ${difficulty}`);
 
-      // WebSocket을 통해 방 참가 메시지 전송
-      const socket = new WebSocket("ws://localhost:8080/ws");
-      socket.onopen = () => {
-        socket.send(
-          JSON.stringify({
-            destination: "/game/solo/join",
-            body: JSON.stringify({
-              roomid: roomId,
-              nickname: "user1",
-              difficulty,
-            }),
-          })
-        );
-      };
+  //     // WebSocket을 통해 방 참가 메시지 전송
+  //     const socket = new WebSocket("ws://localhost:8080/ws");
+  //     socket.onopen = () => {
+  //       socket.send(
+  //         JSON.stringify({
+  //           destination: "/game/solo/join",
+  //           body: JSON.stringify({
+  //             roomid: roomId,
+  //             nickname: "user1",
+  //             difficulty,
+  //           }),
+  //         })
+  //       );
+  //     };
+    const onJoinClick = (difficulty) => {
+      const stompClient = getStompClient(); // ✅ WebSocket 클라이언트 가져오기
+      if (roomId && isConnected) {
+        stompClient.publish({
+          destination: "/game/solo/join",
+          body: JSON.stringify({
+            roomid: roomId,
+            nickname: "user1",
+            difficulty: 1,
+            type: "STAGE"
+          }),
+        });
+        console.log(`Published to /game/solo/join with roomId: ${roomId}`);
 
       // 선택한 난이도에 따라 페이지 이동
       navigate("/singlegameplay", { state: { roomId, difficulty } });
@@ -57,7 +71,10 @@ const StageMode = () => {
 
   return (
     <div className="stagemode-container">
-      <BackButton />
+      <button className="gameexample-button" onClick={() => navigate("/gameexample")}>연습ㅎㅎ</button>
+      <BackButton
+        locate="single"
+      />
       <div className="stage-mode-title">
         <h2>스테이지 모드</h2>
       </div>

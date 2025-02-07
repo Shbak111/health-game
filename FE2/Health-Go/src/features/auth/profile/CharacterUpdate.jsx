@@ -22,7 +22,7 @@ const CharacterUpdate = () => {
     "/src/assets/images/character/woman3.png",
   ];
 
-  const [selectedCharacter, setSelectedCharacter] = useState(user.characterImg); 
+  const [selectedCharacter, setSelectedCharacter] = useState(user.characterImg - 1); 
 
   // 캐릭터 선택 (다음)
   const handleNext = () => {
@@ -39,7 +39,7 @@ const CharacterUpdate = () => {
   // 캐릭터 변경 요청
   const handleUpdate = async () => {
     const characterUpdateData = {
-      characterImg: selectedCharacter, 
+      characterImg: selectedCharacter + 1, 
     };
     console.log("전송할 데이터:", loginId, characterUpdateData);
 
@@ -53,7 +53,9 @@ const CharacterUpdate = () => {
 
   return (
     <div className="character-select-container">
-      <BackButton />
+      <BackButton 
+        locate="profile"
+      />
       <div className="character-card">
         <div className="character-header">
           <img src="/src/assets/images/dumbell.png" alt="Logo" className="character-logo" />
