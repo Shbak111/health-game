@@ -139,4 +139,32 @@ export const deleteUser = async (loginId) => {
   await api.delete(`/user/${loginId}`);
 };
 
+// ✅ 멀티 게임 승리 랭킹 조회
+export const getMultiWinRanking = async () => {
+  console.log("🔥 멀티 게임 승리 랭킹 조회 요청");
+  
+  try {
+    const response = await api.get('/ranking/multi-win');
+    console.log("✅ 서버에서 받은 멀티 게임 승리 랭킹:", response.data);
+    return response.data;
+  } catch (error) {
+    console.error("❌ 멀티 게임 승리 랭킹 조회 실패:", error);
+    throw error;
+  }
+};
+
+// ✅ 누적 데미지 랭킹 조회
+export const getDamageRanking = async () => {
+  console.log("🔥 누적 데미지 랭킹 조회 요청");
+  
+  try {
+    const response = await api.get('/ranking/damage');
+    console.log("✅ 서버에서 받은 누적 데미지 랭킹:", response.data);
+    return response.data;
+  } catch (error) {
+    console.error("❌ 누적 데미지 랭킹 조회 실패:", error);
+    throw error;
+  }
+};
+
 export default api;
