@@ -45,8 +45,8 @@ const MultiTest = () => {
           destination: "/game/solo/hello",
           body: JSON.stringify({
             nickname: nickname,
-            userid: 1,
-            character: 2,
+            userid: user.id,
+            character: user.characterImg,
           }),
         });
 
@@ -85,7 +85,7 @@ const MultiTest = () => {
           body: JSON.stringify({
             roomid: res.data.roomId,
             nickname: nickname,
-            difficulty: 0,
+            difficulty: 1,
             type: "MULTI",
           }),
         });
@@ -141,6 +141,13 @@ const MultiTest = () => {
         }
       });
       console.log(`Subscribed to /topic/${roomId}/status`);
+
+      // 결과값 구독
+      stompClientRef.current.subscribe(`/topic/${roomId}/result`, (message) => {
+        const data = JSON.parse(message.body);
+        console.log(`Result from /topic/${roomId}/result:`, data);
+      });
+      
     }
   };
 
@@ -195,11 +202,7 @@ const MultiTest = () => {
         }),
       });
 
-      // 결과값 구독
-      stompClientRef.current.subscribe(`/topic/${roomId}/result`, (message) => {
-        const data = JSON.parse(message.body);
-        console.log(`Result from /topic/${roomId}/result:`, data);
-      });
+      
     }
   };
 
