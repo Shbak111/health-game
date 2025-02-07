@@ -45,8 +45,44 @@ const SingleGamePlay = () => {
   const [timeLeft, setTimeLeft] = useState(15); // ✅ 운동 제한시간 15초
   const [spendTime, setSpendTime] = useState(0); // ✅ 운동 소요 시간
 
+  const [countdown, setCountdown] = useState(null); // ✅ 카운트다운 상태 추가
+  const [showCountdown, setShowCountdown] = useState(false); // ✅ 카운트다운 표시 여부
+  const [isGameStarted, setIsGameStarted] = useState(false); // ✅ 게임 시작 여부 상태 추가
+
+
   const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
   const exerciseGuide = EXERCISE_GUIDES[currentExercise];
+
+   // ✅ 카운트다운 시작 함수
+   const startCountdown = () => {
+    if (isGameStarted) return; // ✅ 게임이 이미 시작된 경우 중복 실행 방지
+    setShowExerciseModal(false); // ✅ 모달 즉시 닫기
+    setShowCountdown(true);
+    setIsGameStarted(true); // ✅ 게임이 시작됨을 기록하여 중복 실행 방지
+    let count = 3;
+  
+    const interval = setInterval(() => {
+      setCountdown((prev) => {
+        if (prev === 1) {
+          clearInterval(interval);
+          setCountdown("Game Start");
+  
+          setTimeout(() => {
+            setShowCountdown(false);
+            setCountdown(null);
+            onGameStart(); // ✅ 게임 시작 함수 호출
+          }, 1000);
+  
+          return null; // ✅ 상태를 null로 변경하여 카운트다운 종료
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  
+    setCountdown(count); // ✅ 초기 카운트다운 값 설정
+  };
+  
+  
 
   // ✅ FastAPI WebSocket을 통해 운동 데이터 수신
   useEffect(() => {
@@ -83,6 +119,7 @@ const SingleGamePlay = () => {
     };
   }, []);
 
+
   // ✅ 방 나가기 함수
   const onExitRoom = () => {
     console.log("스톰프", stompClient, "연결", isConnected);
@@ -98,20 +135,13 @@ const SingleGamePlay = () => {
     }
   };
 
-  // ✅ 페이지 언마운트 시 방 나가기 실행
-  // useEffect(() => {
-  //   return () => {
-  //     console.log("❌ SingleGamePlay 언마운트 → onExitRoom 실행");
-  //     onExitRoom();
-  //   };
-  // }, []);
 
   // ✅ 게임 WebSocket 메시지 수신
   useEffect(() => {
-    if (stompClient && isConnected && roomId) {
+    if (stompClient && isConnected && roomId && !isGameStarted) {
       console.log(`🔗 게임 WebSocket 구독 시작: /topic/${roomId}/status`);
 
-      stompClient.subscribe(`/topic/${roomId}/status`, (message) => {
+      const subscription = stompClient.subscribe(`/topic/${roomId}/status`, (message) => {
         const data = JSON.parse(message.body);
         console.log("📩 받은 메시지:", data);
 
@@ -137,47 +167,52 @@ const SingleGamePlay = () => {
           setShowResult(true);
         }
       });
+      return () => {
+        subscription.unsubscribe(); // ✅ 구독 중복 방지
+      };
     }
-  }, [stompClient, isConnected, roomId]);
+  }, [isConnected, roomId]);
 
-  // ✅ 게임 시작 함수
+  // // ✅ 게임 시작 함수
+  // const onGameStart = () => {
+  //   setShowExerciseModal(false);
+  //   console.log("게임 시작 함수 실행");
+
+  //   if (roomId && isConnected && !isGameStarted) {
+  //     stompClient.publish({
+  //       destination: "/game/solo/start_game",
+  //       body: JSON.stringify({
+  //         roomid: roomId,
+  //       }),
+  //     });
+
+  //     console.log(`🎮 게임 시작 → 방 ID: ${roomId}`);
+
+  //     stompClient.subscribe(`/topic/${roomId}/result`, (message) => {
+  //       const data = JSON.parse(message.body);
+  //       console.log(`Result from /topic/${roomId}/result:`, data);
+  //     });
+
+  //     startAccuracyUpdate();
+  //     startCountdown(); // ✅ 제한시간 카운트다운 시작
+  //   }
+  // };
+
+
+  // ✅ 게임 시작 함수 (중복 실행 방지)
   const onGameStart = () => {
+    if (!roomId || !isConnected || isGameStarted) return; // ✅ 중복 실행 방지
+    console.log(`🎮 게임 시작 → 방 ID: ${roomId}`);
+
+    stompClient.publish({
+      destination: "/game/solo/start_game",
+      body: JSON.stringify({ roomid: roomId }),
+    });
+
     setShowExerciseModal(false);
-
-    if (roomId && isConnected) {
-      stompClient.publish({
-        destination: "/game/solo/start_game",
-        body: JSON.stringify({
-          roomid: roomId,
-        }),
-      });
-
-      console.log(`🎮 게임 시작 → 방 ID: ${roomId}`);
-
-      stompClient.subscribe(`/topic/${roomId}/result`, (message) => {
-        const data = JSON.parse(message.body);
-        console.log(`Result from /topic/${roomId}/result:`, data);
-      });
-
-      startAccuracyUpdate();
-      startCountdown(); // ✅ 제한시간 카운트다운 시작
-    }
+    startAccuracyUpdate();
   };
 
-  // ✅ 제한시간 카운트다운 함수
-  const startCountdown = () => {
-    let remainingTime = 15;
-    const interval = setInterval(() => {
-      if (remainingTime > 0) {
-        remainingTime -= 1;
-        setTimeLeft(remainingTime);
-        setSpendTime((prev) => prev + 1);
-      } else {
-        clearInterval(interval);
-        console.log("⏳ 운동 제한시간 종료!");
-      }
-    }, 1000);
-  };
 
   // ✅ 정확도 업데이트
   const startAccuracyUpdate = () => {
@@ -198,9 +233,16 @@ const SingleGamePlay = () => {
 
   return (
     <div className="singlegameplay-container">
-      <WhiteBackButton
-        locate="main"
-      />
+      <WhiteBackButton locate="main" />
+
+      {/* ✅ 카운트다운 UI */}
+      {showCountdown && (
+        <div className="countdown-overlay">
+          <h1 className={`countdown-number ${countdown === "Game Start" ? "game-start-text" : ""}`}>
+            {countdown}
+          </h1>
+        </div>
+      )}
 
       {/* ✅ 운동 가이드 모달 */}
       {showExerciseModal && (
@@ -227,7 +269,7 @@ const SingleGamePlay = () => {
             </div>
           </div>
 
-          <button className="game-start-button" onClick={onGameStart}>
+          <button className="game-start-button" onClick={startCountdown}>
             게임 시작
           </button>
 
