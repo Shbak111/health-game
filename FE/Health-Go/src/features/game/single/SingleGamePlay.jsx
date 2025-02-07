@@ -29,7 +29,6 @@ const SingleGamePlay = () => {
     const socket = new WebSocket("ws://localhost:8080/ws");
     const stompClient = new Client({
       webSocketFactory: () => socket,
-      debug: (messsage) => {console.log(messsage)},
       onConnect: () => {
         console.log("Connected");
         setIsConnected(true);
@@ -43,8 +42,8 @@ const SingleGamePlay = () => {
           destination: "/game/solo/hello",
           body: JSON.stringify({ 
             nickname: nickname,
-            userid: 1,
-            character: 2,
+            userid: user.id,
+            character: user.characterImg,
           }),
         });
         console.log("Published to /game/solo/hello");
@@ -88,7 +87,7 @@ const SingleGamePlay = () => {
         body: JSON.stringify({
           roomid: roomId,
           nickname: nickname,
-          difficulty: 4,
+          difficulty: 1,
           type: "STAGE",
         }),
       });

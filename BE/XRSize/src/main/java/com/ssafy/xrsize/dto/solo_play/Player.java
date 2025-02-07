@@ -24,6 +24,8 @@ public class Player {
     private String type = "";
     private int hp = 1000;
     private int accuracy = 0;
+    private int accSum = 0;
+    private int accCount = 0;
     // 현재 운동 고유 id
     private ActionEntity action;
 
@@ -52,6 +54,8 @@ public class Player {
                 ", type='" + type + '\'' +
                 ", hp=" + hp +
                 ", accuracy=" + accuracy +
+                ", accSum=" + accSum +
+                ", accCount=" + accCount +
                 ", action=" + action +
                 ", count=" + count +
                 ", status='" + status + '\'' +

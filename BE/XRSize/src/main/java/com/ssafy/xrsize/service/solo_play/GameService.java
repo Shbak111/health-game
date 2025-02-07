@@ -9,6 +9,7 @@ import com.ssafy.xrsize.entity.game.StageLogEntity;
 import com.ssafy.xrsize.exception.XRSizeCustomException;
 import com.ssafy.xrsize.exception.XRSizeErrorCode;
 import com.ssafy.xrsize.repository.GameRepository;
+import com.ssafy.xrsize.service.user.UserService;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -29,6 +30,7 @@ public class GameService {
     private final CharacterService characterService;
     private final StageLogService stageLogService;
     private final ActionService actionService;
+    private final UserService userService;
     private final SimpMessagingTemplate simpMessagingTemplate;
     private static final SecureRandom secureRandom = new SecureRandom();
 
@@ -282,36 +284,91 @@ public class GameService {
         RoomStatus roomStatus = findRoom(roomId);
         int face = roomStatus.getFace();
 
-        for (Player player : roomStatus.getPlayers().values()) {
-            int acc = player.getAccuracy();
-            List<Monster> monster = roomStatus.getMonster();
-            Monster currentMonster = monster.get(face);
+        if("STAGE".equals(roomStatus.getType())) {
+            for (Player player : roomStatus.getPlayers().values()) {
+                int acc = player.getAccuracy();
+                List<Monster> monster = roomStatus.getMonster();
+                Monster currentMonster = monster.get(face);
 
-            if (acc < 60) {
-                player.setSuccess(false);
-                if ("DEFENSE".equals(player.getType())) {
-                    player.setHp(player.getHp() - currentMonster.getDamage());
-                    if (player.getHp() <= 0) {
-                        player.setHp(0);
-                        roomStatus.setStatus("RESULT");
+                if (acc < 60) {
+                    player.setSuccess(false);
+                    if ("DEFENSE".equals(player.getType())) {
+                        player.setHp(player.getHp() - currentMonster.getDamage());
+                        if (player.getHp() <= 0) {
+                            player.setHp(0);
+                            roomStatus.setStatus("RESULT");
+                        }
+                    } else {
+                        player.setDamage(0);
                     }
                 } else {
-                    player.setDamage(0);
-                }
-            } else {
-                player.setSuccess(true);
-                if (!"DEFENSE".equals(player.getType())) {
-                    player.setDamage(acc * 6);
-                    currentMonster.setHp(currentMonster.getHp() - (acc * 5));
+                    player.setSuccess(true);
+                    if (!"DEFENSE".equals(player.getType())) {
+                        player.setDamage((player.getAccSum() / player.getAccCount()) * 4);
+                        currentMonster.setHp(currentMonster.getHp() - player.getDamage());
 
-                    if (currentMonster.getHp() <= 0) {
-                        currentMonster.setHp(0);
-                        if (face == 2) endGame(roomId);
-                        else roomStatus.setFace(face + 1);
+                        if (currentMonster.getHp() <= 0) {
+                            currentMonster.setHp(0);
+                            if (face == 2) {
+                                // 여기엔 user의 max_diff를 업데이트 하는 로직이 들어가야 함.
+                                userService.updateMaxDifficulty(player.getUserId(), roomStatus.getDifficulty());
+                                endGame(roomId);
+                            }
+                            else roomStatus.setFace(face + 1);
+                        }
                     }
                 }
             }
         }
+        else if ("MULTI".equals(roomStatus.getType())) {
+            int maxAcc = Integer.MIN_VALUE;
+            Player winner = null;
+            Player loser = null;
+
+            // 가장 높은 accuracy를 가진 플레이어 찾기
+            for (Player player : roomStatus.getPlayers().values()) {
+                if (player.getAccuracy() > maxAcc) {
+                    maxAcc = player.getAccuracy();
+                    winner = player;
+                } else if (player.getAccuracy() == maxAcc && "DEFENSE".equals(player.getType())) {
+                    // 동일한 accuracy면 DEFENSE 타입인 플레이어가 승리
+                    winner = player;
+                }
+            }
+
+            // 승자가 결정되면 나머지 플레이어 중 loser 찾기
+            for (Player player : roomStatus.getPlayers().values()) {
+                if (player != winner) {
+                    loser = player;
+                }
+            }
+
+            // 승자/패자 처리
+            if (winner != null && loser != null) {
+                winner.setSuccess(true);
+
+                if ("ATTACK".equals(winner.getType())) {
+                    int damage = winner.getAccuracy() * 6;
+                    winner.setDamage(damage);
+                    loser.setHp(Math.max(0, loser.getHp() - damage)); // HP가 0 이하로 내려가지 않도록 처리
+                } else if ("DEFENSE".equals(winner.getType())) {
+                    winner.setDamage(0);
+                    loser.setDamage(0); // 공격자의 데미지 0
+                    winner.setHp(winner.getHp()); // 방어자는 HP 유지
+                }
+
+                // 진쪽이 hp가 0이면 끝.
+                if(loser.getHp() == 0) {
+                    // 여기에 multi 결과 user에 반영하는 로직이 추가 되어야 함.
+                    // winner에게 win 1 증가, loser에게 lose 1증가
+                    // 각각 평균 정확도 업데이트, rank point 업데이트
+                    //
+
+                    endGame(roomId);
+                }
+            }
+        }
+
     }
 
     // 턴 증가
