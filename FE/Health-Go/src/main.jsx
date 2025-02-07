@@ -22,6 +22,7 @@ import SingleGamePlay from './features/game/single/SingleGamePlay.jsx';
 import ExerciseAnalysis from './features/main/ExerciseAnalysis.jsx';
 import PasswordUpdate from './features/auth/profile/PasswordUpdate.jsx';
 import CharacterUpdate from './features/auth/profile/CharacterUpdate.jsx';
+import MultiTest from './features/game/single/MultiTest.jsx';
 
 
 
@@ -89,6 +90,10 @@ const router = createBrowserRouter([
   {
     path:'/exerciseanalysis', // 운동 페이지
     element: <ExerciseAnalysis />
+  },
+  {
+    path: '/multitest',
+    element: <MultiTest />
   }
 ])
 
