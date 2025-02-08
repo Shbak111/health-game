@@ -81,30 +81,6 @@ const SingleGamePlay = () => {
     setCountdown(count); // ✅ 초기 카운트다운 값 설정
   };
 
-  // ✅ 제한 시간이 0이 되면 서버에 턴 변경 요청
-  const startTimer = () => {
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev === 1) {
-          clearInterval(timer);
-          console.log(`🕒 제한 시간 종료 → 턴 변경 요청`);
-
-          // ✅ 서버에 턴 종료 요청
-          stompClient.publish({
-            destination: "/game/solo/end_turn",
-            body: JSON.stringify({
-              roomid: roomId,
-              nickname: nickname,
-            }),
-          });
-
-          return 15; // ✅ 제한시간 초기화
-        }
-        return prev - 1;
-      });
-    }, 1000);
-  };
-
   // ✅ FastAPI WebSocket을 통해 운동 데이터 수신
   useEffect(() => {
     const ws = new WebSocket("ws://localhost:8000/ws");
@@ -166,22 +142,13 @@ const SingleGamePlay = () => {
           const data = JSON.parse(message.body);
           console.log("📩 받은 메시지:", data);
 
-          if (data.players && data.players[nickname]) {
-            setPlayerHP(data.players[nickname].hp);
-            setExerciseCount(data.players[nickname].count);
-            setAccuracy(data.players[nickname].accuracy);
-          }
+          if (data.status) {
+            setTurn(data.status.turn); // ✅ 서버에서 받은 턴 수 업데이트
+            setTimeLeft(data.status.actionTime); // ✅ 서버에서 받은 제한 시간 업데이트
+            setPlayerHP(data.status.players?.[nickname]?.hp || 100);
+            setExerciseCount(data.status.players?.[nickname]?.count || 0);
+            setEnemyHP(data.status.monster?.hp || 100);
 
-          if (data.monster) {
-            setEnemyHP(data.monster.hp);
-          }
-
-          if (data.turn) {
-            setTurn(data.turn);
-            setIsAttackTurn(data.isAttackTurn); // ✅ 공격 / 방어 턴 업데이트
-            setShowExerciseModal(true); // 턴 변경 시 모달 다시 표시
-            setTimeLeft(30); // ✅ 운동 제한시간 초기화
-            startTimer(); // ✅ 새 턴 시작 시 다시 타이머 시작
           }
 
           if (data.status === "RESULT") {
@@ -193,7 +160,7 @@ const SingleGamePlay = () => {
         subscription.unsubscribe(); // ✅ 구독 중복 방지
       };
     }
-  }, [isConnected, roomId]);
+  }, [isConnected, roomId, turn]);
 
   // ✅ 게임 시작 함수 (중복 실행 방지)
   const onGameStart = () => {
@@ -206,7 +173,6 @@ const SingleGamePlay = () => {
     });
 
     setShowExerciseModal(false);
-    startTimer(); // ✅ 제한시간 카운트다운 시작
     // startAccuracyUpdate();
   };
 
