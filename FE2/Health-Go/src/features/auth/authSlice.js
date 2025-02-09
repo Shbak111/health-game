@@ -216,8 +216,12 @@ const authSlice = createSlice({
         state.user = {
           loginId: action.payload?.loginId || "unknown", // 🔥 undefined 방지
           nickname: action.payload?.nickname || "unknown",
+          userId: action.payload?.id || null,  // ✅ userId 저장
+          characterImg: action.payload?.characterImg || null, // ✅ characterImg 저장
           accessToken: action.payload?.accessToken || "",
         };
+
+        console.log("✅ Redux에 저장된 유저 정보:", state.user);
         state.isAuthenticated = true;
         state.token = action.payload?.accessToken || "";
         state.loading = false;
@@ -255,7 +259,19 @@ const authSlice = createSlice({
       })
       .addCase(getInfoUser.fulfilled, (state, action) => {
         console.log("✅ Redux에 저장된 회원 정보:", action.payload);
-        state.user = action.payload; // 🔥 유저 정보 저장
+        state.user = {
+          loginId: action.payload?.loginId || "unknown",
+          nickname: action.payload?.nickname || "unknown",
+          userId: action.payload?.id || 0, // ✅ userId 추가
+          characterImg: action.payload?.characterImg || 1, // ✅ characterImg 추가
+          accessToken: state.token, // ✅ 기존 토큰 유지
+        };
+
+        // ✅ 세션 스토리지에도 저장
+        sessionStorage.setItem("userId", state.user.userId);
+        sessionStorage.setItem("characterImg", state.user.characterImg);
+
+        console.log("✅ Redux에 저장된 회원 정보222222:", state.user);
         state.isAuthenticated = true;
         state.loading = false;
       })

@@ -1,8 +1,12 @@
 package com.ssafy.xrsize.repository;
 
+import com.ssafy.xrsize.entity.Difficulty;
 import com.ssafy.xrsize.entity.User;
+import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
@@ -25,5 +29,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("SELECT u FROM User u JOIN FETCH u.maxDiff WHERE u.loginId = :loginId")
     Optional<User> findByLoginIdWithDifficulty(String loginId);
+
+    @Modifying
+    @Transactional
+    @Query("UPDATE User u SET u.maxDiff = :nextDiff " +
+            "WHERE u.id = :userId AND u.maxDiff.id = :currentDiffId " +
+            "AND :currentDiffId = (SELECT d.id FROM Difficulty d WHERE d.id = u.maxDiff.id)")
+    int updateMaxDiffIfEligible(@Param("userId") int userId,
+                                @Param("currentDiffId") int currentDiffId,
+                                @Param("nextDiff") Difficulty nextDiff);
 }
 

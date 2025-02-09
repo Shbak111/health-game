@@ -9,12 +9,14 @@ import com.ssafy.xrsize.entity.game.StageLogEntity;
 import com.ssafy.xrsize.exception.XRSizeCustomException;
 import com.ssafy.xrsize.exception.XRSizeErrorCode;
 import com.ssafy.xrsize.repository.GameRepository;
+import com.ssafy.xrsize.service.user.UserService;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +30,7 @@ public class GameService {
     private final CharacterService characterService;
     private final StageLogService stageLogService;
     private final ActionService actionService;
+    private final UserService userService;
     private final SimpMessagingTemplate simpMessagingTemplate;
     private static final SecureRandom secureRandom = new SecureRandom();
 
@@ -50,7 +53,7 @@ public class GameService {
     }
 
     // 세션 id와 닉네임으로 유저 추가
-    public void addPlayer(String sessionId, String nickname) {
+    public void addPlayer(String sessionId, String nickname, int userId, int character) {
         // 기존 sessionId 찾기
         String oldSessionId = nicknameToSession.get(nickname);
 
@@ -64,11 +67,11 @@ public class GameService {
         // 새로운 플레이어 생성 및 추가
         Player player = Player.builder()
                 .sessionId(sessionId)
-                .userId(1)  // 임시 유저 아이디 1로 고정
-                .character(1)  // 임시 캐릭터 1로 고정
+                .userId(userId)
+                .character(character)
                 .nickname(nickname)
                 .build();
-        characterService.setCharacterImg(player, 1);
+        characterService.setCharacterImg(player, character);
 
         players.put(sessionId, player);
         nicknameToSession.put(nickname, sessionId);
@@ -151,8 +154,8 @@ public class GameService {
         }
     }
 
-
-    public void generateStageRoom(String roomId, String type, int difficulty) {
+    // 방 생성
+    public void generateRoom(String roomId, String type, int difficulty) {
         // 1.스테이지 모드 방 생성
         // 추후에 이거 생성할 때, 난이도 받아야 함.
         RoomStatus room = rooms.computeIfAbsent(roomId, id ->
@@ -160,15 +163,27 @@ public class GameService {
                         .roomId(id)
                         .actionTime(30)
                         .status("WAIT")
-                        // 난이도가 4인 경우 챌린지 모드
-                        .type("CHALLENGE")
-                        .difficulty(4)
+                        .type(type)
+                        .difficulty(difficulty)
                         .build());
         
         // 2. rooms에 추가
         rooms.put(roomId, room);
     }
 
+    // 타입을 입력받아 해당 타입에 맞는 방 리스트 조회
+    public List<RoomStatus> selectRoomList(String type) {
+        List<RoomStatus> roomList = new ArrayList<>();
+
+        for(RoomStatus room: rooms.values()) {
+            if(type.equals(room.getType())) {
+                roomList.add(room);
+            }
+        }
+
+        return roomList;
+    }
+    
     // 방에 참가하기
     public void joinRoom(String roomId, Player player) {
         RoomStatus room = findRoom(roomId);
@@ -185,27 +200,42 @@ public class GameService {
         Map<String, Player> players = room.getPlayers();
         List<Monster> monsters = room.getMonster();
 
+        // 스테이지 모드의 경우
         // 난이도에 따른 몬스터 생성 
         // 난이도에 따른 플레이어 상태 설정을 IF ELSE문안에 넣기(민우)
-        if (room.getDifficulty() == 4) {
-            monsters.add(monsterService.generateMonster(10));
-            for (Player player : players.values()) {
-                player.setStatus("INGAME");
-                player.setHp(1000);
-                player.setType("ATTACK");
-                this.setRandomAction(player);
+        if("STAGE".equals(room.getType())){
+            if (room.getDifficulty() == 4) {
+                monsters.add(monsterService.generateMonster(10));
+                for (Player player : players.values()) {
+                    player.setStatus("INGAME");
+                    player.setHp(1000);
+                    player.setType("ATTACK");
+                    this.setRandomAction(player);
+                }
+            } else {
+                int baseId = (room.getDifficulty() - 1) * 3 + 1;
+                for (int i = 0; i < 3; i++) {
+                    monsters.add(monsterService.generateMonster(baseId + i));
+                }
+                // 일반 모드에서는 공수교대를 설정
+                for (Player player : players.values()) {
+                    player.setStatus("INGAME");
+                    player.setHp(1000);
+                    player.setType("MANAGER".equals(player.getGrant()) ? "ATTACK" : "DEFENSE");
+                    setRandomAction(player);
+                }
             }
-        } else {
-            int baseId = (room.getDifficulty() - 1) * 3 + 1;
-            for (int i = 0; i < 3; i++) {
-                monsters.add(monsterService.generateMonster(baseId + i));
-            }
-            // 일반 모드에서는 공수고대를 설정
+        // 방 타입이 MULTI인 경우
+        } else if ("MULTI".equals(room.getType())) {
+            // 게임을 시작하고자 하는데, 방의 참가자가 다 차지 않은 경우 게임 실행 불가.
+            if(players.size() < 2) throw new XRSizeCustomException(XRSizeErrorCode.NOT_FULL);
+
+            // 일반 모드에서는 공수교대를 설정
             for (Player player : players.values()) {
                 player.setStatus("INGAME");
                 player.setHp(1000);
                 player.setType("MANAGER".equals(player.getGrant()) ? "ATTACK" : "DEFENSE");
-                this.setRandomAction(player);
+                setRandomAction(player);
             }
         }
 
@@ -254,36 +284,91 @@ public class GameService {
         RoomStatus roomStatus = findRoom(roomId);
         int face = roomStatus.getFace();
 
-        for (Player player : roomStatus.getPlayers().values()) {
-            int acc = player.getAccuracy();
-            List<Monster> monster = roomStatus.getMonster();
-            Monster currentMonster = monster.get(face);
+        if("STAGE".equals(roomStatus.getType())) {
+            for (Player player : roomStatus.getPlayers().values()) {
+                int acc = player.getAccuracy();
+                List<Monster> monster = roomStatus.getMonster();
+                Monster currentMonster = monster.get(face);
 
-            if (acc < 60) {
-                player.setSuccess(false);
-                if ("DEFENSE".equals(player.getType())) {
-                    player.setHp(player.getHp() - currentMonster.getDamage());
-                    if (player.getHp() <= 0) {
-                        player.setHp(0);
-                        roomStatus.setStatus("RESULT");
+                if (acc < 60) {
+                    player.setSuccess(false);
+                    if ("DEFENSE".equals(player.getType())) {
+                        player.setHp(player.getHp() - currentMonster.getDamage());
+                        if (player.getHp() <= 0) {
+                            player.setHp(0);
+                            roomStatus.setStatus("RESULT");
+                        }
+                    } else {
+                        player.setDamage(0);
                     }
                 } else {
-                    player.setDamage(0);
-                }
-            } else {
-                player.setSuccess(true);
-                if (!"DEFENSE".equals(player.getType())) {
-                    player.setDamage(acc * 6);
-                    currentMonster.setHp(currentMonster.getHp() - (acc * 5));
+                    player.setSuccess(true);
+                    if (!"DEFENSE".equals(player.getType())) {
+                        player.setDamage((player.getAccSum() / player.getAccCount()) * 4);
+                        currentMonster.setHp(currentMonster.getHp() - player.getDamage());
 
-                    if (currentMonster.getHp() <= 0) {
-                        currentMonster.setHp(0);
-                        if (face == 2) endGame(roomId);
-                        else roomStatus.setFace(face + 1);
+                        if (currentMonster.getHp() <= 0) {
+                            currentMonster.setHp(0);
+                            if (face == 2) {
+                                // 여기엔 user의 max_diff를 업데이트 하는 로직이 들어가야 함.
+                                userService.updateMaxDifficulty(player.getUserId(), roomStatus.getDifficulty());
+                                endGame(roomId);
+                            }
+                            else roomStatus.setFace(face + 1);
+                        }
                     }
                 }
             }
         }
+        else if ("MULTI".equals(roomStatus.getType())) {
+            int maxAcc = Integer.MIN_VALUE;
+            Player winner = null;
+            Player loser = null;
+
+            // 가장 높은 accuracy를 가진 플레이어 찾기
+            for (Player player : roomStatus.getPlayers().values()) {
+                if (player.getAccuracy() > maxAcc) {
+                    maxAcc = player.getAccuracy();
+                    winner = player;
+                } else if (player.getAccuracy() == maxAcc && "DEFENSE".equals(player.getType())) {
+                    // 동일한 accuracy면 DEFENSE 타입인 플레이어가 승리
+                    winner = player;
+                }
+            }
+
+            // 승자가 결정되면 나머지 플레이어 중 loser 찾기
+            for (Player player : roomStatus.getPlayers().values()) {
+                if (player != winner) {
+                    loser = player;
+                }
+            }
+
+            // 승자/패자 처리
+            if (winner != null && loser != null) {
+                winner.setSuccess(true);
+
+                if ("ATTACK".equals(winner.getType())) {
+                    int damage = winner.getAccuracy() * 6;
+                    winner.setDamage(damage);
+                    loser.setHp(Math.max(0, loser.getHp() - damage)); // HP가 0 이하로 내려가지 않도록 처리
+                } else if ("DEFENSE".equals(winner.getType())) {
+                    winner.setDamage(0);
+                    loser.setDamage(0); // 공격자의 데미지 0
+                    winner.setHp(winner.getHp()); // 방어자는 HP 유지
+                }
+
+                // 진쪽이 hp가 0이면 끝.
+                if(loser.getHp() == 0) {
+                    // 여기에 multi 결과 user에 반영하는 로직이 추가 되어야 함.
+                    // winner에게 win 1 증가, loser에게 lose 1증가
+                    // 각각 평균 정확도 업데이트, rank point 업데이트
+                    //
+
+                    endGame(roomId);
+                }
+            }
+        }
+
     }
 
     // 턴 증가

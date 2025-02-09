@@ -8,6 +8,7 @@ import easy3 from "../../../assets/images/monster/easy3.png";
 import SingleGameResult from "./SingleGameResult";
 import { getStompClient } from "../../../middleware/websocketMiddleware"; // ✅ WebSocket 가져오기
 import squatGif from "../../../assets/workout/squat_10.gif"; // ✅ GIF 파일 추가
+import { useRef } from "react";
 
 // ✅ 운동 가이드 데이터
 const EXERCISE_GUIDES = {
@@ -25,8 +26,7 @@ const EXERCISE_GUIDES = {
 const SingleGamePlay = () => {
   const location = useLocation();
   const roomId = location.state?.roomId || null; // ✅ `stageMode.jsx`에서 전달된 roomId
-  const difficulty = location.state?.difficulty || 1;
-  const nickname = "user1"; // ✅ 현재 플레이어 닉네임 (임시 값)
+  const nickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기 // ✅ 현재 플레이어 닉네임 (임시 값)
 
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 가져오기
   const stompClient = getStompClient(); // ✅ Redux에서 WebSocket 클라이언트 가져오기
@@ -35,54 +35,52 @@ const SingleGamePlay = () => {
   const [accuracy, setAccuracy] = useState(null); // 운동 정확도 상태
   const [exerciseFrame, setExerciseFrame] = useState(null); // 웹캠 분석 이미지
   const [turn, setTurn] = useState(1);
-  const [isAttackTurn, setIsAttackTurn] = useState(true); // ✅ 공격/방어 턴 여부
+  const [turnType, setTurnType] = useState("ATTACK"); // ✅ 기본값: ATTACK
   const [playerHP, setPlayerHP] = useState(100); // 플레이어 체력
   const [enemyHP, setEnemyHP] = useState(100); // 몬스터 체력
-  // const [timeLeft, setTimeLeft] = useState(100); // 제한 시간 (초 단위)
   const [exerciseCount, setExerciseCount] = useState(0); // 수행한 운동 횟수
   const [showResult, setShowResult] = useState(false); // 결과 모달 상태
   const [showExerciseModal, setShowExerciseModal] = useState(true); // 운동 가이드 모달 상태
-  const [timeLeft, setTimeLeft] = useState(15); // ✅ 운동 제한시간 15초
-  const [spendTime, setSpendTime] = useState(0); // ✅ 운동 소요 시간
+  const [timeLeft, setTimeLeft] = useState(30); // ✅ 운동 제한시간 30초
+  const accuracyIntervalRef = useRef(null); // ✅ 정확도 전송을 관리할 Ref
 
   const [countdown, setCountdown] = useState(null); // ✅ 카운트다운 상태 추가
   const [showCountdown, setShowCountdown] = useState(false); // ✅ 카운트다운 표시 여부
   const [isGameStarted, setIsGameStarted] = useState(false); // ✅ 게임 시작 여부 상태 추가
 
-
   const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
   const exerciseGuide = EXERCISE_GUIDES[currentExercise];
 
-   // ✅ 카운트다운 시작 함수
-   const startCountdown = () => {
-    if (isGameStarted) return; // ✅ 게임이 이미 시작된 경우 중복 실행 방지
+  // ✅ 카운트다운 시작 함수
+  const startCountdown = () => {
+    console.log(`🕒 카운트다운 시작 → 현재 턴: ${turn}`);
+
     setShowExerciseModal(false); // ✅ 모달 즉시 닫기
     setShowCountdown(true);
     setIsGameStarted(true); // ✅ 게임이 시작됨을 기록하여 중복 실행 방지
+
     let count = 3;
-  
+
     const interval = setInterval(() => {
       setCountdown((prev) => {
         if (prev === 1) {
           clearInterval(interval);
           setCountdown("Game Start");
-  
+
           setTimeout(() => {
             setShowCountdown(false);
             setCountdown(null);
             onGameStart(); // ✅ 게임 시작 함수 호출
           }, 1000);
-  
+
           return null; // ✅ 상태를 null로 변경하여 카운트다운 종료
         }
         return prev - 1;
       });
     }, 1000);
-  
+
     setCountdown(count); // ✅ 초기 카운트다운 값 설정
   };
-  
-  
 
   // ✅ FastAPI WebSocket을 통해 운동 데이터 수신
   useEffect(() => {
@@ -119,7 +117,6 @@ const SingleGamePlay = () => {
     };
   }, []);
 
-
   // ✅ 방 나가기 함수
   const onExitRoom = () => {
     console.log("스톰프", stompClient, "연결", isConnected);
@@ -135,101 +132,151 @@ const SingleGamePlay = () => {
     }
   };
 
-
   // ✅ 게임 WebSocket 메시지 수신
   useEffect(() => {
-    if (stompClient && isConnected && roomId && !isGameStarted) {
+    if (stompClient && isConnected && roomId) {
       console.log(`🔗 게임 WebSocket 구독 시작: /topic/${roomId}/status`);
 
-      const subscription = stompClient.subscribe(`/topic/${roomId}/status`, (message) => {
-        const data = JSON.parse(message.body);
-        console.log("📩 받은 메시지:", data);
+      const subscription = stompClient.subscribe(
+        `/topic/${roomId}/status`,
+        (message) => {
+          const data = JSON.parse(message.body);
+          console.log("📩 받은 메시지:", data);
 
-        if (data.players && data.players[nickname]) {
-          setPlayerHP(data.players[nickname].hp);
-          setExerciseCount(data.players[nickname].count);
-          setAccuracy(data.players[nickname].accuracy);
-        }
+          if (data.status) {
+            setTimeLeft(data.status.actionTime); // ✅ 백엔드에서 받은 제한 시간 반영
 
-        if (data.monster) {
-          setEnemyHP(data.monster.hp);
-        }
+            // ✅ 조건문 없이 그대로 반영
+            setTurn(data.status.turn);
+            console.log(`🔄 턴 업데이트: ${data.status.turn}`);
 
-        if (data.turn) {
-          setTurn(data.turn);
-          setIsAttackTurn(data.isAttackTurn); // ✅ 공격 / 방어 턴 업데이트
-          setShowExerciseModal(true); // 턴 변경 시 모달 다시 표시
-          setTimeLeft(15); // ✅ 운동 제한시간 초기화
-          setSpendTime(0); // ✅ 소요시간 초기화
-        }
+            setPlayerHP(data.status.players?.[nickname]?.hp || 100);
+            setExerciseCount(data.status.players?.[nickname]?.count || 0);
+            setEnemyHP(data.status.monster?.hp || 100);
+            setTurnType(data.status.players?.[nickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반영
+            console.log("🔄 턴 타입 업데이트: ", data.status);
+          }
 
-        if (data.status === "RESULT") {
-          setShowResult(true);
+          // ✅ 턴이 바뀌면 일시정지 요청 및 모달 열기
+          if (
+            data.status.actionTime === 30 &&
+            data.status.turn !== turn &&
+            data.status.turn <= 10
+          ) {
+            setShowExerciseModal(true);
+            stopAccuracyUpdate();
+            sendPauseRequest();
+          }
+
+          // ✅ 10번째 턴이 끝나면 게임 종료 요청 보내기
+          if (data.status.turn === 11) {
+            console.log("🚨 마지막 턴 종료! 게임 종료 요청 전송");
+            sendGameEndRequest();
+            setShowResult(true);
+          }
+
+          // if (data.status === "RESULT") {
+          //   console.log("🏆 게임 결과 수신 → 결과 모달 표시");
+          //   sendGameEndRequest();
+          //   setShowResult(true);
+          // }
         }
-      });
+      );
       return () => {
         subscription.unsubscribe(); // ✅ 구독 중복 방지
       };
     }
   }, [isConnected, roomId]);
 
-  // // ✅ 게임 시작 함수
-  // const onGameStart = () => {
-  //   setShowExerciseModal(false);
-  //   console.log("게임 시작 함수 실행");
-
-  //   if (roomId && isConnected && !isGameStarted) {
-  //     stompClient.publish({
-  //       destination: "/game/solo/start_game",
-  //       body: JSON.stringify({
-  //         roomid: roomId,
-  //       }),
-  //     });
-
-  //     console.log(`🎮 게임 시작 → 방 ID: ${roomId}`);
-
-  //     stompClient.subscribe(`/topic/${roomId}/result`, (message) => {
-  //       const data = JSON.parse(message.body);
-  //       console.log(`Result from /topic/${roomId}/result:`, data);
-  //     });
-
-  //     startAccuracyUpdate();
-  //     startCountdown(); // ✅ 제한시간 카운트다운 시작
-  //   }
-  // };
-
-
-  // ✅ 게임 시작 함수 (중복 실행 방지)
-  const onGameStart = () => {
-    if (!roomId || !isConnected || isGameStarted) return; // ✅ 중복 실행 방지
-    console.log(`🎮 게임 시작 → 방 ID: ${roomId}`);
-
-    stompClient.publish({
-      destination: "/game/solo/start_game",
-      body: JSON.stringify({ roomid: roomId }),
-    });
-
-    setShowExerciseModal(false);
-    startAccuracyUpdate();
-  };
-
-
-  // ✅ 정확도 업데이트
-  const startAccuracyUpdate = () => {
-    if (stompClient) {
-      setInterval(() => {
-        stompClient.publish({
-          destination: `/game/solo/${roomId}/acc`,
-          body: JSON.stringify({
-            nickname: nickname,
-            accuracy: accuracy,
-          }),
-        });
-
-        console.log(`📡 정확도 업데이트: ${accuracy}%`);
-      }, 1000);
+  // ✅ 게임 종료 요청 함수
+  const sendGameEndRequest = () => {
+    if (stompClient && isConnected) {
+      stompClient.publish({
+        destination: `/game/solo/${roomId}/end`,
+      });
+      console.log("🛑 게임 종료 요청 전송됨");
     }
   };
+
+  // ✅ 정확도 전송 중지 함수
+  const stopAccuracyUpdate = () => {
+    if (accuracyIntervalRef.current) {
+      console.log("🛑 정확도 전송 중지!");
+      clearInterval(accuracyIntervalRef.current);
+      accuracyIntervalRef.current = null;
+    }
+  };
+
+  // ✅ 게임 일시정지 요청
+  const sendPauseRequest = () => {
+    if (stompClient && isConnected) {
+      stompClient.publish({
+        destination: `/game/solo/${roomId}/pause`,
+      });
+      console.log("⏸ 게임 일시정지 요청 보냄");
+    }
+  };
+
+  // ✅ 게임 시작 함수 (첫 턴과 이후 턴 구분)
+  const onGameStart = () => {
+    if (!roomId || !isConnected) return; // ✅ 연결되지 않았으면 실행 방지
+
+    console.log(`🟢 게임 시작 버튼 클릭됨 → 현재 턴: ${turn}`);
+
+    if (turn === 1) {
+      // ✅ 첫 번째 턴 시작 시
+      console.log(`🎮 첫 번째 턴 시작 → 방 ID: ${roomId}`);
+
+      stompClient.publish({
+        destination: "/game/solo/start_game",
+        body: JSON.stringify({ roomid: roomId }),
+      });
+
+      setIsGameStarted(true); // ✅ 첫 번째 턴 이후부터는 resume만 실행
+    } else if (turn > 1) {
+      // ✅ 이후 턴에서는 게임 재개 요청만 실행
+      console.log(`▶️ 게임 재개 요청 → 방 ID: ${roomId}, 현재 턴: ${turn}`);
+
+      stompClient.publish({
+        destination: `/game/solo/${roomId}/resume`,
+      });
+
+      setIsGameStarted(true); // ✅ 게임 재개 시 정확도 전송 재활성화
+    }
+
+    console.log("✅ 모달 닫힘");
+    setShowExerciseModal(false); // ✅ 모달 닫기
+  };
+
+  // ✅ 게임 시작 시 1초마다 최신 정확도를 서버로 전송
+  useEffect(() => {
+    if (isGameStarted && stompClient && isConnected) {
+      console.log(`✅ 정확도 전송 시작!`);
+
+      // 기존 interval이 존재하면 정리
+      if (accuracyIntervalRef.current) {
+        clearInterval(accuracyIntervalRef.current);
+      }
+
+      accuracyIntervalRef.current = setInterval(() => {
+        setAccuracy((prevAccuracy) => {
+          console.log(`📡 정확도 업데이트: ${prevAccuracy}%`);
+          stompClient.publish({
+            destination: `/game/solo/${roomId}/acc`,
+            body: JSON.stringify({
+              nickname: nickname,
+              accuracy: parseInt(prevAccuracy, 10),
+            }),
+          });
+          return prevAccuracy;
+        });
+      }, 1000);
+
+      return () => {
+        stopAccuracyUpdate(); // ✅ 게임이 멈추거나 언마운트될 때 정확도 전송 중지
+      };
+    }
+  }, [isGameStarted, turn]); // ✅ 정확도 전송을 의존성에서 분리
 
   return (
     <div className="singlegameplay-container">
@@ -238,9 +285,21 @@ const SingleGamePlay = () => {
       {/* ✅ 카운트다운 UI */}
       {showCountdown && (
         <div className="countdown-overlay">
-          <h1 className={`countdown-number ${countdown === "Game Start" ? "game-start-text" : ""}`}>
+          <h1
+            className={`countdown-number ${
+              countdown === "Game Start" ? "game-start-text" : ""
+            }`}
+          >
             {countdown}
           </h1>
+        </div>
+      )}
+
+      {/* 중앙에 운동 제한 시간 및 남은 턴 표시 */}
+      {isGameStarted && (
+        <div className="game-timer">
+          <h2>제한 시간: {timeLeft}s</h2>
+          <h2>현재 턴: {turn}/10</h2>
         </div>
       )}
 
@@ -257,14 +316,22 @@ const SingleGamePlay = () => {
           <div className="exercise-content">
             <div className="exercise-preview">
               {exerciseFrame ? (
-                <img src={exerciseFrame} alt="운동 분석 화면" className="exercise-preview-img"/>
+                <img
+                  src={exerciseFrame}
+                  alt="운동 분석 화면"
+                  className="exercise-preview-img"
+                />
               ) : (
                 <p>웹캠 데이터를 가져오는 중...</p>
               )}
               <p>나의 화면</p>
             </div>
             <div className="exercise-example">
-              <img src={squatGif} alt="스쿼트 예시" className="exercise-example-img"/>
+              <img
+                src={squatGif}
+                alt="스쿼트 예시"
+                className="exercise-example-img"
+              />
               <p>예시 운동</p>
             </div>
           </div>
@@ -292,10 +359,13 @@ const SingleGamePlay = () => {
           <div className="hp-bar enemy" style={{ width: `${enemyHP}%` }}></div>
         </div>
 
+        {/* 공격/방어 턴 표시 */}
         <div
-          className={`turn-indicator ${isAttackTurn ? "attack" : "defense"}`}
+          className={`turn-indicator ${
+            turnType === "ATTACK" ? "attack" : "defense"
+          }`}
         >
-          {isAttackTurn ? "⚔️ 공격 턴" : "🛡️ 방어 턴"}
+          {turnType === "ATTACK" ? "⚔️ 공격 턴" : "🛡️ 방어 턴"}
         </div>
       </div>
 
@@ -337,7 +407,6 @@ const SingleGamePlay = () => {
           isWin={enemyHP <= 0}
           accuracy={accuracy}
           calories={184}
-          timeSpent={6}
         />
       )}
     </div>
