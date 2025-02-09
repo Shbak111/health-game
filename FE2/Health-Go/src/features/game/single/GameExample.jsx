@@ -1,14 +1,22 @@
 import './GameExample.css';
 import WhiteBackButton from '../../../commons/button/WhiteBackButton';
 import man1 from '../../../assets/images/character/man1.png';
+import man1_1 from '../../../assets/images/character/man1-1.png';
+import man1_attack from '../../../assets/images/man1_attack.png';
 import easy1 from '../../../assets/images/monster/easy1.png';
-import { useState } from 'react';
+import easy1_1 from '../../../assets/images/monster/easy1-1.png';
+import easy1_attack from '../../../assets/images/easy1_attack.png';
+import { useState, useEffect } from 'react';
 
 const GameExample = () => {
   const [turn, setTurn] = useState("attack");
   const [attackSuccess, setAttackSuccess] = useState(null);
   const [defenseSuccess, setDefenseSuccess] = useState(null);
   const [damageText, setDamageText] = useState("");
+  const [characterImage, setCharacterImage] = useState(man1);
+  const [characterAttackImage, setCahracterAttackImage] = useState(null);
+  const [damagePosition, setDamagePosition] = useState({ top: "50%", left: "80%" });
+
 
   const handleAttackTurn = () => {
     setTurn("attack");
@@ -22,10 +30,40 @@ const GameExample = () => {
     setDamageText("");
   };
 
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTurn(prevTurn => (prevTurn === "attack" ? "defense" : "attack"));
+      setAttackSuccess(null);
+      setDefenseSuccess(null);
+      setDamageText("");
+    }, 5000);
+
+    return () => clearInterval(timer);
+  }, []);
+
   const handleAttack = () => {
-    const isSuccess = Math.random() > 0.3; // 70% 확률로 성공
-    setAttackSuccess(isSuccess ? "user-attack-success" : "user-attack-fail");
-    setDamageText(isSuccess ? `-${Math.floor(Math.random() * 5000 + 5000)}` : "Miss");
+    const isSuccess = Math.random() > 0.1;
+    if (isSuccess) {
+      setCharacterImage(man1_1);
+      // setCahracterAttackImage(man1_attack);
+      setAttackSuccess("user-attack-success");
+      setDamageText(`-${Math.floor(Math.random() * 5000 + 5000)}`);
+      setDamagePosition({ top: "50%", left: "80%" });
+      
+      setTimeout(() => {
+        setCharacterImage(man1); // 원래 이미지로 복구
+        setDamageText("");
+        setAttackSuccess(null);
+      }, 800);
+    } else {
+      setAttackSuccess("user-attack-fail");
+      setDamageText("Miss");
+      setDamagePosition({ top: "50%", left: "80%" });
+      
+      setTimeout(() => {
+        setDamageText("");
+      }, 800);
+    }
   };
 
   const handleDefense = () => {
@@ -51,9 +89,16 @@ const GameExample = () => {
 
       {/* 캐릭터 영역 */}
       <div className="example-game-characters">
-        <img src={man1} alt="Player" className={`example-player ${attackSuccess} ${defenseSuccess}`} />
+        <img src={characterImage} alt="Player" className={`example-player ${attackSuccess} ${defenseSuccess}`} />
+        {attackSuccess === "user-attack-success" && <img src={man1_attack} alt="man1_attack" className="example-attack-img"/>}
+        {/* {attackSuccess === "user-attack-success" && <img src={man1_attack} alt="man1_attack" className="example-attack-img"/>} */}
         <img src={easy1} alt="Enemy" className={`example-enemy ${attackSuccess === "user-attack-success" ? "enemy-hit" : ""}`} />
-        {damageText && <div className="damage-text">{damageText}</div>}
+        {damageText && (
+          <div className={`damage-text ${attackSuccess === "user-attack-success" ? "damage-success" : "damage-fail"}`} 
+              style={{ top: damagePosition.top, left: damagePosition.left }}>
+            {damageText}
+          </div>
+        )}
       </div>
 
       {/* 운동 정보 표시 */}
