@@ -1,15 +1,80 @@
 import './GameExample.css';
 import WhiteBackButton from '../../../commons/button/WhiteBackButton';
 import man1 from '../../../assets/images/character/man1.png';
+import man1_1 from '../../../assets/images/character/man1-1.png';
+import man1_attack from '../../../assets/images/man1_attack.png';
 import easy1 from '../../../assets/images/monster/easy1.png';
-
+import easy1_1 from '../../../assets/images/monster/easy1-1.png';
+import easy1_attack from '../../../assets/images/easy1_attack.png';
+import { useState, useEffect } from 'react';
 
 const GameExample = () => {
+  const [turn, setTurn] = useState("attack");
+  const [attackSuccess, setAttackSuccess] = useState(null);
+  const [defenseSuccess, setDefenseSuccess] = useState(null);
+  const [damageText, setDamageText] = useState("");
+  const [characterImage, setCharacterImage] = useState(man1);
+  const [characterAttackImage, setCahracterAttackImage] = useState(null);
+  const [damagePosition, setDamagePosition] = useState({ top: "50%", left: "80%" });
+
+
+  const handleAttackTurn = () => {
+    setTurn("attack");
+    setAttackSuccess(null);
+    setDamageText("");
+  };
+
+  const handleDefenseTurn = () => {
+    setTurn("defense");
+    setDefenseSuccess(null);
+    setDamageText("");
+  };
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTurn(prevTurn => (prevTurn === "attack" ? "defense" : "attack"));
+      setAttackSuccess(null);
+      setDefenseSuccess(null);
+      setDamageText("");
+    }, 5000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  const handleAttack = () => {
+    const isSuccess = Math.random() > 0.1;
+    if (isSuccess) {
+      setCharacterImage(man1_1);
+      // setCahracterAttackImage(man1_attack);
+      setAttackSuccess("user-attack-success");
+      setDamageText(`-${Math.floor(Math.random() * 5000 + 5000)}`);
+      setDamagePosition({ top: "50%", left: "80%" });
+      
+      setTimeout(() => {
+        setCharacterImage(man1); // 원래 이미지로 복구
+        setDamageText("");
+        setAttackSuccess(null);
+      }, 800);
+    } else {
+      setAttackSuccess("user-attack-fail");
+      setDamageText("Miss");
+      setDamagePosition({ top: "50%", left: "80%" });
+      
+      setTimeout(() => {
+        setDamageText("");
+      }, 800);
+    }
+  };
+
+  const handleDefense = () => {
+    const isSuccess = Math.random() > 0.5; // 50% 확률로 방어 성공
+    setDefenseSuccess(isSuccess ? "user-defense-success" : "user-defense-fail");
+    setDamageText(isSuccess ? "방어 성공" : `-${Math.floor(Math.random() * 3000 + 2000)}`);
+  };
+
   return (
     <div className="example-game-container">
-      <WhiteBackButton
-        locate="stage-mode"
-      />
+      <WhiteBackButton locate="stage-mode" />
 
       {/* 상단 체력바 및 타이머 */}
       <div className="example-game-header">
@@ -24,8 +89,16 @@ const GameExample = () => {
 
       {/* 캐릭터 영역 */}
       <div className="example-game-characters">
-        <img src={man1} alt="Player" className="example-player" />
-        <img src={easy1} alt="Enemy" className="example-enemy" />
+        <img src={characterImage} alt="Player" className={`example-player ${attackSuccess} ${defenseSuccess}`} />
+        {attackSuccess === "user-attack-success" && <img src={man1_attack} alt="man1_attack" className="example-attack-img"/>}
+        {/* {attackSuccess === "user-attack-success" && <img src={man1_attack} alt="man1_attack" className="example-attack-img"/>} */}
+        <img src={easy1} alt="Enemy" className={`example-enemy ${attackSuccess === "user-attack-success" ? "enemy-hit" : ""}`} />
+        {damageText && (
+          <div className={`damage-text ${attackSuccess === "user-attack-success" ? "damage-success" : "damage-fail"}`} 
+              style={{ top: damagePosition.top, left: damagePosition.left }}>
+            {damageText}
+          </div>
+        )}
       </div>
 
       {/* 운동 정보 표시 */}
@@ -39,9 +112,14 @@ const GameExample = () => {
       </div>
 
       {/* 예시 영상 버튼 */}
-      {/* <button className="example-video-button">예시 영상</button> */}
+      <div className="example-button-container">
+        <button className="example-attack-turn-button" onClick={handleAttackTurn}>공격 턴</button>
+        <button className="example-defense-turn-button" onClick={handleDefenseTurn}>방어 턴</button>
+        <button className="example-user-attack-button" onClick={handleAttack}>유저 공격</button>
+        <button className="example-monster-attack-button" onClick={handleDefense}>몬스터 공격</button>
+      </div>
     </div>
   );
-}
+};
 
 export default GameExample;

@@ -56,14 +56,35 @@ html, body {
 
 /* 캐릭터 영역 */
 .example-game-characters {
+  position: absolute;
+  top: 15%;
   display: flex;
   justify-content: space-around;
   width: 95%;
 }
 
-.example-player, .example-enemy {
-  width: 150px;
-  height: auto;
+.example-player, .example-enemy, .example-attack-img {
+  position: absolute;
+  width: auto;
+  height: 285px;
+}
+
+.example-player {
+  left: 20%;
+}
+
+.example-enemy {
+  right: 20%;
+}
+
+.example-attack-img {
+  margin: auto;
+  animation: attack-move 0.5s linear forwards;
+}
+
+@keyframes attack-move {
+  0% { left: 40%; opacity: 1; }
+  100% { left: 60%; opacity: 0; }
 }
 
 /* 운동 정보 표시 */
@@ -103,7 +124,7 @@ html, body {
 }
 
 /* 예시 영상 버튼 */
-.example-video-button {
+/* .example-video-button {
   position: absolute;
   top: 20px;
   right: 20px;
@@ -112,4 +133,81 @@ html, body {
   border: none;
   border-radius: 5px;
   cursor: pointer;
+} */
+
+/* 공격 애니메이션 */
+.user-attack-success {
+  animation: player-attack 0.5s ease-in-out;
+}
+
+/* @keyframes player-attack {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(20px); }
+  100% { transform: translateX(0); }
+} */
+
+/* 몬스터 피격 애니메이션 */
+.enemy-hit {
+  animation: enemy-hit 0.3s ease-in-out;
+}
+
+@keyframes enemy-hit {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-10px); }
+  50% { transform: translateX(10px); }
+  75% { transform: translateX(-5px); }
+  100% { transform: translateX(0); }
+}
+
+/* 방어 애니메이션 */
+.user-defense-success::after {
+  content: url('../../../assets/icons/shield.png');
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: shield-effect 0.5s ease-in-out;
+}
+
+@keyframes shield-effect {
+  0% { opacity: 0; transform: scale(0.5); }
+  50% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+/* 데미지 텍스트 애니메이션 */
+.damage-text {
+  position: absolute;
+  font-size: 24px;
+  font-weight: bold;
+  font-family: "Press Start 2P", cursive;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: damage-float 1s ease-in-out;
+}
+
+@keyframes damage-float {
+  0% { opacity: 1; transform: translateY(0); }
+  50% { opacity: 0.8; transform: translateY(-10px); }
+  100% { opacity: 0; transform: translateY(-20px); }
+}
+
+/* 공격 성공 시 노란색 8비트 스타일 텍스트 */
+.damage-success {
+  color: yellow;
+  font-size: 2rem;
+  text-shadow: 5px 5px 0px black, -5px -5px 0px black, 5px -5px 0px black, -5px 5px 0px black;
+}
+
+/* 공격 실패 시 빨간색 텍스트 */
+.damage-fail {
+  color: red;
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+@font-face {
+  font-family: "Press Start 2P";
+  src: url('../../../assets/fonts/PressStart2P-Regular.ttf');
 }
