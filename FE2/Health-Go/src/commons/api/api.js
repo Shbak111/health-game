@@ -3,7 +3,7 @@ import store from "../../app/store";
 import { updateToken } from "../../features/auth/authSlice";
 
 // ✅ 백엔드 API 기본 URL (직접 설정)
-const API_BASE_URL = "http://localhost:8080"; // 필요하면 여기에 직접 URL 수정
+const API_BASE_URL = "/api"; // 필요하면 여기에 직접 URL 수정
 
 // ✅ Axios 인스턴스 생성
 const api = axios.create({
