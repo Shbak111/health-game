@@ -35,14 +35,15 @@ const SingleGamePlay = () => {
   const [accuracy, setAccuracy] = useState(null); // 운동 정확도 상태
   const [exerciseFrame, setExerciseFrame] = useState(null); // 웹캠 분석 이미지
   const [turn, setTurn] = useState(1);
+  const [face, setFace] = useState(0); // 필요없으면 지워도 됨
   const [turnType, setTurnType] = useState("ATTACK"); // ✅ 기본값: ATTACK
-  const [playerHP, setPlayerHP] = useState(100); // 플레이어 체력
-  const [enemyHP, setEnemyHP] = useState(100); // 몬스터 체력
   const [exerciseCount, setExerciseCount] = useState(0); // 수행한 운동 횟수
   const [showResult, setShowResult] = useState(false); // 결과 모달 상태
   const [showExerciseModal, setShowExerciseModal] = useState(true); // 운동 가이드 모달 상태
-  const [timeLeft, setTimeLeft] = useState(30); // ✅ 운동 제한시간 30초
+  const [timeLeft, setTimeLeft] = useState(5); // ✅ 운동 제한시간 30초
   const accuracyIntervalRef = useRef(null); // ✅ 정확도 전송을 관리할 Ref
+  const [playerCharacter, setPlayerCharacter] = useState(null); // ✅ 플레이어 캐릭터 상태 추가
+  const [monsterCharacter, setMonsterCharacter] = useState(null); // ✅ 몬스터 캐릭터 상태 추가
 
   const [countdown, setCountdown] = useState(null); // ✅ 카운트다운 상태 추가
   const [showCountdown, setShowCountdown] = useState(false); // ✅ 카운트다운 표시 여부
@@ -50,6 +51,31 @@ const SingleGamePlay = () => {
 
   const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
   const exerciseGuide = EXERCISE_GUIDES[currentExercise];
+
+  const [playerHP, setPlayerHP] = useState(null); // 플레이어 체력
+  const [enemyHP, setEnemyHP] = useState(null); // 몬스터 체력
+  const [maxPlayerHP, setMaxPlayerHP] = useState(null); // 플레이어의 최대 HP
+  const [maxEnemyHP, setMaxEnemyHP] = useState(null); // 몬스터의 최대 HP
+  const [currentMonsterFace, setCurrentMonsterFace] = useState(null); // 현재 몬스터 식별
+
+  // ✅ 체력 바 비율 계산 (초기값 없을 때 대비)
+  const playerHPBar =
+    playerHP !== null && maxPlayerHP !== null
+      ? `${(playerHP / maxPlayerHP) * 100}%`
+      : "100%";
+
+  const enemyHPBar =
+    enemyHP !== null && maxEnemyHP !== null
+      ? `${(enemyHP / maxEnemyHP) * 100}%`
+      : "100%";
+
+  useEffect(() => {
+    console.log(`🩸 플레이어 HP 변경: ${playerHP} / ${maxPlayerHP}`);
+  }, [playerHP]);
+
+  useEffect(() => {
+    console.log(`👹 몬스터 HP 변경: ${enemyHP} / ${maxEnemyHP}`);
+  }, [enemyHP]);
 
   // ✅ 카운트다운 시작 함수
   const startCountdown = () => {
@@ -148,55 +174,97 @@ const SingleGamePlay = () => {
 
             // ✅ 조건문 없이 그대로 반영
             setTurn(data.status.turn);
-            console.log(`🔄 턴 업데이트: ${data.status.turn}`);
-
-            setPlayerHP(data.status.players?.[nickname]?.hp || 100);
+            setFace(data.status.face);
             setExerciseCount(data.status.players?.[nickname]?.count || 0);
-            setEnemyHP(data.status.monster?.hp || 100);
             setTurnType(data.status.players?.[nickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반영
-            console.log("🔄 턴 타입 업데이트: ", data.status);
+            setPlayerCharacter(
+              `http://localhost:8080${data?.status.players?.[nickname]?.standingImg}`
+            ); // ✅ 백엔드에서 받은 캐릭터 반영
+            setMonsterCharacter(
+              `http://localhost:8080${
+                data?.status.monster?.[data.status.face]?.standingImg
+              }`
+            ); // ✅ 백엔드에서 받은 몬스터 캐릭터 반영
+
+            if (data.status) {
+              const playerData = data.status.players?.[nickname];
+              const monsterData = data.status.monster?.[data.status.face];
+
+              if (playerData) {
+                // ✅ 첫 번째 턴이라면 maxPlayerHP를 설정
+                console.log("턴정보", data.status.turn);
+                if (data.status.turn === 1 && maxPlayerHP === null) {
+                  console.log(
+                    `✅ 초기 설정: 플레이어 최대 HP ${playerData.hp}`
+                  );
+                  setMaxPlayerHP(playerData.hp);
+                }
+                setPlayerHP(playerData.hp);
+              }
+
+              // ✅ 몬스터 체력 업데이트 (기존 몬스터와 다를 경우에만 maxEnemyHP 업데이트)
+              if (monsterData) {
+                if (currentMonsterFace !== data.status.face) {
+                  console.log(
+                    `✅ 새로운 몬스터 등장! 초기 최대 HP: ${monsterData.hp}`
+                  );
+                  setMaxEnemyHP(monsterData.hp);
+                  setCurrentMonsterFace(data.status.face); // 현재 몬스터 갱신
+                }
+                setEnemyHP(monsterData.hp);
+              }
+            }
+
+            // ✅ HP 반영 (애니메이션을 위해 기존 값과 비교 후 업데이트)
+            // setPlayerHP((prevHP) => {
+            //   if (prevHP !== data.status.players?.[nickname]?.hp) {
+            //     console.log(
+            //       `🩸 플레이어 HP 변경: ${prevHP} → ${data.status.players?.[nickname]?.hp}`
+            //     );
+            //     setPlayerHPBar(`${data.status.players?.[nickname]?.hp}%`);
+            //   }
+            //   return data.status.players?.[nickname]?.hp || 100;
+            // });
+
+            // setEnemyHP((prevHP) => {
+            //   if (prevHP !== data.status.monster?.[data.status.face].hp) {
+            //     console.log(
+            //       `👹 몬스터 HP 변경: ${prevHP} → ${
+            //         data.status.monster?.[data.status.face].hp
+            //       }`
+            //     );
+            //     setEnemyHPBar(`${data.status.monster?.[data.status.face].hp}%`);
+            //   }
+            //   return data.status.monster?.[data.status.face].hp || 100;
+            // });
+
+            console.log("🔄 백에서 받은 데이터: ", data.status);
           }
 
           // ✅ 턴이 바뀌면 일시정지 요청 및 모달 열기
           if (
-            data.status.actionTime === 30 &&
+            data.status.actionTime === 5 &&
             data.status.turn !== turn &&
-            data.status.turn <= 10
+            data.status.turn <= 6
           ) {
             setShowExerciseModal(true);
             stopAccuracyUpdate();
             sendPauseRequest();
           }
 
-          // ✅ 10번째 턴이 끝나면 게임 종료 요청 보내기
-          if (data.status.turn === 11) {
-            console.log("🚨 마지막 턴 종료! 게임 종료 요청 전송");
-            sendGameEndRequest();
+          // ✅ 결과가 나오면 정확도 업데이트 중지 및 결과 모달 표시
+          if (data.status.status === "RESULT") {
+            console.log("결과", data.status);
+            stopAccuracyUpdate();
             setShowResult(true);
           }
-
-          // if (data.status === "RESULT") {
-          //   console.log("🏆 게임 결과 수신 → 결과 모달 표시");
-          //   sendGameEndRequest();
-          //   setShowResult(true);
-          // }
         }
       );
       return () => {
         subscription.unsubscribe(); // ✅ 구독 중복 방지
       };
     }
-  }, [isConnected, roomId]);
-
-  // ✅ 게임 종료 요청 함수
-  const sendGameEndRequest = () => {
-    if (stompClient && isConnected) {
-      stompClient.publish({
-        destination: `/game/solo/${roomId}/end`,
-      });
-      console.log("🛑 게임 종료 요청 전송됨");
-    }
-  };
+  }, [isConnected, roomId, currentMonsterFace]);
 
   // ✅ 정확도 전송 중지 함수
   const stopAccuracyUpdate = () => {
@@ -260,7 +328,7 @@ const SingleGamePlay = () => {
 
       accuracyIntervalRef.current = setInterval(() => {
         setAccuracy((prevAccuracy) => {
-          console.log(`📡 정확도 업데이트: ${prevAccuracy}%`);
+          // console.log(`📡 정확도 업데이트: ${prevAccuracy}%`);
           stompClient.publish({
             destination: `/game/solo/${roomId}/acc`,
             body: JSON.stringify({
@@ -299,7 +367,7 @@ const SingleGamePlay = () => {
       {isGameStarted && (
         <div className="game-timer">
           <h2>제한 시간: {timeLeft}s</h2>
-          <h2>현재 턴: {turn}/10</h2>
+          <h2>현재 턴: {turn}/6</h2>
         </div>
       )}
 
@@ -349,14 +417,11 @@ const SingleGamePlay = () => {
       {/* 체력 바 & 타이머 */}
       <div className="game-status">
         <div className="hp-bar-container">
-          <div
-            className="hp-bar player"
-            style={{ width: `${playerHP}%` }}
-          ></div>
+          <div className="hp-bar player" style={{ width: playerHPBar }}></div>
         </div>
 
         <div className="hp-bar-container">
-          <div className="hp-bar enemy" style={{ width: `${enemyHP}%` }}></div>
+          <div className="hp-bar enemy" style={{ width: enemyHPBar }}></div>
         </div>
 
         {/* 공격/방어 턴 표시 */}
@@ -371,8 +436,8 @@ const SingleGamePlay = () => {
 
       {/* 캐릭터와 몬스터 */}
       <div className="battle-scene">
-        <img src={man1} alt="Player" className="character" />
-        <img src={easy3} alt="Enemy" className="character" />
+        <img src={playerCharacter} alt="Player" className="character" />
+        <img src={monsterCharacter} alt="Enemy" className="character" />
       </div>
 
       {/* 웹캠 & 운동 상태 */}
