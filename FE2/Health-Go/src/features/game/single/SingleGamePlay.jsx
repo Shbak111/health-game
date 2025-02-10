@@ -3,8 +3,10 @@ import WhiteBackButton from "../../../commons/button/WhiteBackButton";
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
-import man1 from "../../../assets/images/character/man1.png";
-import easy3 from "../../../assets/images/monster/easy3.png";
+// import man1 from "../../../assets/images/character/man1.png";
+// import easy3 from "../../../assets/images/monster/easy3.png";
+import man1_attack from '../../../assets/images/man1_attack.png';
+import monster1_attack from '../../../assets/images/easy1_attack.png';
 import SingleGameResult from "./SingleGameResult";
 import { getStompClient } from "../../../middleware/websocketMiddleware"; // ✅ WebSocket 가져오기
 import squatGif from "../../../assets/workout/squat_10.gif"; // ✅ GIF 파일 추가
@@ -57,6 +59,14 @@ const SingleGamePlay = () => {
   const [maxPlayerHP, setMaxPlayerHP] = useState(null); // 플레이어의 최대 HP
   const [maxEnemyHP, setMaxEnemyHP] = useState(null); // 몬스터의 최대 HP
   const [currentMonsterFace, setCurrentMonsterFace] = useState(null); // 현재 몬스터 식별
+
+  const [prevTurnType, setPrevTurnType] = useState("ATTACK"); // 이전 턴 타입 저장
+  const [attackAnimation, setAttackAnimation] = useState(false);  // 공격 애니메이션 발동
+  const [defenseAnimation, setDefenseAnimation] = useState(false);  // 방어 애니메이션 발동
+  const [damageText, setDamageText] = useState(""); // 데미지 텍스트
+  const [attackSuccess, setAttackSuccess] = useState(null); // 공격 성공 여부
+  const [defenseSuccess, setDefenseSuccess] = useState(null); // 방어 성공 여부
+  const [damagePosition, setDamagePosition] = useState({ top: "30%", left: "80%" });
 
   // ✅ 체력 바 비율 계산 (초기값 없을 때 대비)
   const playerHPBar =
@@ -163,6 +173,8 @@ const SingleGamePlay = () => {
     if (stompClient && isConnected && roomId) {
       console.log(`🔗 게임 WebSocket 구독 시작: /topic/${roomId}/status`);
 
+
+
       const subscription = stompClient.subscribe(
         `/topic/${roomId}/status`,
         (message) => {
@@ -215,29 +227,6 @@ const SingleGamePlay = () => {
               }
             }
 
-            // ✅ HP 반영 (애니메이션을 위해 기존 값과 비교 후 업데이트)
-            // setPlayerHP((prevHP) => {
-            //   if (prevHP !== data.status.players?.[nickname]?.hp) {
-            //     console.log(
-            //       `🩸 플레이어 HP 변경: ${prevHP} → ${data.status.players?.[nickname]?.hp}`
-            //     );
-            //     setPlayerHPBar(`${data.status.players?.[nickname]?.hp}%`);
-            //   }
-            //   return data.status.players?.[nickname]?.hp || 100;
-            // });
-
-            // setEnemyHP((prevHP) => {
-            //   if (prevHP !== data.status.monster?.[data.status.face].hp) {
-            //     console.log(
-            //       `👹 몬스터 HP 변경: ${prevHP} → ${
-            //         data.status.monster?.[data.status.face].hp
-            //       }`
-            //     );
-            //     setEnemyHPBar(`${data.status.monster?.[data.status.face].hp}%`);
-            //   }
-            //   return data.status.monster?.[data.status.face].hp || 100;
-            // });
-
             console.log("🔄 백에서 받은 데이터: ", data.status);
           }
 
@@ -247,9 +236,11 @@ const SingleGamePlay = () => {
             data.status.turn !== turn &&
             data.status.turn <= 6
           ) {
-            setShowExerciseModal(true);
             stopAccuracyUpdate();
             sendPauseRequest();
+            setTimeout(() => {
+              setShowExerciseModal(true);
+            }, 3000);
           }
 
           // ✅ 결과가 나오면 정확도 업데이트 중지 및 결과 모달 표시
@@ -258,13 +249,59 @@ const SingleGamePlay = () => {
             stopAccuracyUpdate();
             setShowResult(true);
           }
+
+          // 공격 턴이 끝났을 때!
+          if (prevTurnType === "ATTACK" && turnType === 'DEFENSE') {
+            setAttackAnimation(true);
+
+            // 공격 성공 시 애니메이션 설정
+            if (data?.status?.players?.[nickname]?.success === true) {
+              setAttackSuccess("user-attack-success");
+              setDamageText(data?.status?.players?.[nickname]?.damage);
+              setDamagePosition({ top: "30%", left: "80%" });
+
+            } else {
+              // 공격 실패 시 애니메이션 설정
+              setAttackSuccess("user-attack-fail");
+              setDamageText("Miss");
+              setDamagePosition({ top: "30%", left: "80%" });
+
+            }
+            setAttackSuccess(null);
+            setDamageText("");
+            setAttackAnimation(false);
+            setPrevTurnType(turnType);
+          }
+
+          // 방어 턴이 끝났을 때!
+          if (prevTurnType === "DEFENSE" && turnType === 'ATTACK') {
+            setDefenseAnimation(true);
+
+            // 방어 성공 시 애니메이션 설정
+            if (data?.status?.players?.[nickname]?.success === true) {
+              setDefenseSuccess("user-defense-success");
+              setDamageText("방어 성공!");
+              setDamagePosition({ top: "30%", left: "30%" });
+
+            } else {
+              // 방어 실패 시 애니메이션 설정
+              setDefenseSuccess("user-defense-fail");
+              setDamageText(data?.status?.monster?.[face]?.damage);
+              setDamagePosition({ top: "30%", left: "10%" });
+
+            }
+            setDefenseSuccess(null);
+            setDamageText("");
+            setDefenseAnimation(false);
+            setPrevTurnType(turnType);
+          }
         }
       );
       return () => {
         subscription.unsubscribe(); // ✅ 구독 중복 방지
       };
     }
-  }, [isConnected, roomId, currentMonsterFace]);
+  }, [isConnected, roomId, currentMonsterFace, turnType]);
 
   // ✅ 정확도 전송 중지 함수
   const stopAccuracyUpdate = () => {
@@ -345,6 +382,18 @@ const SingleGamePlay = () => {
       };
     }
   }, [isGameStarted, turn]); // ✅ 정확도 전송을 의존성에서 분리
+
+  useEffect(() => {
+    if (turnType === "DEFENSE") {
+      setAttackAnimation(true);
+
+      // if ()
+      
+      setTimeout(() => {
+        setAttackAnimation(false);
+      }, 800); // 애니메이션 지속시간 (0.8초)
+    }
+  }, [turnType]);
 
   return (
     <div className="singlegameplay-container">
@@ -437,6 +486,20 @@ const SingleGamePlay = () => {
       {/* 캐릭터와 몬스터 */}
       <div className="battle-scene">
         <img src={playerCharacter} alt="Player" className="character" />
+        {attackAnimation && <img src={man1_attack} alt="attack-img" className="user-attack-img" />}
+        {defenseAnimation && <img src={monster1_attack} alt="attack-img" className="monster-attack-img" />}
+        {attackSuccess !== null && (
+          <span className={`damage-text ${attackSuccess === "user-attack-success" ? "damage-success" : "damage-fail"}`} 
+              style={{ top: damagePosition.top, left: damagePosition.left }}>
+            {damageText}
+          </span>
+        )}
+        {defenseSuccess !== null && (
+          <span className={`damage-text ${defenseSuccess === "user-defense-fail" ? "damage-success" : "damage-fail"}`} 
+              style={{ top: damagePosition.top, left: damagePosition.left }}>
+            {damageText}
+          </span>
+        )}
         <img src={monsterCharacter} alt="Enemy" className="character" />
       </div>
 

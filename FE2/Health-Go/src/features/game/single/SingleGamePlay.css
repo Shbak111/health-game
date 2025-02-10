@@ -394,3 +394,29 @@ h3 {
     transform: scale(1.2);
   }
 }
+
+.user-attack-img {
+  position: absolute;
+  width: auto;
+  height: 285px;
+}
+
+.user-attack-img {
+  margin: auto;
+  animation: user-attack-move 0.8s linear forwards;
+}
+
+@keyframes user-attack-move {
+  0% { left: 30%; opacity: 1; }
+  100% { left: 45%; opacity: 1; }
+}
+
+.example-monster-attack-img {
+  margin: auto;
+  animation: monster-attack-move 0.8s linear forwards;
+}
+
+@keyframes monster-attack-move {
+  0% { left: 40%; opacity: 1; }
+  100% { left: 35%; opacity: 1; }
+}
