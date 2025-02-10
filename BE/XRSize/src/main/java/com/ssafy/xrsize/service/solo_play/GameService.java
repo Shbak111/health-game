@@ -1,9 +1,6 @@
 package com.ssafy.xrsize.service.solo_play;
 
-import com.ssafy.xrsize.dto.solo_play.Monster;
-import com.ssafy.xrsize.dto.solo_play.Player;
-import com.ssafy.xrsize.dto.solo_play.RoomStatus;
-import com.ssafy.xrsize.dto.solo_play.StageResult;
+import com.ssafy.xrsize.dto.solo_play.*;
 import com.ssafy.xrsize.entity.game.ActionEntity;
 import com.ssafy.xrsize.entity.game.StageLogEntity;
 import com.ssafy.xrsize.exception.XRSizeCustomException;
@@ -233,7 +230,7 @@ public class GameService {
             // 일반 모드에서는 공수교대를 설정
             for (Player player : players.values()) {
                 player.setStatus("INGAME");
-                player.setHp(1000);
+                player.setHp(100);
                 player.setType("MANAGER".equals(player.getGrant()) ? "ATTACK" : "DEFENSE");
                 setRandomAction(player);
             }
@@ -296,7 +293,8 @@ public class GameService {
                         player.setHp(player.getHp() - currentMonster.getDamage());
                         if (player.getHp() <= 0) {
                             player.setHp(0);
-                            roomStatus.setStatus("RESULT");
+                            player.setWinLose("LOSE");
+                            endGame(roomId);
                         }
                     } else {
                         player.setDamage(0);
@@ -312,12 +310,15 @@ public class GameService {
                             if (face == 2) {
                                 // 여기엔 user의 max_diff를 업데이트 하는 로직이 들어가야 함.
                                 userService.updateMaxDifficulty(player.getUserId(), roomStatus.getDifficulty());
+                                player.setWinLose("WIN");
                                 endGame(roomId);
                             }
                             else roomStatus.setFace(face + 1);
                         }
                     }
                 }
+
+                player.setCalorie(player.getCalorie() + player.getAction().getCalorie());
             }
         }
         else if ("MULTI".equals(roomStatus.getType())) {
@@ -357,13 +358,17 @@ public class GameService {
                     winner.setHp(winner.getHp()); // 방어자는 HP 유지
                 }
 
+                winner.setCalorie(winner.getCalorie() + winner.getAction().getCalorie());
+                loser.setCalorie(loser.getCalorie() + loser.getAction().getCalorie());
+
                 // 진쪽이 hp가 0이면 끝.
                 if(loser.getHp() == 0) {
                     // 여기에 multi 결과 user에 반영하는 로직이 추가 되어야 함.
                     // winner에게 win 1 증가, loser에게 lose 1증가
                     // 각각 평균 정확도 업데이트, rank point 업데이트
                     //
-
+                    winner.setWinLose("WIN");
+                    loser.setWinLose("LOSE");
                     endGame(roomId);
                 }
             }
@@ -394,17 +399,49 @@ public class GameService {
          */
     }
 
-    // 게임 종료 후 결과 리턴
     public void sendResult(String roomId) {
         RoomStatus roomStatus = findRoom(roomId);
+        if (roomStatus == null) {
+            System.out.println("sendResult 실패: roomStatus가 null입니다.");
+            return;
+        }
+
+        Map<String, Object> response = new HashMap<>();
+        List<StageResult> resultList = new ArrayList<>();
+        System.out.println("sendResult 호출, roomId: " + roomId);
+
         try {
-            for (Player player : roomStatus.getPlayers().values()) {
-                Map<String, Object> response = new HashMap<>();
-                StageResult result = stageLogService.stageStatics(roomId, player.getUserId());
-                response.put("result", result);
-                simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/result", response);
+            if (roomStatus.getPlayers().isEmpty()) {
+                System.out.println("sendResult 실패: 플레이어 목록이 비어 있음.");
+                return;
             }
+
+            for (Player player : roomStatus.getPlayers().values()) {
+                System.out.println("플레이어 정보: " + player);
+
+                StageResult result = stageLogService.stageStatics(roomId, player.getUserId());
+
+                // result가 null이면 기본값을 가진 StageResult 생성
+                if (result == null) {
+                    System.out.println("stageStatics 조회 결과 없음, 기본값 생성");
+                    result = new StageResult();
+                }
+
+                result.setRoomId(roomId);
+                result.setNickname(player.getNickname());
+                result.setCalorie(player.getCalorie());
+                result.setWinLose(player.getWinLose());
+                resultList.add(result);
+            }
+
+            response.put("result", resultList);
+            System.out.println("게임 종료로 인한 결과 send: " + resultList);
+
+            simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/result", response);
+            System.out.println("메시지 전송 완료: " + response);
+
         } catch (Exception e) {
+            simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/result", response);
             throw new XRSizeCustomException(XRSizeErrorCode.RETURN_RESULT_ERROR);
         }
     }
@@ -423,4 +460,18 @@ public class GameService {
             }
         }
     }
+
+    // 승패 계산 및 유저 반영
+    public void saveMultiResult(String roomId) {
+        RoomStatus room = findRoom(roomId);
+        System.out.println("멀티 결과 저장");
+        for(Player player : room.getPlayers().values()) {
+            if ("WIN".equals(player.getWinLose())){
+                userService.updateWin(player.getUserId(), (float) player.getAccSum() / player.getAccCount());
+            } else if ("LOSE".equals(player.getWinLose())){
+                userService.updateLose(player.getUserId(), (float) player.getAccSum() / player.getAccCount());
+            }
+        }
+    }
+
 }
