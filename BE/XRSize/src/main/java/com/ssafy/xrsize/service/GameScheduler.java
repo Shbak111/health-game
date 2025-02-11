@@ -79,7 +79,7 @@ public class GameScheduler {
             // 턴 지났으므로 턴 증가
             gameService.increaseTurn(roomId);
             
-            roomStatus.setActionTime(30); // 시간이 0이 되면 다시 초기화
+            roomStatus.setActionTime(5); // 시간이 0이 되면 다시 초기화
             // 30초 마다 공/방을 바꿔줘야 함.
             // 솔로 챌린지 일때 턴이 바뀌지 않음 그래서 if문으로 처리하겠음!(민우)
             if (roomStatus.getDifficulty() != 4) {
