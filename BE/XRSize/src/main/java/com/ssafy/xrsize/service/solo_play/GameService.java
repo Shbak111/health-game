@@ -289,7 +289,7 @@ public class GameService {
                 Monster currentMonster = monster.get(face);
 
                 if (acc < 5) {
-                    player.setSuccess(false);
+                    player.setSuccess("FALSE");
                     if ("DEFENSE".equals(player.getType())) {
                         player.setHp(player.getHp() - currentMonster.getDamage() * 10);
                         if (player.getHp() <= 0) {
@@ -301,7 +301,7 @@ public class GameService {
                         player.setDamage(0);
                     }
                 } else {
-                    player.setSuccess(true);
+                    player.setSuccess("TRUE");
                     if (!"DEFENSE".equals(player.getType())) {
                         player.setDamage((player.getAccSum() / player.getAccCount()) * 15);
                         currentMonster.setHp(currentMonster.getHp() - player.getDamage());
@@ -347,7 +347,8 @@ public class GameService {
 
             // 승자/패자 처리
             if (winner != null && loser != null) {
-                winner.setSuccess(true);
+                winner.setSuccess("TRUE");
+                loser.setSuccess("FALSE");
 
                 if ("ATTACK".equals(winner.getType())) {
                     int damage = winner.getAccuracy() * 6;

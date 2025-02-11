@@ -82,11 +82,17 @@ public class GameScheduler {
             roomStatus.setActionTime(roomStatus.getActionTime() - 1);
             // 전체 소요 시간 증가
             roomStatus.setSpendTime(roomStatus.getSpendTime() + 1);
+
+            // 클라이언트로 메시지 전송
+            simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+            System.out.println("Broadcasting time for Room " + roomId + ": " + roomStatus);
         } else {
             // 추가로, 30초 는 1턴을 의미하기 때문에 데미지 계산을 하고 반영해 줘야 함
             gameService.calculateDamage(roomId);
             // 30초 마다 스테이지 로그 저장
             gameService.saveStageLog(roomId);
+
+            roomStatus.setActionTime(5); // 시간이 0이 되면 다시 초기화
             // 턴 지났으므로 턴 증가
             gameService.increaseTurn(roomId);
 
@@ -108,10 +114,6 @@ public class GameScheduler {
         if(roomStatus.getDifficulty() == 4 && roomStatus.getSpendTime() >= CHALLENGE_LIMIT) {
             gameService.endGame(roomId);
         }
-
-        // 클라이언트로 메시지 전송
-        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
-        System.out.println("Broadcasting time for Room " + roomId + ": " + roomStatus);
     }
 
     // ✅ 특정 roomId의 게임을 일시정지
