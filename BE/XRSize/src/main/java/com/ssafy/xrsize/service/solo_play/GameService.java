@@ -67,6 +67,7 @@ public class GameService {
                 .userId(userId)
                 .character(character)
                 .nickname(nickname)
+                .status("WAIT")
                 .build();
         characterService.setCharacterImg(player, character);
 
