@@ -45,7 +45,7 @@ const connectToWebSocket = (store, userId, characterImg) => {
   const socket = new WebSocket("ws://localhost:8080/ws");
   stompClient = new Client({
     webSocketFactory: () => socket,
-    debug: (msg) => console.log("📡 WebSocket Debug:", msg), // 🔹 디버그 메시지 추가
+    // debug: (msg) => console.log("📡 WebSocket Debug:", msg), // 🔹 디버그 메시지 추가
     reconnectDelay: 5000, // ✅ 자동 재연결 (5초)
     onConnect: () => {
       console.log("✅ WebSocket Connected (Middleware)");

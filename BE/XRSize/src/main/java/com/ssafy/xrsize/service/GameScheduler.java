@@ -106,7 +106,6 @@ public class GameScheduler {
             for (Player player : roomStatus.getPlayers().values()) {
                 player.setAccCount(0);
                 player.setAccSum(0);
-                player.setAccuracy(0);
                 player.setSuccess(null);
             }
 
@@ -159,11 +158,19 @@ public class GameScheduler {
 
         // 게임 상태를 다시 "INGAME"으로 변경
         roomStatus.setStatus("INGAME");
+        roomStatus.setActionTime(5);
+
+        // 모든 플레이어의 정확도 정보 초기화
+        for (Player player : roomStatus.getPlayers().values()) {
+            player.setAccCount(0);
+            player.setAccSum(0);
+            player.setSuccess(null);
+        }
 
         // 클라이언트에게 상태 업데이트 전송
-        Map<String, Object> response = new HashMap<>();
-        response.put("resume", roomStatus);
-        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+//        Map<String, Object> response = new HashMap<>();
+//        response.put("resume", roomStatus);
+//        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
 
         // 스케줄러 다시 실행
         startGameScheduler(roomId);

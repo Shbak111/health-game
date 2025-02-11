@@ -197,10 +197,12 @@ public class WebSocketController {
         int acc = (int) request.get("accuracy");
 
         RoomStatus roomStatus = gameService.findRoom(roomId);
-        Player player = roomStatus.getPlayers().get(nickname);
-        player.setAccSum(player.getAccSum() + acc);
-        player.setAccCount(player.getAccCount() + 1);
-        player.setAccuracy((player.getAccSum() / player.getAccCount()));
+        if(!"PAUSED".equals(roomStatus.getStatus())) {
+            Player player = roomStatus.getPlayers().get(nickname);
+            player.setAccSum(player.getAccSum() + acc);
+            player.setAccCount(player.getAccCount() + 1);
+            player.setAccuracy((player.getAccSum() / player.getAccCount()));
+        }
     }
 
     // 게임 일시정지 신호 수신
