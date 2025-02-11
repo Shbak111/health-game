@@ -29,9 +29,6 @@ const MultiTest = () => {
     const socket = new WebSocket("ws://localhost:8080/ws");
     const stompClient = new Client({
       webSocketFactory: () => socket,
-      debug: (message) => {
-        console.log(message);
-      },
       onConnect: () => {
         console.log("Connected");
         setIsConnected(true);
@@ -101,6 +98,13 @@ const MultiTest = () => {
             setData(data.status);
           }
         });
+
+        // 결과값 구독
+        stompClientRef.current.subscribe(`/topic/${res.data.roomId}/result`, (message) => {
+          const data = JSON.parse(message.body);
+          console.log(`Result from /topic/${res.data.roomId}/result:`, data);
+        });
+
         console.log(`Subscribed to /topic/${res.data.roomId}/status`);
       } catch (error) {
         console.error("Error generating room ID:", error);
@@ -147,7 +151,7 @@ const MultiTest = () => {
         const data = JSON.parse(message.body);
         console.log(`Result from /topic/${roomId}/result:`, data);
       });
-      
+    
     }
   };
 

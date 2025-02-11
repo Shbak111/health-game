@@ -387,4 +387,14 @@ public class UserServiceImpl implements UserService {
             userRepository.updateMaxDiffIfEligible(userId, currentGameDiffId, nextDiff);
         }
     }
+
+    @Transactional
+    public void updateWin(int userId, float acc) {
+        userRepository.updateWin(userId, acc);
+    }
+
+    @Transactional
+    public void updateLose(int userId, float acc) {
+        userRepository.updateLose(userId, acc);
+    }
 }

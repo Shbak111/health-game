@@ -1,5 +1,6 @@
 package com.ssafy.xrsize.service;
 
+import com.ssafy.xrsize.dto.solo_play.Player;
 import com.ssafy.xrsize.dto.solo_play.RoomStatus;
 import com.ssafy.xrsize.service.solo_play.GameService;
 import com.ssafy.xrsize.service.solo_play.StageLogService;
@@ -38,6 +39,9 @@ public class GameScheduler {
             }
             if (!"INGAME".equals(roomStatus.getStatus())) {
                 stopGameScheduler(roomId, roomStatus);
+                if("MULTI".equals(roomStatus.getType())) {
+                    gameService.saveMultiResult(roomId);
+                }
                 gameService.sendResult(roomId);
                 return; // 게임이 종료되면 스케줄 종료
             }
@@ -49,16 +53,16 @@ public class GameScheduler {
 
     // ✅ 특정 roomId의 스케줄 중단
     public void stopGameScheduler(String roomId, RoomStatus roomStatus) {
-        // 게임 종료 시 RESULT로 업데이트 되었음을 마지막으로 알려주기 위해서 송신 준비
-        Map<String, Object> response = new HashMap<>();
-        response.put("status", roomStatus);
-        // 클라이언트로 메시지 전송
-        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+//        // 게임 종료 시 RESULT로 업데이트 되었음을 마지막으로 알려주기 위해서 송신 준비
+//        Map<String, Object> response = new HashMap<>();
+//        response.put("status", roomStatus);
+//        // 클라이언트로 메시지 전송
+//        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
         System.out.println("Result for Room " + roomId + ": " + roomStatus);
         // 제거
         ScheduledFuture<?> scheduledTask = roomSchedulers.remove(roomId);
         if (scheduledTask != null) {
-            scheduledTask.cancel(true); // 실행 중인 작업을 즉시 취소하지 않고 안전하게 종료
+            scheduledTask.cancel(false); // 실행 중인 작업을 즉시 취소하지 않고 안전하게 종료
         }
     }
 
@@ -66,16 +70,36 @@ public class GameScheduler {
         Map<String, Object> response = new HashMap<>();
         response.put("status", roomStatus);
 
+        // 멀티인데, 방에 유저가 적어졌다? 그럼 종료.
+        if("MULTI".equals(roomStatus.getType())) {
+            if(roomStatus.getPlayers().size() < 2) {
+                gameService.endGame(roomId);
+            }
+        }
+
         // 타이머 감소
         if (roomStatus.getActionTime() > 0) {
             roomStatus.setActionTime(roomStatus.getActionTime() - 1);
             // 전체 소요 시간 증가
             roomStatus.setSpendTime(roomStatus.getSpendTime() + 1);
+
+            // 클라이언트로 메시지 전송
+            simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+            System.out.println("Broadcasting time for Room " + roomId + ": " + roomStatus);
         } else {
             // 추가로, 30초 는 1턴을 의미하기 때문에 데미지 계산을 하고 반영해 줘야 함
             gameService.calculateDamage(roomId);
             // 30초 마다 스테이지 로그 저장
             gameService.saveStageLog(roomId);
+            // 클라이언트로 메시지 전송
+            simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+            System.out.println("calculate time for Room " + roomId + ": " + roomStatus);
+            for(Player player : roomStatus.getPlayers().values()) {
+                player.setAccCount(0);
+                player.setAccSum(0);
+                player.setAccuracy(0);
+                player.setSuccess(null);
+            }
             // 턴 지났으므로 턴 증가
             gameService.increaseTurn(roomId);
             
@@ -91,10 +115,6 @@ public class GameScheduler {
         if(roomStatus.getDifficulty() == 4 && roomStatus.getSpendTime() >= CHALLENGE_LIMIT) {
             gameService.endGame(roomId);
         }
-
-        // 클라이언트로 메시지 전송
-        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
-        System.out.println("Broadcasting time for Room " + roomId + ": " + roomStatus);
     }
 
     // ✅ 특정 roomId의 게임을 일시정지
