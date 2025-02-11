@@ -191,6 +191,8 @@ const SingleGamePlay = () => {
 
           if (resultData.result) {
             console.log("🏁 게임 종료 결과: ", resultData);
+            stopAccuracyUpdate();
+            setShowResult(true); // ✅ 결과 모달 표시
             setavgAcc(resultData.result[0].avgAcc);
             setcalorie(resultData.result[0].calorie);
             setwinorlose(resultData.result[0].winorlose);
@@ -256,9 +258,10 @@ const SingleGamePlay = () => {
                   );
                   setEnemyHP(0);
                   setEnemyHPBar("0%");
+                  console.log(data.status.face);
+                  setCurrentMonsterFace(data.status.face); // 현재 몬스터 갱신
 
                   setTimeout(() => {
-                    setCurrentMonsterFace(data.status.face); // 현재 몬스터 갱신
                     setMaxEnemyHP(monsterData.hp);
                     setEnemyHP(monsterData.hp);
                     setEnemyHPBar("100%");
@@ -285,12 +288,10 @@ const SingleGamePlay = () => {
             }, 3000);
           }
 
-          // ✅ 결과가 나오면 정확도 업데이트 중지 및 결과 모달 표시
-          if (data.status.status === "RESULT") {
-            console.log("결과", data.status);
-            stopAccuracyUpdate();
-            setShowResult(true);
-          }
+          // // ✅ 결과가 나오면 정확도 업데이트 중지 및 결과 모달 표시
+          // if (data.status.status === "RESULT") {
+          //   console.log("결과", data.status);
+          // }
 
           // 공격 턴이 끝났을 때!
           if (prevTurnType === "ATTACK" && turnType === 'DEFENSE') {

@@ -160,6 +160,13 @@ public class GameScheduler {
         roomStatus.setStatus("INGAME");
         roomStatus.setActionTime(5);
 
+        // 모든 플레이어의 정확도 정보 초기화
+        for (Player player : roomStatus.getPlayers().values()) {
+            player.setAccCount(0);
+            player.setAccSum(0);
+            player.setSuccess(null);
+        }
+
         // 클라이언트에게 상태 업데이트 전송
 //        Map<String, Object> response = new HashMap<>();
 //        response.put("resume", roomStatus);
