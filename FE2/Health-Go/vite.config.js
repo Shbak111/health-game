@@ -1,18 +1,35 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
   server: {
     port: 3000,
-    host: true
+    host: true,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      }
+    }
   },
   preview: {
-    port: 3000,  // 이 줄 추가
-    host: true,  // 이 줄 추가
+    port: 3000,
+    host: true,
     allowedHosts: ['i12e202.p.ssafy.io']
   },
   define: {
     global: {},
+  },
+  build: {
+    outDir: 'dist',
+    assetsDir: 'assets',
+    sourcemap: false,
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_console: true,  // 배포 시 console.log 제거
+      },
+    },
   }
-})
+}))
