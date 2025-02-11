@@ -259,7 +259,7 @@ const SingleGamePlay = () => {
 
           // ✅ 턴이 바뀌면 일시정지 요청 및 모달 열기
           if (
-            data.status.actionTime === 5 &&
+            // data.status.actionTime === 5 &&
             data.status.turn !== turn &&
             data.status.turn <= 6 &&
             data.status.status !== "RESULT"

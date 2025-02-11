@@ -288,7 +288,7 @@ public class GameService {
                 List<Monster> monster = roomStatus.getMonster();
                 Monster currentMonster = monster.get(face);
 
-                if (acc < 60) {
+                if (acc < 5) {
                     player.setSuccess("FALSE");
                     if ("DEFENSE".equals(player.getType())) {
                         player.setHp(player.getHp() - currentMonster.getDamage());
