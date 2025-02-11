@@ -159,11 +159,12 @@ public class GameScheduler {
 
         // 게임 상태를 다시 "INGAME"으로 변경
         roomStatus.setStatus("INGAME");
+        roomStatus.setActionTime(5);
 
         // 클라이언트에게 상태 업데이트 전송
-        Map<String, Object> response = new HashMap<>();
-        response.put("resume", roomStatus);
-        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+//        Map<String, Object> response = new HashMap<>();
+//        response.put("resume", roomStatus);
+//        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
 
         // 스케줄러 다시 실행
         startGameScheduler(roomId);
