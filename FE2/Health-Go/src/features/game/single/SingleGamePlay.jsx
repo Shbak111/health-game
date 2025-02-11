@@ -3,8 +3,8 @@ import WhiteBackButton from "../../../commons/button/WhiteBackButton";
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
-import man1 from "../../../assets/images/character/man1.png";
-import easy3 from "../../../assets/images/monster/easy3.png";
+import man1_attack from '../../../assets/images/man1_attack.png';
+import monster1_attack from '../../../assets/images/easy1_attack.png';
 import SingleGameResult from "./SingleGameResult";
 import { getStompClient } from "../../../middleware/websocketMiddleware"; // ✅ WebSocket 가져오기
 import squatGif from "../../../assets/workout/squat_10.gif"; // ✅ GIF 파일 추가
@@ -58,6 +58,14 @@ const SingleGamePlay = () => {
   const [maxEnemyHP, setMaxEnemyHP] = useState(null); // 몬스터의 최대 HP
   const [currentMonsterFace, setCurrentMonsterFace] = useState(0); // 현재 몬스터 식별
 
+  const [prevTurnType, setPrevTurnType] = useState("ATTACK"); // 이전 턴 타입 저장
+  const [attackAnimation, setAttackAnimation] = useState(false);  // 공격 애니메이션 발동
+  const [defenseAnimation, setDefenseAnimation] = useState(false);  // 방어 애니메이션 발동
+  const [damageText, setDamageText] = useState(""); // 데미지 텍스트
+  const [attackSuccess, setAttackSuccess] = useState(null); // 공격 성공 여부
+  const [defenseSuccess, setDefenseSuccess] = useState(null); // 방어 성공 여부
+  const [damagePosition, setDamagePosition] = useState({ top: "30%", left: "80%" });
+
   // ✅ 상태 추가
   const [playerHPBar, setPlayerHPBar] = useState("100%");
   const [enemyHPBar, setEnemyHPBar] = useState("100%");
@@ -82,6 +90,7 @@ const SingleGamePlay = () => {
   useEffect(() => {
     console.log(`👹 몬스터 HP 변경: ${enemyHP} / ${maxEnemyHP}`);
   }, [enemyHP]);
+
 
   // ✅ 카운트다운 시작 함수
   const startCountdown = () => {
@@ -183,9 +192,9 @@ const SingleGamePlay = () => {
             setFace(data.status.face);
             setExerciseCount(data.status.players?.[nickname]?.count || 0);
             if (data.status.turn !== 1) {
-              setTimeout(() => {
+              // setTimeout(() => {
                 setTurnType(data.status.players?.[nickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반영
-              }, 3000);
+              // }, 3000);
             } else {
               setTurnType(data.status.players?.[nickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반
             }
@@ -207,6 +216,7 @@ const SingleGamePlay = () => {
                 }`
               ); // ✅ 백엔드에서 받은 몬스터 캐릭터 반영
             }
+
 
             if (data.status) {
               const playerData = data.status.players?.[nickname];
@@ -243,6 +253,7 @@ const SingleGamePlay = () => {
                 setEnemyHP(monsterData.hp);
               }
             }
+
             console.log("🔄 백에서 받은 데이터: ", data.status);
           }
 
@@ -266,13 +277,59 @@ const SingleGamePlay = () => {
             stopAccuracyUpdate();
             setShowResult(true);
           }
+
+          // 공격 턴이 끝났을 때!
+          if (prevTurnType === "ATTACK" && turnType === 'DEFENSE') {
+            setAttackAnimation(true);
+
+            // 공격 성공 시 애니메이션 설정
+            if (data?.status?.players?.[nickname]?.success === true) {
+              setAttackSuccess("user-attack-success");
+              setDamageText(data?.status?.players?.[nickname]?.damage);
+              setDamagePosition({ top: "30%", left: "80%" });
+
+            } else {
+              // 공격 실패 시 애니메이션 설정
+              setAttackSuccess("user-attack-fail");
+              setDamageText("Miss");
+              setDamagePosition({ top: "30%", left: "80%" });
+
+            }
+            setAttackSuccess(null);
+            setDamageText("");
+            setAttackAnimation(false);
+            setPrevTurnType(turnType);
+          }
+
+          // 방어 턴이 끝났을 때!
+          if (prevTurnType === "DEFENSE" && turnType === 'ATTACK') {
+            setDefenseAnimation(true);
+
+            // 방어 성공 시 애니메이션 설정
+            if (data?.status?.players?.[nickname]?.success === true) {
+              setDefenseSuccess("user-defense-success");
+              setDamageText("방어 성공!");
+              setDamagePosition({ top: "30%", left: "30%" });
+
+            } else {
+              // 방어 실패 시 애니메이션 설정
+              setDefenseSuccess("user-defense-fail");
+              setDamageText(data?.status?.monster?.[face]?.damage);
+              setDamagePosition({ top: "30%", left: "10%" });
+
+            }
+            setDefenseSuccess(null);
+            setDamageText("");
+            setDefenseAnimation(false);
+            setPrevTurnType(turnType);
+          }
         }
       );
       return () => {
         subscription.unsubscribe(); // ✅ 구독 중복 방지
       };
     }
-  }, [isConnected, roomId, currentMonsterFace]);
+  }, [isConnected, roomId, currentMonsterFace, turnType]);
 
   // ✅ 정확도 전송 중지 함수
   const stopAccuracyUpdate = () => {
@@ -353,6 +410,18 @@ const SingleGamePlay = () => {
       };
     }
   }, [isGameStarted, turn]); // ✅ 정확도 전송을 의존성에서 분리
+
+  useEffect(() => {
+    if (turnType === "DEFENSE") {
+      setAttackAnimation(true);
+
+      // if ()
+      
+      setTimeout(() => {
+        setAttackAnimation(false);
+      }, 800); // 애니메이션 지속시간 (0.8초)
+    }
+  }, [turnType]);
 
   return (
     <div className="singlegameplay-container">
@@ -445,6 +514,20 @@ const SingleGamePlay = () => {
       {/* 캐릭터와 몬스터 */}
       <div className="battle-scene">
         <img src={playerCharacter} alt="Player" className="character" />
+        {attackAnimation && <img src={man1_attack} alt="attack-img" className="user-attack-img" />}
+        {defenseAnimation && <img src={monster1_attack} alt="attack-img" className="monster-attack-img" />}
+        {attackSuccess !== null && (
+          <span className={`damage-text ${attackSuccess === "user-attack-success" ? "damage-success" : "damage-fail"}`} 
+              style={{ top: damagePosition.top, left: damagePosition.left }}>
+            {damageText}
+          </span>
+        )}
+        {defenseSuccess !== null && (
+          <span className={`damage-text ${defenseSuccess === "user-defense-fail" ? "damage-success" : "damage-fail"}`} 
+              style={{ top: damagePosition.top, left: damagePosition.left }}>
+            {damageText}
+          </span>
+        )}
         <img src={monsterCharacter} alt="Enemy" className="character" />
       </div>
 
