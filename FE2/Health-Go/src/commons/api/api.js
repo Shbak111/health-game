@@ -7,7 +7,7 @@ const API_BASE_URL = "https://localhost:8080";
 
 // ✅ Axios 인스턴스 생성
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
