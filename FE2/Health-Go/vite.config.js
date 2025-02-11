@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
+//브랜치 이동 후 체크를 위한 주석
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
   server: {
