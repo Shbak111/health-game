@@ -420,3 +420,57 @@ h3 {
   0% { left: 40%; opacity: 1; }
   100% { left: 35%; opacity: 1; }
 }
+
+/* 일시 정지 버튼 스타일 */
+.pause-button {
+  position: absolute;
+  top: 15px;
+  right: 60px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: white;
+}
+
+/* 일시 정지 모달 스타일 */
+.pause-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.85);
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  color: white;
+  z-index: 1000;
+}
+
+/* 일시 정지 모달 버튼 스타일 */
+.pause-modal-buttons {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.resume-button {
+  background-color: #007bff;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.exit-button {
+  background-color: #dc3545;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+}
