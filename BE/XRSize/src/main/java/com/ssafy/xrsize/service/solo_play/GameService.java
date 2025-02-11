@@ -159,7 +159,7 @@ public class GameService {
         RoomStatus room = rooms.computeIfAbsent(roomId, id ->
                 RoomStatus.builder()
                         .roomId(id)
-                        .actionTime(30)
+                        .actionTime(5)
                         .status("WAIT")
                         .type(type)
                         .difficulty(difficulty)
