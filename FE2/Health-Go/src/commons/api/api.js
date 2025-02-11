@@ -2,6 +2,7 @@ import axios from "axios";
 import store from "../../app/store";
 import { updateToken } from "../../features/auth/authSlice";
 
+// 자동빌트 테스트용 주석
 // ✅ 백엔드 API 기본 URL (직접 설정)
 const API_BASE_URL = import.meta.env.MODE === 'production' 
   ? ''  // 배포 환경
