@@ -37,7 +37,7 @@ public class Player {
     // MANAGER, PARTICIPANTS
     private String grant;
     // 공/방 성공 실패 여부
-    private boolean isSuccess;
+    private String success;
     // 데미지
     private int damage;
     // 현재 참가 중인 roomId
@@ -64,7 +64,7 @@ public class Player {
                 ", count=" + count +
                 ", status='" + status + '\'' +
                 ", grant='" + grant + '\'' +
-                ", isSuccess=" + isSuccess +
+                ", success=" + success +
                 ", damage=" + damage +
                 ", roomId='" + roomId + '\'' +
                 ", winLose='" + winLose + '\'' +
