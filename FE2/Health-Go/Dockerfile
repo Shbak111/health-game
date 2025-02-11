@@ -12,5 +12,7 @@ RUN npm install
 # 앱 소스 복사
 COPY . .
 
-# Vite 개발 서버 실행 명령어
-CMD ["vite", "preview", "--port", "3000", "--host", "0.0.0.0"]
+# 빌드 추가
+RUN npm run build
+
+CMD ["npm", "run", "start"]
