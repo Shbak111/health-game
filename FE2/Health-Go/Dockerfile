@@ -1,18 +1,14 @@
-# 기본 Node.js 이미지를 사용
-FROM node:18
-
-# 작업 디렉토리 설정
+# Build stage
+FROM node:18 AS build
 WORKDIR /app
-
-# 종속성 설치
-COPY package.json ./
-COPY package-lock.json ./
+COPY package*.json ./
 RUN npm install
-
-# 앱 소스 복사
 COPY . .
-
-# 빌드 추가
 RUN npm run build
 
-CMD ["npm", "run", "start"]
+# Production stage
+FROM nginx:alpine
+COPY --from=build /app/dist /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
