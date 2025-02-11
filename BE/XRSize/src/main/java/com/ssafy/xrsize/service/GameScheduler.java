@@ -67,56 +67,65 @@ public class GameScheduler {
     }
 
     public void updateStatus(String roomId, RoomStatus roomStatus) {
+        if (roomStatus == null) return; // 방이 없으면 실행하지 않음
+
+        // 챌린지 모드의 경우 정해진 limit을 넘으면 게임 종료 후 return
+        if (roomStatus.getDifficulty() == 4 && roomStatus.getSpendTime() >= CHALLENGE_LIMIT) {
+            gameService.endGame(roomId);
+            stopGameScheduler(roomId, roomStatus);
+            return; // 추가 연산 중단
+        }
+
+        // 게임 상태 전송을 위한 response 객체
         Map<String, Object> response = new HashMap<>();
         response.put("status", roomStatus);
 
-        // 멀티인데, 방에 유저가 적어졌다? 그럼 종료.
-        if("MULTI".equals(roomStatus.getType())) {
-            if(roomStatus.getPlayers().size() < 2) {
-                gameService.endGame(roomId);
-            }
+        // 멀티인데, 방에 유저가 적어졌다? 그럼 게임 종료.
+        if ("MULTI".equals(roomStatus.getType()) && roomStatus.getPlayers().size() < 2) {
+            gameService.endGame(roomId);
+            stopGameScheduler(roomId, roomStatus);
+            return; // 추가 연산 중단
         }
 
-        // 타이머 감소
-        if (roomStatus.getActionTime() > 0) {
-            roomStatus.setActionTime(roomStatus.getActionTime() - 1);
-            // 전체 소요 시간 증가
-            roomStatus.setSpendTime(roomStatus.getSpendTime() + 1);
+        // **현재 남은 시간이 5,4,3,2,1,0일 때 모두 전송**
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+        System.out.println("Broadcasting time for Room " + roomId + ": " + roomStatus);
 
-            // 클라이언트로 메시지 전송
-            simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
-            System.out.println("Broadcasting time for Room " + roomId + ": " + roomStatus);
-        } else {
-            // 추가로, 30초 는 1턴을 의미하기 때문에 데미지 계산을 하고 반영해 줘야 함
+        // **타이머가 0초일 때 추가 처리**
+        if (roomStatus.getActionTime() == 0) {
+            // 데미지 계산 및 로그 저장
             gameService.calculateDamage(roomId);
-            // 30초 마다 스테이지 로그 저장
             gameService.saveStageLog(roomId);
 
-            roomStatus.setActionTime(5); // 시간이 0이 되면 다시 초기화
-            // 턴 지났으므로 턴 증가
-            gameService.increaseTurn(roomId);
-            // 클라이언트로 메시지 전송
-            simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
             System.out.println("calculate time for Room " + roomId + ": " + roomStatus);
-            for(Player player : roomStatus.getPlayers().values()) {
+
+            // 턴 증가
+            gameService.increaseTurn(roomId);
+
+            // 모든 플레이어의 정확도 정보 초기화
+            for (Player player : roomStatus.getPlayers().values()) {
                 player.setAccCount(0);
                 player.setAccSum(0);
                 player.setAccuracy(0);
                 player.setSuccess(null);
             }
 
-            // 30초 마다 공/방을 바꿔줘야 함.
-            // 솔로 챌린지 일때 턴이 바뀌지 않음 그래서 if문으로 처리하겠음!(민우)
+            // 턴이 끝났으므로 액션 타임을 다시 초기화 (30초)
+            roomStatus.setActionTime(5);
+            roomStatus.setSpendTime(roomStatus.getSpendTime() + 1); // 전체 소요 시간 증가
+
+            // 솔로 챌린지가 아니면 공격/방어 전환
             if (roomStatus.getDifficulty() != 4) {
                 gameService.ChangePlayerType(roomId);
             }
+        } else {
+            // **1초마다 실행되는 로직**
+            roomStatus.setActionTime(roomStatus.getActionTime() - 1); // 타이머 감소
+            roomStatus.setSpendTime(roomStatus.getSpendTime() + 1); // 전체 소요 시간 증가
         }
 
-        // 챌린지 모드의 경우 총 소요시간이 정해진 limit을 넘으면 종료
-        if(roomStatus.getDifficulty() == 4 && roomStatus.getSpendTime() >= CHALLENGE_LIMIT) {
-            gameService.endGame(roomId);
-        }
     }
+
 
     // ✅ 특정 roomId의 게임을 일시정지
     public void pauseGameScheduler(String roomId) {

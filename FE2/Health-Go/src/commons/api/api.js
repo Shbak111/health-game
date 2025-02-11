@@ -3,11 +3,11 @@ import store from "../../app/store";
 import { updateToken } from "../../features/auth/authSlice";
 
 // ✅ 백엔드 API 기본 URL (직접 설정)
-const API_BASE_URL = import.meta.env.VITE_API_URL || "/api"; // 기본값 `/api` 유지지
+const API_BASE_URL = "https://localhost:8080"; 
 
 // ✅ Axios 인스턴스 생성
 const api = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: import.meta.env.VITE_API_URL,
   headers: {
     "Content-Type": "application/json",
   },
