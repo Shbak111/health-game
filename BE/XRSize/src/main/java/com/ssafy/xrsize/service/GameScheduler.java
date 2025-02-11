@@ -38,6 +38,9 @@ public class GameScheduler {
             }
             if (!"INGAME".equals(roomStatus.getStatus())) {
                 stopGameScheduler(roomId, roomStatus);
+                if("MULTI".equals(roomStatus.getType())) {
+                    gameService.saveMultiResult(roomId);
+                }
                 gameService.sendResult(roomId);
                 return; // 게임이 종료되면 스케줄 종료
             }
@@ -49,22 +52,29 @@ public class GameScheduler {
 
     // ✅ 특정 roomId의 스케줄 중단
     public void stopGameScheduler(String roomId, RoomStatus roomStatus) {
-        // 게임 종료 시 RESULT로 업데이트 되었음을 마지막으로 알려주기 위해서 송신 준비
-        Map<String, Object> response = new HashMap<>();
-        response.put("status", roomStatus);
-        // 클라이언트로 메시지 전송
-        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+//        // 게임 종료 시 RESULT로 업데이트 되었음을 마지막으로 알려주기 위해서 송신 준비
+//        Map<String, Object> response = new HashMap<>();
+//        response.put("status", roomStatus);
+//        // 클라이언트로 메시지 전송
+//        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
         System.out.println("Result for Room " + roomId + ": " + roomStatus);
         // 제거
         ScheduledFuture<?> scheduledTask = roomSchedulers.remove(roomId);
         if (scheduledTask != null) {
-            scheduledTask.cancel(true); // 실행 중인 작업을 즉시 취소하지 않고 안전하게 종료
+            scheduledTask.cancel(false); // 실행 중인 작업을 즉시 취소하지 않고 안전하게 종료
         }
     }
 
     public void updateStatus(String roomId, RoomStatus roomStatus) {
         Map<String, Object> response = new HashMap<>();
         response.put("status", roomStatus);
+
+        // 멀티인데, 방에 유저가 적어졌다? 그럼 종료.
+        if("MULTI".equals(roomStatus.getType())) {
+            if(roomStatus.getPlayers().size() < 2) {
+                gameService.endGame(roomId);
+            }
+        }
 
         // 타이머 감소
         if (roomStatus.getActionTime() > 0) {

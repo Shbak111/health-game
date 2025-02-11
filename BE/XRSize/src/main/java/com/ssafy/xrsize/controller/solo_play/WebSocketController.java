@@ -46,8 +46,10 @@ public class WebSocketController {
         // 그래서 이런 경우에 즉, INGAME인 상태에 players의 size가 2이하가 되면 남아 있는 플레이어에게 승리 저장,
         // 지금 지워지는 유저에게는 패배를 저장하는 로직을 실행 시키면 될듯?
         Player player = gameService.getPlayers().get(sessionId);
-        Map<String, RoomStatus> response = new HashMap<>();
-        response.put("status", gameService.findRoom(player.getRoomId()));
+
+        if(!"WAIT".equals(player.getStatus())) {
+            gameService.sendResult(player.getRoomId());
+        }
 
         // 연결 종료 시 플레이어 상태가 WAIT이 아니었으면, 방 참가 중이라는 뜻이기 때문에 해당 room에서도 삭제
         try {
@@ -66,8 +68,6 @@ public class WebSocketController {
         Map<String, Player> players = gameService.getPlayers();
         System.out.println("Removed player with sessionId: " + sessionId);
         System.out.println("current users: " + players);
-
-        simpMessagingTemplate.convertAndSend("/topic/" + player.getRoomId() + "/status", response);
     }
 
     // 웹소켓 초기 연결 시
@@ -198,9 +198,9 @@ public class WebSocketController {
 
         RoomStatus roomStatus = gameService.findRoom(roomId);
         Player player = roomStatus.getPlayers().get(nickname);
-        player.setAccuracy(acc);
         player.setAccSum(player.getAccSum() + acc);
         player.setAccCount(player.getAccCount() + 1);
+        player.setAccuracy((player.getAccSum() / player.getAccCount()));
     }
 
     // 게임 일시정지 신호 수신

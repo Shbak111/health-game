@@ -38,5 +38,19 @@ public interface UserRepository extends JpaRepository<User, Long> {
     int updateMaxDiffIfEligible(@Param("userId") int userId,
                                 @Param("currentDiffId") int currentDiffId,
                                 @Param("nextDiff") Difficulty nextDiff);
+
+    @Modifying
+    @Query("UPDATE User u SET u.multiWin = u.multiWin + 1, " +
+            "u.multiPoint = u.multiPoint + 50, " +
+            "u.avgAccuracy = ((u.avgAccuracy * NULLIF((u.multiWin + u.multiLose), 0) + :newAccuracy) / NULLIF((u.multiWin + u.multiLose + 1), 0)) " +
+            "WHERE u.id = :userId")
+    void updateWin(@Param("userId") Integer userId, @Param("newAccuracy") Float newAccuracy);
+
+    @Modifying
+    @Query("UPDATE User u SET u.multiLose = u.multiLose + 1, " +
+            "u.multiPoint = GREATEST(0, u.multiPoint - 50), " +  // multiPoint가 0 이하로 내려가지 않도록 방지
+            "u.avgAccuracy = ((u.avgAccuracy * NULLIF((u.multiWin + u.multiLose), 0) + :newAccuracy) / NULLIF((u.multiWin + u.multiLose + 1), 0)) " +
+            "WHERE u.id = :userId")
+    void updateLose(@Param("userId") Integer userId, @Param("newAccuracy") Float newAccuracy);
 }
 

@@ -28,6 +28,7 @@ public class Player {
     private int accCount = 0;
     // 현재 운동 고유 id
     private ActionEntity action;
+    private int calorie;
 
     private int count = 0;
     // WAIT, UNREADY, READY, INGAME, RESULT
@@ -41,6 +42,8 @@ public class Player {
     private int damage;
     // 현재 참가 중인 roomId
     private String roomId;
+    // 승/패 여부
+    private String winLose;
 
     @Override
     public String toString() {
@@ -57,12 +60,14 @@ public class Player {
                 ", accSum=" + accSum +
                 ", accCount=" + accCount +
                 ", action=" + action +
+                ", calorie=" + calorie +
                 ", count=" + count +
                 ", status='" + status + '\'' +
                 ", grant='" + grant + '\'' +
                 ", isSuccess=" + isSuccess +
                 ", damage=" + damage +
                 ", roomId='" + roomId + '\'' +
+                ", winLose='" + winLose + '\'' +
                 '}';
     }
 }
