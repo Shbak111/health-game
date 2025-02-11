@@ -91,66 +91,99 @@
   }
 }
 
+.multiplay-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
 .character-panel {
-  width: 300px;  /* 전체 너비 축소 */
-  margin: 20px;
-  padding: 15px;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   display: flex;
   align-items: center;
-  gap: 15px;
-  position: absolute;
-  top: 10px;
-  right: 10px;
+  gap: 2rem;
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin: 2rem 0;
+  width: 80%;
+  max-width: 600px;
 }
 
 .character-image {
-  width: 80px;  /* 이미지 크기 축소 */
-  height: 80px;
-  border-radius: 50%;
-  overflow: hidden;
-  flex-shrink: 0;
+  position: relative;
+  width: 120px;
+  height: 160px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f8f8f8;
+  border-radius: 8px;
+  padding: 10px;
 }
 
 .character-image img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .character-info {
-  flex-grow: 1;
+  flex: 1;
+  padding: 1rem;
 }
 
 .grade-info {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 
 .grade {
-  background: #2196F3;
+  background: #00E1FF;
   color: white;
-  padding: 2px 6px;
+  padding: 0.3rem 0.8rem;
   border-radius: 4px;
-  font-size: 12px;
+  font-weight: bold;
 }
 
 .nickname {
+  font-size: 1.2rem;
   font-weight: bold;
-  font-size: 14px;
+  color: #333;
 }
 
 .stats {
-  font-size: 12px;
-  color: #666;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .stats p {
-  margin: 4px 0;
+  color: #666;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.create-room-button {
+  padding: 12px 24px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  margin: 1rem 0;
+}
+
+.create-room-button:hover {
+  background-color: #45a049;
 }
 
 .room-list-container {
@@ -246,4 +279,189 @@
 
 .create-room-btn:hover {
   background: #1976D2;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background-color: white;
+  padding: 20px;
+  border-radius: 8px;
+  width: 300px;
+}
+
+.room-title-input {
+  width: 100%;
+  padding: 8px;
+  margin: 10px 0;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.modal-buttons button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.modal-buttons button:first-child {
+  background-color: #4CAF50;
+  color: white;
+}
+
+.modal-buttons button:last-child {
+  background-color: #f44336;
+  color: white;
+}
+
+.room-list-item {
+  grid-template-columns: 1fr 2fr 1fr 2fr 1fr; /* 방 제목 컬럼을 위해 그리드 조정 */
+}
+
+.room-list {
+  width: 80%;
+  max-width: 800px;
+  margin-top: 20px;
+}
+
+.room-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  margin-bottom: 10px;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.room-item button {
+  padding: 8px 16px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.room-item button:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+
+.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.modal input {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.modal button {
+  padding: 8px 16px;
+  margin-right: 10px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.modal button.create {
+  background-color: #4CAF50;
+  color: white;
+}
+
+.modal button.cancel {
+  background-color: #f44336;
+  color: white;
+}
+
+.selected-room {
+  width: 80%;
+  max-width: 800px;
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.players-list {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 50px;
+  margin-top: 20px;
+  position: relative;
+}
+
+.player-item {
+  text-align: center;
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  width: 200px;
+}
+
+.player-info {
+  margin-top: 10px;
+}
+
+.player-info p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+.player-info p:first-child {
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.waiting-message {
+  position: absolute;
+  right: 50%;
+  transform: translateX(50%);
+  text-align: center;
+  color: #666;
+  font-size: 16px;
+  margin-top: 10px;
+}
+
+/* VS 텍스트 추가 */
+.players-list::after {
+  content: 'VS';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
 }

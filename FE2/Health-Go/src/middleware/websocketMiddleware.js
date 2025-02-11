@@ -64,9 +64,13 @@ const connectToWebSocket = (store, userId, characterImg) => {
 
       stompClient.publish({
         destination: "/game/solo/hello",
-        body: JSON.stringify({ nickname, userid: userId, character: characterImg }),
+        body: JSON.stringify({ 
+            nickname, 
+            userid: Number(userId), 
+            character: Number(characterImg) 
+        }),
       });
-      console.log("새로고침 후 유저 정보", "닉네임:",nickname, ",유저고유id:",userId, " ,캐릭터넘버:", characterImg)
+      console.log("새로고침 후 유저 정보", "닉네임:", nickname, ",유저고유id:", userId, " ,캐릭터넘버:", characterImg);
       console.log("📤 메시지 전송 (/game/solo/hello)");
     },
     onDisconnect: () => {

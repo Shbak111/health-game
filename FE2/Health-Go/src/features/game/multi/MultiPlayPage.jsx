@@ -6,6 +6,10 @@ import { useNavigate } from 'react-router-dom';
 import { getInfoUser } from '../../auth/authSlice';
 import { Client } from '@stomp/stompjs';
 import axios from 'axios';
+import './WaitingRoom.css';
+import { getStompClient } from '../../../middleware/websocketMiddleware';
+import { v4 as uuidv4 } from 'uuid';
+import WaitingRoom from './WaitingRoom';
 
 // Character imports
 import man1 from '../../../assets/images/character/man1.png';
@@ -20,7 +24,10 @@ const MultiPlayPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [stompClient, setStompClient] = useState(null);
   const [selectedRoom, setSelectedRoom] = useState(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [roomTitle, setRoomTitle] = useState('');
   const roomsPerPage = 5;
+  const [isConnected, setIsConnected] = useState(false);
   
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -39,40 +46,71 @@ const MultiPlayPage = () => {
   useEffect(() => {
     if (!user?.nickname) return;
 
-    const socket = new WebSocket('ws://localhost:8080/ws');
-    const client = new Client({
-      webSocketFactory: () => socket,
-      onConnect: () => {
-        console.log('Connected to WebSocket');
-        setStompClient(client);
+    const client = getStompClient(); // 기존 연결된 클라이언트 가져오기
+    if (!client) return;
 
-        // 방 목록 구독
-        client.subscribe('/topic/list', (message) => {
-          const data = JSON.parse(message.body);
-          console.log('Received room list:', data);
-          if (data.list) {
-            setRooms(data.list.filter(room => room.status === 'WAIT'));
-          }
-        });
+    console.log('Using existing WebSocket connection');
+    setStompClient(client);
+    setIsConnected(true);
 
-        // 초기 방 목록 요청
-        client.publish({
-          destination: '/game/list',
-          body: JSON.stringify({ type: 'MULTI' })
-        });
+    // 방 목록 구독
+    client.subscribe('/topic/list', (message) => {
+      const data = JSON.parse(message.body);
+      console.log('Received room list:', data);
+      if (data.list) {
+        setRooms(data.list.filter(room => room.status === 'WAIT'));
       }
     });
 
-    client.activate();
-    return () => client.deactivate();
+    // 초기 방 목록 요청
+    client.publish({
+      destination: '/game/list',
+      body: JSON.stringify({ type: 'MULTI' })
+    });
+
+    return () => {
+      if (client.connected) {
+        // 구독 해제 등 정리 작업
+      }
+    };
   }, [user?.nickname]);
 
-  // 유저 정보 로딩
+  // 방 상태 구독 설정
   useEffect(() => {
-    if (!user && loginId) {
-      dispatch(getInfoUser(loginId));
-    }
-  }, [dispatch, user, loginId]);
+    if (!stompClient || !selectedRoom) return;
+
+    console.log('Subscribing to room:', selectedRoom.roomId);
+    
+    const subscription = stompClient.subscribe(`/topic/${selectedRoom.roomId}/status`, (message) => {
+      const data = JSON.parse(message.body);
+      console.log('Received room status:', data);
+      
+      if (data.status) {
+        setSelectedRoom(prevRoom => ({
+          ...prevRoom,
+          ...data.status,
+          players: {
+            ...prevRoom.players,
+            ...data.status.players
+          }
+        }));
+      }
+    });
+
+    // 방 목록 업데이트 구독
+    const listSubscription = stompClient.subscribe('/topic/list', (message) => {
+      const data = JSON.parse(message.body);
+      console.log('Received room list:', data);
+      if (data.list) {
+        setRooms(data.list.filter(room => room.status === 'WAIT'));
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+      listSubscription.unsubscribe();
+    };
+  }, [stompClient, isConnected, selectedRoom?.roomId]);
 
   // 방 생성
   const createRoom = async () => {
@@ -80,42 +118,135 @@ const MultiPlayPage = () => {
       const response = await axios.get('http://localhost:8080/room/generate');
       const roomId = response.data.roomId;
       
+      if (!stompClient || !isConnected) {
+        console.log('WebSocket not connected');
+        return;
+      }
+
       stompClient.publish({
         destination: '/game/solo/generate',
         body: JSON.stringify({
           roomid: roomId,
           nickname: user.nickname,
+          userid: user.id,
           difficulty: 1,
-          type: 'MULTI'
+          type: 'MULTI',
+          title: roomTitle || '제목 없음',
+          character: user.characterImg
         })
       });
 
-      stompClient.subscribe(`/topic/${roomId}/status`, (message) => {
-        const data = JSON.parse(message.body);
-        setSelectedRoom(data.status);
+      setSelectedRoom({
+        roomId: roomId,
+        title: roomTitle || '제목 없음',
+        status: 'WAIT',
+        type: 'MULTI',
+        players: {
+          [user.nickname]: {
+            nickname: user.nickname,
+            character: user.characterImg,
+            grant: 'MANAGER',
+            multi_win: user.multiWin,
+            multi_lose: user.multiLose,
+            avg_accuracy: user.avgAccuracy,
+            userid: user.id
+          }
+        }
       });
+
+      setShowCreateModal(false);
+      setRoomTitle('');
     } catch (error) {
       console.error('Error creating room:', error);
     }
   };
 
   // 방 참가
-  const joinRoom = (roomId) => {
-    if (!stompClient) return;
+  const joinRoom = async (roomId) => {
+    try {
+      if (!stompClient || !isConnected) {
+        console.log('WebSocket not connected');
+        return;
+      }
 
-    stompClient.publish({
-      destination: '/game/join',
-      body: JSON.stringify({
-        roomid: roomId,
-        nickname: user.nickname
-      })
-    });
+      // 방 정보 찾기
+      const roomInfo = rooms.find(room => room.roomId === roomId);
+      if (!roomInfo) {
+        console.error('Room not found');
+        return;
+      }
 
-    stompClient.subscribe(`/topic/${roomId}/status`, (message) => {
-      const data = JSON.parse(message.body);
-      setSelectedRoom(data.status);
-    });
+      const hostPlayer = Object.values(roomInfo.players).find(player => player.grant === 'MANAGER');
+
+      // 호스트 상세 정보 요청
+      const hostResponse = await axios.get(`http://localhost:8080/user/detail/${hostPlayer.userid}`);
+      const hostDetails = hostResponse.data;
+
+      // 방 참가 요청
+      stompClient.publish({
+        destination: '/game/join',
+        body: JSON.stringify({
+          roomid: roomId,
+          nickname: user.nickname,
+          userid: user.id,
+          type: 'MULTI',
+          character: user.characterImg
+        })
+      });
+
+      // 방 상태 구독
+      stompClient.subscribe(`/topic/${roomId}/status`, (message) => {
+        const data = JSON.parse(message.body);
+        console.log('Received room status:', data);
+        
+        if (data.status) {
+          setSelectedRoom(prevRoom => ({
+            ...prevRoom,
+            ...data.status,
+            players: {
+              ...prevRoom?.players,
+              ...data.status.players
+            }
+          }));
+        }
+      });
+
+      // 선택된 방 정보 설정 및 대기실로 전환
+      setSelectedRoom({
+        roomId: roomInfo.roomId,
+        title: roomInfo.title,
+        status: roomInfo.status,
+        type: roomInfo.type,
+        players: {
+          [hostPlayer.nickname]: {
+            ...hostPlayer,
+            multi_win: hostDetails.multiWin,
+            multi_lose: hostDetails.multiLose,
+            avg_accuracy: hostDetails.avgAccuracy
+          },
+          [user.nickname]: {
+            nickname: user.nickname,
+            character: user.characterImg,
+            grant: 'PARTICIPANT',
+            multi_win: user.multiWin,
+            multi_lose: user.multiLose,
+            avg_accuracy: user.avgAccuracy,
+            userid: user.id
+          }
+        }
+      });
+
+    } catch (error) {
+      console.error('Error joining room:', error);
+    }
   };
+
+  // 유저 정보 로딩
+  useEffect(() => {
+    if (!user && loginId) {
+      dispatch(getInfoUser(loginId));
+    }
+  }, [dispatch, user, loginId]);
 
   // 페이지 변경 처리
   const handlePageChange = (direction) => {
@@ -132,108 +263,148 @@ const MultiPlayPage = () => {
     currentPage * roomsPerPage
   );
 
+  // 방이 가득 찼는지 확인하는 함수
+  const isRoomFull = (room) => {
+    return room.players && Object.keys(room.players).length >= 2;
+  };
+
+  // 이미 방에 참가했는지 확인하는 함수
+  const hasJoined = (room) => {
+    if (!room.players || !user?.nickname) return false;
+    return Object.keys(room.players).some(nickname => nickname === user.nickname);
+  };
+
+  // 방 참가 버튼 렌더링 함수
+  const renderJoinButton = (room) => {
+    if (isRoomFull(room)) {
+      return <button disabled>방 가득 참</button>;
+    }
+    if (hasJoined(room)) {
+      return <button disabled>참가완료</button>;
+    }
+    return (
+      <button onClick={() => joinRoom(room.roomId)}>
+        참가하기 ({Object.keys(room.players).length}/2)
+      </button>
+    );
+  };
+
   if (loading) {
     return <div className="multiplay-page">로딩 중...</div>;
   }
 
   return (
     <div className="multiplay-page">
-      <BackButton onClick={() => navigate(-1)} />
-      
-      <div className="character-panel">
-        <div className="character-image">
-          <img 
-            src={characterImages[user?.characterImg] || man1}
-            alt="Character"
-          />
-        </div>
-        <div className="character-info">
-          <div className="grade-info">
-            <span className="grade">G3</span>
-            <span className="nickname">{user?.nickname}</span>
-          </div>
-          <div className="stats">
-            <p>전적: {user?.multiWin}승 {user?.multiLose}패</p>
-            <p>평균 정확도: {user?.avgAccuracy}%</p>
-          </div>
-        </div>
-      </div>
-
-      <button className="create-room-btn" onClick={createRoom}>
-        방 만들기
-      </button>
-
-      <div className="room-list-container">
-        <div className="room-list-header">
-          <div>방 번호</div>
-          <div>상태</div>
-          <div>참가자</div>
-          <div>참가</div>
-        </div>
-
-        {currentRooms.map((room) => (
-          <div key={room.roomId} className="room-list-item">
-            <div>{room.roomId.slice(0, 8)}...</div>
-            <div>{room.status === 'WAIT' ? '대기중' : '게임중'}</div>
-            <div className="room-players">
-              {Object.keys(room.players || {}).map(nickname => (
-                <span key={nickname} className="player-nickname">
-                  {nickname}
-                  {room.players[nickname].grant === 'MANAGER' && ' (방장)'}
-                </span>
-              ))}
-              <span className="player-count">
-                ({Object.keys(room.players || {}).length}/2)
-              </span>
+      {selectedRoom ? (
+        <WaitingRoom 
+          roomInfo={selectedRoom}
+          user={user}
+          characterImages={characterImages}
+        />
+      ) : (
+        <>
+          <BackButton onClick={() => navigate(-1)} />
+          
+          <div className="character-panel">
+            <div className="character-image">
+              <img 
+                src={characterImages[user?.characterImg] || man1}
+                alt="Character"
+              />
             </div>
-            <div>
-              <button
-                className="join-button"
-                onClick={() => joinRoom(room.roomId)}
-                disabled={Object.keys(room.players || {}).length >= 2}
+            <div className="character-info">
+              <div className="grade-info">
+                <span className="grade">G3</span>
+                <span className="nickname">{user?.nickname}</span>
+              </div>
+              <div className="stats">
+                <p>전적: {user?.multiWin}승 {user?.multiLose}패</p>
+                <p>평균 정확도: {user?.avgAccuracy}%</p>
+              </div>
+            </div>
+          </div>
+
+          <button 
+            className="create-room-button" 
+            onClick={() => setShowCreateModal(true)}
+          >
+            방 만들기
+          </button>
+
+          {showCreateModal && (
+            <div className="modal-overlay">
+              <div className="modal-content">
+                <h2>방 만들기</h2>
+                <input
+                  type="text"
+                  value={roomTitle}
+                  onChange={(e) => setRoomTitle(e.target.value)}
+                  placeholder="방 제목을 입력하세요"
+                  className="room-title-input"
+                />
+                <div className="modal-buttons">
+                  <button onClick={createRoom}>생성</button>
+                  <button onClick={() => {
+                    setShowCreateModal(false);
+                    setRoomTitle('');
+                  }}>취소</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="room-list-container">
+            <div className="room-list-header">
+              <div>방 번호</div>
+              <div>방 제목</div>
+              <div>상태</div>
+              <div>참가자</div>
+              <div>참가</div>
+            </div>
+
+            {currentRooms.map((room) => (
+              <div key={room.roomId} className="room-list-item">
+                <div>{room.roomId.slice(0, 8)}...</div>
+                <div>{room.title || '제목 없음'}</div>
+                <div>{room.status === 'WAIT' ? '대기중' : '게임중'}</div>
+                <div className="room-players">
+                  {Object.keys(room.players || {}).map(nickname => (
+                    <span key={nickname} className="player-nickname">
+                      {nickname}
+                      {room.players[nickname].grant === 'MANAGER' && ' (방장)'}
+                    </span>
+                  ))}
+                  <span className="player-count">
+                    ({Object.keys(room.players || {}).length}/2)
+                  </span>
+                </div>
+                <div>
+                  {renderJoinButton(room)}
+                </div>
+              </div>
+            ))}
+
+            <div className="pagination">
+              <button 
+                className="page-button"
+                onClick={() => handlePageChange('prev')}
+                disabled={currentPage === 1}
               >
-                참가하기
+                이전
+              </button>
+              <span className="page-info">
+                {currentPage} / {Math.ceil(rooms.length / roomsPerPage)}
+              </span>
+              <button 
+                className="page-button"
+                onClick={() => handlePageChange('next')}
+                disabled={currentPage >= Math.ceil(rooms.length / roomsPerPage)}
+              >
+                다음
               </button>
             </div>
           </div>
-        ))}
-
-        <div className="pagination">
-          <button 
-            className="page-button"
-            onClick={() => handlePageChange('prev')}
-            disabled={currentPage === 1}
-          >
-            이전
-          </button>
-          <span className="page-info">
-            {currentPage} / {Math.ceil(rooms.length / roomsPerPage)}
-          </span>
-          <button 
-            className="page-button"
-            onClick={() => handlePageChange('next')}
-            disabled={currentPage >= Math.ceil(rooms.length / roomsPerPage)}
-          >
-            다음
-          </button>
-        </div>
-      </div>
-
-      {selectedRoom && (
-        <div className="selected-room-overlay">
-          <div className="selected-room-content">
-            <h2>Room {selectedRoom.roomId}</h2>
-            <div className="players-list">
-              {Object.entries(selectedRoom.players || {}).map(([nickname, player]) => (
-                <div key={nickname} className="player-item">
-                  <span>{nickname}</span>
-                  <span>{player.grant === 'MANAGER' ? '(방장)' : '(참가자)'}</span>
-                </div>
-              ))}
-            </div>
-            <button onClick={() => setSelectedRoom(null)}>나가기</button>
-          </div>
-        </div>
+        </>
       )}
     </div>
   );
