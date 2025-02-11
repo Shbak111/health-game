@@ -45,6 +45,10 @@ const SingleGamePlay = () => {
   const [playerCharacter, setPlayerCharacter] = useState(null); // ✅ 플레이어 캐릭터 상태 추가
   const [monsterCharacter, setMonsterCharacter] = useState(null); // ✅ 몬스터 캐릭터 상태 추가
 
+  const [avgAcc, setavgAcc] = useState(0); // ✅ 평균 정확도 상태 추가
+  const [calorie, setcalorie] = useState(0); // ✅ 소모 칼로리 상태 추가
+  const [winorlose, setwinorlose] = useState(null); // ✅ 승패 여부 상태 추가
+
   const [countdown, setCountdown] = useState(null); // ✅ 카운트다운 상태 추가
   const [showCountdown, setShowCountdown] = useState(false); // ✅ 카운트다운 표시 여부
   const [isGameStarted, setIsGameStarted] = useState(false); // ✅ 게임 시작 여부 상태 추가
@@ -54,7 +58,7 @@ const SingleGamePlay = () => {
 
   const [playerHP, setPlayerHP] = useState(null); // 플레이어 체력
   const [enemyHP, setEnemyHP] = useState(null); // 몬스터 체력
-  const [maxPlayerHP, setMaxPlayerHP] = useState(null); // 플레이어의 최대 HP
+  const [maxPlayerHP, setMaxPlayerHP] = useState(1000); // 플레이어의 최대 HP
   const [maxEnemyHP, setMaxEnemyHP] = useState(null); // 몬스터의 최대 HP
   const [currentMonsterFace, setCurrentMonsterFace] = useState(0); // 현재 몬스터 식별
 
@@ -178,6 +182,22 @@ const SingleGamePlay = () => {
     if (stompClient && isConnected && roomId) {
       console.log(`🔗 게임 WebSocket 구독 시작: /topic/${roomId}/status`);
 
+      // ✅ 게임 종료 WebSocket 구독 추가
+      const resultSubscription = stompClient.subscribe(
+        `/topic/${roomId}/result`,
+        (message) => {
+          const resultData = JSON.parse(message.body);
+          console.log("🎯 게임 종료 결과 수신: ", resultData);
+
+          if (resultData.result) {
+            console.log("🏁 게임 종료 결과: ", resultData);
+            setavgAcc(resultData.result[0].avgAcc);
+            setcalorie(resultData.result[0].calorie);
+            setwinorlose(resultData.result[0].winorlose);
+          }
+        }
+      );
+
       const subscription = stompClient.subscribe(
         `/topic/${roomId}/status`,
         (message) => {
@@ -225,12 +245,6 @@ const SingleGamePlay = () => {
               if (playerData) {
                 // ✅ 첫 번째 턴이라면 maxPlayerHP를 설정
                 console.log("턴정보", data.status.turn);
-                if (data.status.turn === 1 && maxPlayerHP === null) {
-                  console.log(
-                    `✅ 초기 설정: 플레이어 최대 HP ${playerData.hp}`
-                  );
-                  setMaxPlayerHP(playerData.hp);
-                }
                 setPlayerHP(playerData.hp);
               }
 
@@ -259,7 +273,7 @@ const SingleGamePlay = () => {
 
           // ✅ 턴이 바뀌면 일시정지 요청 및 모달 열기
           if (
-            // data.status.actionTime === 5 &&
+            data.status.actionTime === 5 &&
             data.status.turn !== turn &&
             data.status.turn <= 6 &&
             data.status.status !== "RESULT"
@@ -327,6 +341,7 @@ const SingleGamePlay = () => {
       );
       return () => {
         subscription.unsubscribe(); // ✅ 구독 중복 방지
+        resultSubscription.unsubscribe(); // ✅ 결과 구독 해제
       };
     }
   }, [isConnected, roomId, currentMonsterFace, turnType]);
@@ -393,12 +408,12 @@ const SingleGamePlay = () => {
 
       accuracyIntervalRef.current = setInterval(() => {
         setAccuracy((prevAccuracy) => {
-          // console.log(`📡 정확도 업데이트: ${prevAccuracy}%`);
+          console.log(`📡 정확도 업데이트: ${prevAccuracy}%`);
           stompClient.publish({
             destination: `/game/solo/${roomId}/acc`,
             body: JSON.stringify({
               nickname: nickname,
-              accuracy: parseInt(prevAccuracy, 10),
+              accuracy: parseInt(prevAccuracy + 30, 10),
             }),
           });
           return prevAccuracy;
@@ -560,9 +575,9 @@ const SingleGamePlay = () => {
       {/* 게임 결과 모달 */}
       {showResult && (
         <SingleGameResult
-          isWin={enemyHP <= 0}
-          accuracy={accuracy}
-          calories={184}
+          isWin={winorlose}
+          accuracy={avgAcc}
+          calories={calorie}
         />
       )}
     </div>

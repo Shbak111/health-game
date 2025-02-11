@@ -106,7 +106,6 @@ public class GameScheduler {
             for (Player player : roomStatus.getPlayers().values()) {
                 player.setAccCount(0);
                 player.setAccSum(0);
-                player.setAccuracy(0);
                 player.setSuccess(null);
             }
 
