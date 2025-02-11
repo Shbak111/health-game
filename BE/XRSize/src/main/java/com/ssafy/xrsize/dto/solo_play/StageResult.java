@@ -12,10 +12,13 @@ import lombok.NoArgsConstructor;
 public class StageResult {
     private String roomId;
     private int userId;
+    private String nickname;
     private int difficulty;
     private float avgAcc;
     private int damageSum;
     private int countSum;
+    private int calorie;
+    private String winLose;
 
     // jpql에서 stageresult를 만들어서 반환하기 위한 생성자.
     // jpql의 sum, avg 등과 같은 함수의 리턴값을 처리해주기 위해서는 명시적인 생성자가 필요함.
@@ -34,10 +37,13 @@ public class StageResult {
         return "StageResult{" +
                 "roomId='" + roomId + '\'' +
                 ", userId=" + userId +
-                ", type='" + difficulty + '\'' +
+                ", nickname='" + nickname + '\'' +
+                ", difficulty=" + difficulty +
                 ", avgAcc=" + avgAcc +
                 ", damageSum=" + damageSum +
                 ", countSum=" + countSum +
+                ", calorie=" + calorie +
+                ", winLose='" + winLose + '\'' +
                 '}';
     }
 }
