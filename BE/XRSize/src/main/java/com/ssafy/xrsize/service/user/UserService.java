@@ -35,4 +35,8 @@ public interface UserService {
     CheckNicknameResDto checkNicknameDuplicate(String nickname) throws Exception;
     // max_diff 업데이트
     void updateMaxDifficulty(int userId, int currentGameDiffId);
+    // 멀티 승리 반영
+    public void updateWin(int userId, float acc);
+    // 멀티 패배 반영
+    public void updateLose(int userId, float acc);
 }
