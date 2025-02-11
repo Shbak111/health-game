@@ -159,7 +159,7 @@ public class GameService {
         RoomStatus room = rooms.computeIfAbsent(roomId, id ->
                 RoomStatus.builder()
                         .roomId(id)
-                        .actionTime(30)
+                        .actionTime(5)
                         .status("WAIT")
                         .type(type)
                         .difficulty(difficulty)
@@ -288,10 +288,10 @@ public class GameService {
                 List<Monster> monster = roomStatus.getMonster();
                 Monster currentMonster = monster.get(face);
 
-                if (acc < 60) {
+                if (acc < 5) {
                     player.setSuccess(false);
                     if ("DEFENSE".equals(player.getType())) {
-                        player.setHp(player.getHp() - currentMonster.getDamage());
+                        player.setHp(player.getHp() - currentMonster.getDamage() * 10);
                         if (player.getHp() <= 0) {
                             player.setHp(0);
                             player.setWinLose("LOSE");
@@ -303,7 +303,7 @@ public class GameService {
                 } else {
                     player.setSuccess(true);
                     if (!"DEFENSE".equals(player.getType())) {
-                        player.setDamage((player.getAccSum() / player.getAccCount()) * 4);
+                        player.setDamage((player.getAccSum() / player.getAccCount()) * 15);
                         currentMonster.setHp(currentMonster.getHp() - player.getDamage());
 
                         if (currentMonster.getHp() <= 0) {
@@ -384,7 +384,12 @@ public class GameService {
         
         // 한계 턴 수인 10턴을 넘어가면 게임 종료
         // 챌린지에서는 턴 수 제한이 필요없어서 제외(민우)
-        if(room.getDifficulty() != 4 && room.getTurn() > 10) endGame(roomId);
+        if(room.getDifficulty() != 4 && room.getTurn() > 6) {
+            for(Player player : room.getPlayers().values()) {
+                player.setWinLose("LOSE");
+            }
+            endGame(roomId);
+        }
     }
 
     // 게임 종료
