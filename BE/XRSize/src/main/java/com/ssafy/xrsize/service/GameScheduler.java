@@ -95,14 +95,19 @@ public class GameScheduler {
             roomStatus.setActionTime(5); // 시간이 0이 되면 다시 초기화
             // 턴 지났으므로 턴 증가
             gameService.increaseTurn(roomId);
+            
+            // 클라이언트로 메시지 전송
+            simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+            System.out.println("calculate time for Room " + roomId + ": " + roomStatus);
 
             for (Player player : roomStatus.getPlayers().values()) {
                 player.setAccuracy(0);
                 player.setAccCount(0);
                 player.setAccSum(0);
+                player.setSuccess(null);
             }
 
-            roomStatus.setActionTime(5); // 시간이 0이 되면 다시 초기화
+            // roomStatus.setActionTime(5); // 시간이 0이 되면 다시 초기화
             // 30초 마다 공/방을 바꿔줘야 함.
             // 솔로 챌린지 일때 턴이 바뀌지 않음 그래서 if문으로 처리하겠음!(민우)
             if (roomStatus.getDifficulty() != 4) {

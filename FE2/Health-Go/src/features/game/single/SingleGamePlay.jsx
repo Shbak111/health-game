@@ -58,7 +58,7 @@ const SingleGamePlay = () => {
 
   const [playerHP, setPlayerHP] = useState(null); // 플레이어 체력
   const [enemyHP, setEnemyHP] = useState(null); // 몬스터 체력
-  const [maxPlayerHP, setMaxPlayerHP] = useState(null); // 플레이어의 최대 HP
+  const [maxPlayerHP, setMaxPlayerHP] = useState(1000); // 플레이어의 최대 HP
   const [maxEnemyHP, setMaxEnemyHP] = useState(null); // 몬스터의 최대 HP
   const [currentMonsterFace, setCurrentMonsterFace] = useState(0); // 현재 몬스터 식별
 
@@ -245,12 +245,6 @@ const SingleGamePlay = () => {
               if (playerData) {
                 // ✅ 첫 번째 턴이라면 maxPlayerHP를 설정
                 console.log("턴정보", data.status.turn);
-                if (data.status.turn === 1 && maxPlayerHP === null) {
-                  console.log(
-                    `✅ 초기 설정: 플레이어 최대 HP ${playerData.hp}`
-                  );
-                  setMaxPlayerHP(playerData.hp);
-                }
                 setPlayerHP(playerData.hp);
               }
 
@@ -279,7 +273,7 @@ const SingleGamePlay = () => {
 
           // ✅ 턴이 바뀌면 일시정지 요청 및 모달 열기
           if (
-            // data.status.actionTime === 5 &&
+            data.status.actionTime === 5 &&
             data.status.turn !== turn &&
             data.status.turn <= 6 &&
             data.status.status !== "RESULT"
