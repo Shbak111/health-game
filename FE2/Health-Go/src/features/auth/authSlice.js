@@ -262,12 +262,17 @@ const authSlice = createSlice({
         state.user = {
           loginId: action.payload?.loginId || "unknown",
           nickname: action.payload?.nickname || "unknown",
-          userId: action.payload?.id || 0, // ✅ userId 추가
-          characterImg: action.payload?.characterImg || 1, // ✅ characterImg 추가
-          accessToken: state.token, // ✅ 기존 토큰 유지
+          userId: action.payload?.id || 0,
+          characterImg: action.payload?.characterImg || 1,
+          accessToken: state.token,
+          // 멀티플레이 관련 정보 추가
+          multiWin: action.payload?.multiWin || 0,
+          multiLose: action.payload?.multiLose || 0,
+          avgAccuracy: action.payload?.avgAccuracy || 0,
+          multiPoint: action.payload?.multiPoint || 0
         };
 
-        // ✅ 세션 스토리지에도 저장
+        // 세션 스토리지에도 저장
         sessionStorage.setItem("userId", state.user.userId);
         sessionStorage.setItem("characterImg", state.user.characterImg);
 

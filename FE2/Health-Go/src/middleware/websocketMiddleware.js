@@ -36,11 +36,11 @@ const connectToWebSocket = (store, userId, characterImg) => {
     if (!store) {
         console.error("❌ WebSocket 연결 실패: store가 정의되지 않음");
         return;
-      }
-  const nickname = getStoredNickname(); // ✅ nickname 유지
+    }
+    const nickname = getStoredNickname();
 
-  console.log("닉네임", nickname);
-  console.log("🔗 WebSocket Middleware: 로그인 성공 → WebSocket 연결 시작");
+    console.log("닉네임", nickname);
+    console.log("🔗 WebSocket Middleware: 로그인 성공 → WebSocket 연결 시작");
 
   const socket = new WebSocket("ws://localhost:8080/ws");
   stompClient = new Client({
@@ -50,37 +50,55 @@ const connectToWebSocket = (store, userId, characterImg) => {
     onConnect: () => {
       console.log("✅ WebSocket Connected (Middleware)");
 
-      if (store) {
-        store.dispatch(connectWebSocket()); // ✅ Redux 상태 업데이트
-      } else {
-        console.error("❌ Redux store가 정의되지 않음 (onConnect)");
-      }
+            if (store) {
+                store.dispatch(connectWebSocket());
+            } else {
+                console.error("❌ Redux store가 정의되지 않음 (onConnect)");
+            }
 
-      sessionStorage.setItem("websocketConnected", "true"); // ✅ 세션 스토리지에 연결 상태 저장
+            sessionStorage.setItem("websocketConnected", "true");
 
-      stompClient.subscribe(`/topic/${nickname}/hello`, (message) => {
-        console.log(`📩 메시지 수신 (/topic/${nickname}/hello):`, message.body);
-      });
+            // 기존 구독
+            stompClient.subscribe(`/topic/${nickname}/hello`, (message) => {
+                console.log(`📩 메시지 수신 (/topic/${nickname}/hello):`, message.body);
+            });
 
-      stompClient.publish({
-        destination: "/game/solo/hello",
-        body: JSON.stringify({ nickname, userid: userId, character: characterImg }),
-      });
-      console.log("새로고침 후 유저 정보", "닉네임:",nickname, ",유저고유id:",userId, " ,캐릭터넘버:", characterImg)
-      console.log("📤 메시지 전송 (/game/solo/hello)");
-    },
-    onDisconnect: () => {
-      console.log("❌ WebSocket Disconnected (Middleware)");
-      if (store) {
-        store.dispatch(disconnectWebSocket()); // ✅ Redux 상태 업데이트
-      } else {
-        console.error("❌ Redux store가 정의되지 않음 (onDisconnect)");
-      }
-      sessionStorage.removeItem("websocketConnected"); // ✅ 연결 종료 시 세션 스토리지 삭제
-    },
-  });
+            // 멀티플레이 방 목록 구독 추가
+            stompClient.subscribe('/topic/list', (message) => {
+                console.log('📩 방 목록 수신:', JSON.parse(message.body));
+            });
 
-  stompClient.activate();
+            // 기존 메시지 전송
+            stompClient.publish({
+                destination: "/game/solo/hello",
+                body: JSON.stringify({ 
+                    nickname, 
+                    userid: Number(userId), 
+                    character: Number(characterImg) 
+                }),
+            });
+
+            // 초기 방 목록 요청
+            stompClient.publish({
+                destination: '/game/list',
+                body: JSON.stringify({ type: 'MULTI' })
+            });
+
+            console.log("새로고침 후 유저 정보", "닉네임:", nickname, ",유저고유id:", userId, " ,캐릭터넘버:", characterImg);
+            console.log("📤 메시지 전송 완료");
+        },
+        onDisconnect: () => {
+            console.log("❌ WebSocket Disconnected (Middleware)");
+            if (store) {
+                store.dispatch(disconnectWebSocket());
+            } else {
+                console.error("❌ Redux store가 정의되지 않음 (onDisconnect)");
+            }
+            sessionStorage.removeItem("websocketConnected");
+        },
+    });
+
+    stompClient.activate();
 };
 
 const websocketMiddleware = (store) => (next) => (action) => {

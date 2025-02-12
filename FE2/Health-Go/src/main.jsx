@@ -23,6 +23,7 @@ import ExerciseAnalysis from './features/main/ExerciseAnalysis.jsx';
 import PasswordUpdate from './features/auth/profile/PasswordUpdate.jsx';
 import CharacterUpdate from './features/auth/profile/CharacterUpdate.jsx';
 import GameExample from './features/game/single/GameExample.jsx';
+import WaitingRoom from './features/game/multi/WaitingRoom.jsx';  // .jsx 확장자 추가
 import MultiIngamePlay from './features/game/multi/MultiIngamePlay.jsx';
 
 
