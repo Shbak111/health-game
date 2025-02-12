@@ -31,4 +31,7 @@ public class MonsterEntity {
 
     @Column(name = "attack_img", length = 100)
     private String attackImg;
+
+    @Column(name = "attack_ani", length = 100)
+    private String attackAni;
 }

@@ -38,7 +38,9 @@ CREATE TABLE difficulties (
 CREATE TABLE characters (
     id INT PRIMARY KEY AUTO_INCREMENT,
     start_img VARCHAR(100),
-    attack_img VARCHAR(100)
+    attack_img VARCHAR(100),
+    attack_ani VARCHAR(100),
+    defense_ani VARCHAR(100)
 );
 
 -- 사용자 테이블 (difficulty를 ENUM → 외래키로 변경)
@@ -82,7 +84,8 @@ CREATE TABLE monsters (
     hp INT NOT NULL,
     damage INT NOT NULL,
     standing_img VARCHAR(100),
-    attack_img VARCHAR(100)
+    attack_img VARCHAR(100),
+    attack_ani VARCHAR(100)
 );
 
 -- 운동 유형 테이블

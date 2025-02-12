@@ -3,7 +3,7 @@ import './SingleGameResult.css';
 import { useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
 
-const SingleGameResult = ({isWin, accuracy, calories, timeSpent}) => {
+const SingleGameResult = ({isWin, accuracy, calories}) => {
 
   const navigate = useNavigate();
 
@@ -14,7 +14,7 @@ const SingleGameResult = ({isWin, accuracy, calories, timeSpent}) => {
   return (
     <div className="game-result-modal">
     <div className="modal-content">
-      <h1 className="result-title">{isWin ? "🎉 WIN 🎉" : "💀 LOSE 💀"}</h1>
+      <h1 className="result-title">{isWin === "WIN" ? "🎉 WIN 🎉" : "💀 LOSE 💀"}</h1>
       
       <div className="result-details">
         <div className="result-item">
@@ -24,10 +24,6 @@ const SingleGameResult = ({isWin, accuracy, calories, timeSpent}) => {
         <div className="result-item">
           <p className="result-label">소모 칼로리</p>
           <span>{calories}kcal</span>
-        </div>
-        <div className="result-item">
-          <p className="result-label">소요 시간</p>
-          <span>{timeSpent}min</span>
         </div>
       </div>
 
@@ -39,18 +35,10 @@ const SingleGameResult = ({isWin, accuracy, calories, timeSpent}) => {
 
 // ✅ prop-types 적용 (props 타입 검증)
 SingleGameResult.propTypes = {
-  isWin: PropTypes.bool,
+  isWin: PropTypes.string,
   accuracy: PropTypes.number,
   calories: PropTypes.number,
   timeSpent: PropTypes.number
-};
-
-// ✅ 기본값 설정
-SingleGameResult.defaultProps = {
-  isWin: false,
-  accuracy: 0,
-  calories: 0,
-  timeSpent: 0
 };
 
 export default SingleGameResult;

@@ -4,6 +4,8 @@ import com.ssafy.xrsize.dto.DamageRankingDTO;
 import com.ssafy.xrsize.dto.UserRankingDTO;
 import com.ssafy.xrsize.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -13,16 +15,26 @@ import java.util.List;
 @RequiredArgsConstructor
 public class RankingService {
 
-
+    private static final Logger logger = LoggerFactory.getLogger(RankingService.class);
     private final UserRepository userRepository;
 
     // ✅ 누적 승리 랭킹 조회 (네이티브 쿼리 적용)
     public List<UserRankingDTO> getMultiWinRanking() {
         List<Object[]> results = userRepository.findAllOrderByMultiWin();
+
+        logger.info("✅ getMultiWinRanking() 호출됨, 조회된 데이터 개수: {}", results.size());
+
+        if (results.isEmpty()) {
+            logger.warn("⚠️ multi_win 랭킹 데이터가 없습니다!");
+        }
+
         List<UserRankingDTO> rankings = new ArrayList<>();
         int rank = 1;
 
         for (Object[] row : results) {
+            logger.info("📝 multi_win 데이터 → user_id: {}, nickname: {}, multi_win: {}",
+                    row[0], row[1], row[2]);
+
             rankings.add(new UserRankingDTO(
                     ((Number) row[0]).intValue(), // user_id
                     (String) row[1], // nickname
@@ -30,16 +42,27 @@ public class RankingService {
                     rank++
             ));
         }
+
         return rankings;
     }
 
     // ✅ 누적 데미지 랭킹 조회 (네이티브 쿼리 적용)
     public List<DamageRankingDTO> getDamageRanking() {
         List<Object[]> results = userRepository.findAllOrderByDamageSum();
+
+        logger.info("✅ getDamageRanking() 호출됨, 조회된 데이터 개수: {}", results.size());
+
+        if (results.isEmpty()) {
+            logger.warn("⚠️ damage_sum 랭킹 데이터가 없습니다!");
+        }
+
         List<DamageRankingDTO> rankingList = new ArrayList<>();
         int rank = 1;
 
         for (Object[] row : results) {
+            logger.info("📝 damage_sum 데이터 → user_id: {}, nickname: {}, damage_sum: {}",
+                    row[0], row[1], row[2]);
+
             rankingList.add(new DamageRankingDTO(
                     ((Number) row[0]).intValue(), // user_id
                     (String) row[1], // nickname
@@ -47,7 +70,7 @@ public class RankingService {
                     rank++
             ));
         }
+
         return rankingList;
     }
 }
-

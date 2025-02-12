@@ -20,6 +20,8 @@ public class CharacterService {
                     player.setCharacter(characterEntity.getId());
                     player.setStandingImg(characterEntity.getStartImg());
                     player.setAttackImg(characterEntity.getAttackImg());
+                    player.setAttackAni(characterEntity.getAttackAni());
+                    player.setDefenseAni(characterEntity.getDefenseAni());
                 }, () -> {
                     throw new XRSizeCustomException(XRSizeErrorCode.INTERNAL_SERVER_ERROR);
                 });

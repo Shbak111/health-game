@@ -109,14 +109,16 @@ public class WebSocketController {
         gameService.joinRoom(roomId, player);
 
         // 방에 참가 한 후
-        Map<String, Object> response = new HashMap<>();
+        Map<String, Object> statResponse = new HashMap<>();
         // 참가자 등 최소한의 정보를 가진 roomStatus 업데이트
         RoomStatus room = gameService.findRoom(roomId);
-        response.put("status", room);
+        statResponse.put("status", room);
         System.out.println("참가 후 방 정보: " + room);
         // 클라이언트로 메시지 전송
-        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
-
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", statResponse);
+        // 방 생성 후 리스트 반환
+        gameService.selectRoomList(type);
+        
         return ResponseEntity.ok(roomId + " generate success");
     }
 
@@ -125,12 +127,7 @@ public class WebSocketController {
     public void selectRooms(Map<String, Object> request) {
         String type = (String) request.get("type");
 
-        List<RoomStatus> roomList = gameService.selectRoomList(type);
-        Map<String, Object> response = new HashMap<>();
-        response.put("list", roomList);
-
-        System.out.println("조회된 방 리스트: " + roomList);
-        simpMessagingTemplate.convertAndSend("/topic/list", response);
+        gameService.selectRoomList(type);
     }
 
     // 특정 게임 방에 참가
@@ -197,10 +194,12 @@ public class WebSocketController {
         int acc = (int) request.get("accuracy");
 
         RoomStatus roomStatus = gameService.findRoom(roomId);
-        Player player = roomStatus.getPlayers().get(nickname);
-        player.setAccSum(player.getAccSum() + acc);
-        player.setAccCount(player.getAccCount() + 1);
-        player.setAccuracy((player.getAccSum() / player.getAccCount()));
+        if(!"PAUSED".equals(roomStatus.getStatus())) {
+            Player player = roomStatus.getPlayers().get(nickname);
+            player.setAccSum(player.getAccSum() + acc);
+            player.setAccCount(player.getAccCount() + 1);
+            player.setAccuracy((player.getAccSum() / player.getAccCount()));
+        }
     }
 
     // 게임 일시정지 신호 수신
@@ -209,10 +208,16 @@ public class WebSocketController {
         gameScheduler.pauseGameScheduler(roomId);
     }
 
-    // 게임 재시작 신호 수신
+    // 게임 재시작 신호 수신 => 진짜 게임 정지 했다가 재시작
     @MessageMapping("/game/solo/{roomId}/resume")
     public void listenResume(@DestinationVariable String roomId) {
         gameScheduler.resumeGameScheduler(roomId);
+    }
+
+    // 게임 턴 재시작 신호 수신 => 턴 종료 되었을 때만 사용
+    @MessageMapping("/game/solo/{roomId}/turn")
+    public void listenResumeTurn(@DestinationVariable String roomId) {
+        gameScheduler.resumeTurnScheduler(roomId);
     }
 
     // 게임 끝내기
