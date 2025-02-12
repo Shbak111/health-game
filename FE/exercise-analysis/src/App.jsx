@@ -1,213 +1,126 @@
-import { useState, useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from 'react';
 
 function App() {
-  // WebSocket 객체를 담을 ref
-  const socketRef = useRef(null);
+  const [socketConnected, setSocketConnected] = useState(false);
+  const [imageSrc, setImageSrc] = useState(null);
+  const [stage, setStage] = useState(null);
+  const [repCount, setRepCount] = useState(0);
+  const [currentStageAccuracy, setCurrentStageAccuracy] = useState(null);
+  const [overallAccuracy, setOverallAccuracy] = useState(null);
+  const [finalMessage, setFinalMessage] = useState("");
+  const [selectedExercise, setSelectedExercise] = useState("SQUAT");
 
-  // 서버로부터 받은 WebSocket 메시지를 저장할 state
-  const [serverMessages, setServerMessages] = useState([]);
+  const wsRef = useRef(null);
 
-  // /test_gif_continuous 스트리밍 메시지를 저장할 state
-  const [gifTestMessages, setGifTestMessages] = useState([]);
-
-  // 운동 종류 (예: 스쿼트, 런지, 플랭크, 팔굽혀펴기 등)
-  const [exerciseType, setExerciseType] = useState("스쿼트");
-
-  // 웹캠 스트림을 위한 ref
-  const videoRef = useRef(null);
-
-  // WebSocket 연결 함수
-  const connectWebSocket = () => {
-    // 백엔드 WebSocket 엔드포인트 (예: http://localhost:8000/ws)
-    socketRef.current = new WebSocket("ws://localhost:8000/ws");
-
-    socketRef.current.onopen = () => {
-      console.log("WebSocket connected");
-      // 연결되면 운동 종류 초기 메시지 전송
-      const initMsg = { exercise_type: exerciseType };
-      socketRef.current.send(JSON.stringify(initMsg));
-    };
-
-    socketRef.current.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        console.log("Received from server:", data);
-        setServerMessages((prev) => [...prev, data]);
-      } catch (err) {
-        console.error("Error parsing WebSocket message:", err);
-      }
-    };
-
-    socketRef.current.onclose = () => {
-      console.log("WebSocket disconnected");
-    };
-  };
-
-  // WebSocket 연결 설정 (컴포넌트 마운트 시)
   useEffect(() => {
-    connectWebSocket();
-    return () => {
-      if (socketRef.current) {
-        socketRef.current.close();
+    const ws = new WebSocket("ws://localhost:8000/ws");
+    wsRef.current = ws;
+
+    ws.onopen = () => {
+      console.log("WebSocket connected");
+      setSocketConnected(true);
+      // 초기 운동 종류 전송
+      ws.send(JSON.stringify({ exerciseType: selectedExercise }));
+    };
+
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+
+      if (data.final_message) {
+        setFinalMessage(data.final_message);
+        setRepCount(data.rep_count || 0);
+        if (data.overall_accuracy !== undefined) {
+          setOverallAccuracy(data.overall_accuracy ? data.overall_accuracy.toFixed(2) : "0.00");
+        }
+        return;
       }
+
+      if (data.image) {
+        setImageSrc("data:image/jpeg;base64," + data.image);
+      }
+      if (data.stage !== undefined) {
+        setStage(data.stage);
+      }
+      if (data.rep_count !== undefined) {
+        setRepCount(data.rep_count);
+      }
+      if (data.current_stage_accuracy !== undefined) {
+        setCurrentStageAccuracy(data.current_stage_accuracy.toFixed(2));
+      }
+      if (data.overall_accuracy !== undefined && data.overall_accuracy !== null) {
+        setOverallAccuracy(data.overall_accuracy.toFixed(2));
+      }
+    };
+
+    ws.onclose = () => {
+      console.log("WebSocket closed");
+      setSocketConnected(false);
+    };
+
+    return () => {
+      ws.close();
     };
   }, []);
 
-  // 임의의 프레임 데이터를 전송하는 함수 (테스트용)
-  const sendRandomFrame = () => {
-    if (!socketRef.current || socketRef.current.readyState !== WebSocket.OPEN) {
-      console.warn("WebSocket not connected");
-      return;
+  const handleExerciseChange = (e) => {
+    const newExercise = e.target.value;
+    setSelectedExercise(newExercise);
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ exerciseType: newExercise }));
     }
-    // 임의의 frame_accuracy와 current_angles (스쿼트의 경우 knee_angle)
-    const randomAccuracy = Math.floor(Math.random() * 50) + 50; // 50 ~ 100
-    const randomKneeAngle = Math.floor(Math.random() * 40) + 100; // 100 ~ 140
-    const frameData = {
-      frame_accuracy: randomAccuracy,
-      current_angles: {
-        knee_angle: randomKneeAngle,
-      },
-    };
-    socketRef.current.send(JSON.stringify(frameData));
-  };
-
-  // 운동 종류 변경 시 서버에 전송하는 함수
-  const updateExerciseType = () => {
-    if (!socketRef.current || socketRef.current.readyState !== WebSocket.OPEN) {
-      console.warn("WebSocket not connected");
-      return;
-    }
-    socketRef.current.send(JSON.stringify({ exercise_type: exerciseType }));
-  };
-
-  // 웹캠 스트림 요청 함수 (선택 사항)
-  const handleWebcam = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-    } catch (err) {
-      console.error("Webcam access error:", err);
-    }
-  };
-
-  // /test_gif_continuous 엔드포인트의 스트리밍 데이터를 받기 위한 함수 (EventSource 사용)
-  const runGifTest = () => {
-    const eventSource = new EventSource("http://localhost:8000/test_gif_continuous");
-    eventSource.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        console.log("Received GIF test stream:", data);
-        setGifTestMessages((prev) => [...prev, data]);
-      } catch (err) {
-        console.error("Error parsing GIF stream data:", err);
-      }
-    };
-
-    eventSource.onerror = (err) => {
-      console.error("EventSource error:", err);
-      eventSource.close();
-    };
   };
 
   return (
-    <div style={{ padding: "20px", fontFamily: "Arial, sans-serif" }}>
-      <h1>운동 분석 테스트 (WebSocket + GIF 시뮬레이션)</h1>
-
-      {/* 운동 종류 선택 */}
-      <div style={{ marginBottom: "1rem" }}>
-        <label htmlFor="exercise-select">운동 종류: </label>
-        <select
-          id="exercise-select"
-          value={exerciseType}
-          onChange={(e) => setExerciseType(e.target.value)}
-        >
-          <option value="스쿼트">스쿼트</option>
-          <option value="런지">런지</option>
-          <option value="버피">버피</option>
-          <option value="팔굽혀펴기">팔굽혀펴기</option>
-          <option value="플랭크">플랭크</option>
-          <option value="점프 스쿼트">점프 스쿼트</option>
-          <option value="마운틴 클라이머">마운틴 클라이머</option>
-          <option value="니업">니업</option>
-          <option value="점핑 잭">점핑 잭</option>
+    <div style={{ padding: '20px' }}>
+      <h1>실시간 운동 분석</h1>
+      
+      <div style={{ marginBottom: '20px' }}>
+        <label htmlFor="exercise-select">운동 종류 선택: </label>
+        <select id="exercise-select" value={selectedExercise} onChange={handleExerciseChange}>
+          <option value="BURPEE">BURPEE</option>
+          <option value="JUMP_SQUAT">JUMP SQUAT</option>
+          <option value="JUMPING_JACK">JUMPING JACK</option>
+          <option value="PUSH_UP">PUSH UP</option>
+          <option value="DEADLIFT">DEADLIFT</option>
+          <option value="LUNGE">LUNGE</option>
+          <option value="PLANK">PLANK</option>
+          <option value="SQUAT">SQUAT</option>
+          <option value="KNEE_UP">KNEE UP</option>
+          <option value="MOUNTAIN_CLIMBER">MOUNTAIN CLIMBER</option>
         </select>
-        <button onClick={updateExerciseType} style={{ marginLeft: "8px" }}>
-          운동 종류 변경
-        </button>
       </div>
+      
+      {socketConnected ? (
+        <p style={{ color: 'green' }}>WebSocket 연결됨</p>
+      ) : (
+        <p style={{ color: 'red' }}>WebSocket 연결 안 됨</p>
+      )}
 
-      {/* 임의 프레임 전송 버튼 */}
-      <div style={{ marginBottom: "1rem" }}>
-        <button onClick={sendRandomFrame}>임의 프레임 전송 (테스트용)</button>
-      </div>
-
-      {/* 웹캠 스트림 버튼 및 영상 (선택 사항) */}
-      <div style={{ marginBottom: "1rem" }}>
-        <button onClick={handleWebcam}>웹캠 켜기</button>
-        <div>
-          <video
-            ref={videoRef}
-            width="320"
-            height="240"
-            style={{ backgroundColor: "#ccc", marginTop: "8px" }}
-            muted
-            autoPlay
-          />
+      {finalMessage ? (
+        <div style={{ marginTop: '20px', color: 'blue' }}>
+          <h2>{finalMessage}</h2>
+          <p>최종 개수: {repCount}</p>
+          <p>평균 정확도: {overallAccuracy ? `${overallAccuracy}%` : '-'}</p>
         </div>
-      </div>
-
-      {/* 정적 파일로 제공하는 GIF 직접 보기 */}
-      <div style={{ marginBottom: "1rem" }}>
-        <h3>GIF 애니메이션 (직접 보기)</h3>
-        <img
-          src="http://localhost:8000/static/squat_10.gif"
-          alt="Squat GIF"
-          style={{ maxWidth: "100%", height: "auto" }}
-        />
-      </div>
-
-      {/* /test_gif_continuous 스트리밍 호출 버튼 */}
-      <div style={{ marginBottom: "1rem" }}>
-        <button onClick={runGifTest}>Start GIF Test (Continuous)</button>
-      </div>
-
-      {/* /test_gif_continuous 스트리밍 결과 표시 */}
-      <div
-        style={{
-          marginBottom: "1rem",
-          padding: "10px",
-          border: "1px solid #ccc",
-          background: "#eef",
-        }}
-      >
-        <h3>/test_gif_continuous 스트리밍 응답</h3>
-        {gifTestMessages.map((msg, index) => (
-          <div key={index}>
-            <pre>{JSON.stringify(msg, null, 2)}</pre>
+      ) : (
+        <div>
+          <p>현재 단계: {stage}</p>
+          <p>현재까지 수행 개수: {repCount}</p>
+          <p>현재 단계 정확도: {currentStageAccuracy ? `${currentStageAccuracy}%` : '-'}</p>
+          <p>전체 평균 정확도: {overallAccuracy ? `${overallAccuracy}%` : '-'}</p>
+          <div style={{ marginTop: '20px' }}>
+            {imageSrc ? (
+              <img
+                src={imageSrc}
+                alt="Annotated Pose"
+                style={{ width: '480px', border: '1px solid #ccc' }}
+              />
+            ) : (
+              <p>웹캠 이미지를 받아오는 중...</p>
+            )}
           </div>
-        ))}
-      </div>
-
-      {/* WebSocket 메시지 표시 */}
-      <div
-        style={{
-          border: "1px solid #ccc",
-          minHeight: "200px",
-          padding: "10px",
-          whiteSpace: "pre-wrap",
-          background: "#f9f9f9",
-        }}
-      >
-        <h3>WebSocket 메시지</h3>
-        {serverMessages.map((msg, index) => (
-          <div key={index}>
-            <pre>{JSON.stringify(msg, null, 2)}</pre>
-          </div>
-        ))}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
