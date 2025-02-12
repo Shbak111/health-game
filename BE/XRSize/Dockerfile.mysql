@@ -1,5 +1,0 @@
-FROM mysql:latest
-
-# SQL 파일만 복사
-COPY ddl.sql /docker-entrypoint-initdb.d/01-ddl.sql
-COPY dml.sql /docker-entrypoint-initdb.d/02-dml.sql
