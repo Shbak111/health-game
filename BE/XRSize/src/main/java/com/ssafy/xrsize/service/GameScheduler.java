@@ -100,6 +100,11 @@ public class GameScheduler {
 
             gameService.saveStageLog(roomId);
 
+            // ✅ 클라이언트로 메시지 전송 추가
+            Map<String, Object> calresponse = new HashMap<>();
+            calresponse.put("calculateTime", roomStatus); // 새로운 메시지 타입
+            simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/calculateTime", calresponse);
+
             // 턴 증가
             gameService.increaseTurn(roomId);
 
