@@ -240,7 +240,7 @@ const MultiPlayPage = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
 export default MultiPlayPage;

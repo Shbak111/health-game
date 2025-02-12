@@ -20,6 +20,8 @@ public class Player {
     // 선택했던 캐릭터 이미지들
     private String standingImg;
     private String attackImg;
+    private String attackAni;
+    private String defenseAni;
     // 공격 방어 타입
     private String type = "";
     private int hp = 1000;
@@ -54,6 +56,8 @@ public class Player {
                 ", character=" + character +
                 ", standingImg='" + standingImg + '\'' +
                 ", attackImg='" + attackImg + '\'' +
+                ", attackAni='" + attackAni + '\'' +
+                ", defenseAni='" + defenseAni + '\'' +
                 ", type='" + type + '\'' +
                 ", hp=" + hp +
                 ", accuracy=" + accuracy +
