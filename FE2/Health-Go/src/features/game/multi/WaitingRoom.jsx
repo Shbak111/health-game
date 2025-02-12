@@ -27,19 +27,24 @@ const WaitingRoom = () => {
       console.log("방 상태 업데이트: ", data);
     });
 
-
     if(!flag) {
       // ✅ 방 참가 요청
-    stompClient.publish({
-      destination: '/game/join',
-      body: JSON.stringify({
-        roomid: roomId,
-        nickname: user.nickname,
-        userid: user.id,
-        type: 'MULTI',
-      }),
-    });
-    }
+      stompClient.publish({
+        destination: '/game/join',
+        body: JSON.stringify({
+          roomid: roomId,
+          nickname: user.nickname,
+        }),
+      });
+    } else {
+      // ✅ 방 참가 요청
+      stompClient.publish({
+        destination: '/game/status',
+        body: JSON.stringify({
+          roomid: roomId,
+        }),
+      });
+    }  
   }, [roomId, stompClient]);
 
   // ✅ 로딩 처리
@@ -71,7 +76,7 @@ const WaitingRoom = () => {
 
         <button onClick={onExit}>방나가기</button>
         <button onClick={onReadyOrStart}>레디하기</button>
-        {roomInfo.players
+        {roomInfo?.players
           ? Object.values(roomInfo.players).map((player, index) => (
               <div key={index} className="player-card">
                 <img

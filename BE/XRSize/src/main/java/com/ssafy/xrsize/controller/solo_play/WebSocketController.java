@@ -153,6 +153,18 @@ public class WebSocketController {
         simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
     }
 
+    // 그냥 방 스탯 단순 조회
+    @MessageMapping("/game/status")
+    public void sendFirstStatus(Map<String, Object> request) {
+        String roomId = (String) request.get("roomid");
+
+        Map<String, Object> response = new HashMap<>();
+        RoomStatus room = gameService.findRoom(roomId);
+        response.put("status", room);
+        // 클라이언트로 메시지 전송
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+    }
+
     // 방 나가기
     @MessageMapping("/game/exit")
     public void exit(Map<String, Object> request) {
