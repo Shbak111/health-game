@@ -62,6 +62,10 @@ const router = createBrowserRouter([
     element: <MultiIngamePlay />
   },
   {
+    path: '/multi-wait',
+    element: <WaitingRoom />
+  },
+  {
     path:'/ranking',  // 랭킹 페이지
     element: <RankingPage />
   },
