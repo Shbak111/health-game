@@ -3,8 +3,8 @@ import WhiteBackButton from "../../../commons/button/WhiteBackButton";
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
-import man1_attack from "../../../assets/images/man1_attack.png";
-import monster1_attack from "../../../assets/images/easy1_attack.png";
+// import man1_attack from "../../../assets/images/man1_attack.png";
+// import monster1_attack from "../../../assets/images/easy1_attack.png";
 import SingleGameResult from "./SingleGameResult";
 import { getStompClient } from "../../../middleware/websocketMiddleware"; // ✅ WebSocket 가져오기
 import squatGif from "../../../assets/workout/squat_10.gif"; // ✅ GIF 파일 추가
@@ -27,7 +27,6 @@ const EXERCISE_GUIDES = {
 };
 
 const SingleGamePlay = () => {
-  const maxDiff = useSelector((state) => state.auth.user?.maxDiff);
   const navigate = useNavigate();
   const location = useLocation();
   const roomId = location.state?.roomId || null; // ✅ `stageMode.jsx`에서 전달된 roomId
@@ -50,6 +49,8 @@ const SingleGamePlay = () => {
   const accuracyIntervalRef = useRef(null); // ✅ 정확도 전송을 관리할 Ref
   const [playerCharacter, setPlayerCharacter] = useState(null); // ✅ 플레이어 캐릭터 상태 추가
   const [monsterCharacter, setMonsterCharacter] = useState(null); // ✅ 몬스터 캐릭터 상태 추가
+  const [playerAttack, setPlayerAttack] = useState(null); // 몬스터 공격 이미지 상태 추가
+  const [monsterAttack, setMonsterAttack] = useState(null); // 몬스터 공격 이미지 상태 추가
 
   const [avgAcc, setavgAcc] = useState(0); // ✅ 평균 정확도 상태 추가
   const [calorie, setcalorie] = useState(0); // ✅ 소모 칼로리 상태 추가
@@ -337,10 +338,13 @@ const SingleGamePlay = () => {
             const data = JSON.parse(message.body);
             console.log("⚡ 데미지 계산 및 로그 메시지 수신: ", data);
 
+            
             // 받은 데이터 활용 (예: HP 업데이트, 애니메이션 실행 등)
             if (data.calculateTime) {
               console.log("🎯 새로운 턴이 시작됩니다!", data.calculateTime);
-
+              setPlayerAttack(`http://localhost:8080${data?.calculateTime.players?.[nickname]?.attackAni}`)
+              setMonsterAttack(`http://localhost:8080${data?.calculateTime.monster?.[data.calculateTime.face]?.attackAni}`)
+              
               // 추가적으로 데미지 관련 UI 업데이트 등 가능
               setTimeLeft(data.calculateTime.actionTime);
             }
@@ -675,12 +679,12 @@ const SingleGamePlay = () => {
           }`}
         />
         {attackAnimation && (
-          <img src={man1_attack} alt="attack-img" className="user-attack-img" />
+          <img src={playerAttack} alt="attack-img" className="user-attack-img" />
         )}
         {/* {attackAnimation && speakText("공격 들어간다잉!")} */}
         {defenseAnimation && (
           <img
-            src={monster1_attack}
+            src={monsterAttack}
             alt="attack-img"
             className="monster-attack-img"
           />
