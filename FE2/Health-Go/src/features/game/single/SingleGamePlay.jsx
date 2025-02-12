@@ -213,7 +213,7 @@ const SingleGamePlay = () => {
             setShowResult(true); // ✅ 결과 모달 표시
             setavgAcc(resultData.result[0].avgAcc);
             setcalorie(resultData.result[0].calorie);
-            setwinorlose(resultData.result[0].winorlose);
+            setwinorlose(resultData.result[0].winLose);
           }
         }
       );

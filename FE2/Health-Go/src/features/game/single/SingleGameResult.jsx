@@ -14,7 +14,7 @@ const SingleGameResult = ({isWin, accuracy, calories, timeSpent}) => {
   return (
     <div className="game-result-modal">
     <div className="modal-content">
-      <h1 className="result-title">{isWin ? "🎉 WIN 🎉" : "💀 LOSE 💀"}</h1>
+      <h1 className="result-title">{isWin === "WIN" ? "🎉 WIN 🎉" : "💀 LOSE 💀"}</h1>
       
       <div className="result-details">
         <div className="result-item">
@@ -24,10 +24,6 @@ const SingleGameResult = ({isWin, accuracy, calories, timeSpent}) => {
         <div className="result-item">
           <p className="result-label">소모 칼로리</p>
           <span>{calories}kcal</span>
-        </div>
-        <div className="result-item">
-          <p className="result-label">소요 시간</p>
-          <span>{timeSpent}min</span>
         </div>
       </div>
 
