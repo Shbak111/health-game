@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import axios from "axios";
 import BackButton from "../../../commons/button/BackButton";
+import { getStompClient } from "../../../middleware/websocketMiddleware";  // getStompClient import 추가
 
 const SinglePlayMode = () => {
   const navigate = useNavigate();
@@ -11,6 +12,8 @@ const SinglePlayMode = () => {
   const [showChallengeInfo, setShowChallengeInfo] = useState(false);
   const [roomId, setRoomId] = useState(null);
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 확인
+  const stompClient = getStompClient();  // useSelector 대신 getStompClient() 사용
+  const user = useSelector((state) => state.auth.user);  // user 정보 가져오기
 
   // ✅ 페이지 마운트 시 `generateRoomId()` 실행
   useEffect(() => {
@@ -40,8 +43,47 @@ const SinglePlayMode = () => {
   };
 
   const handleChallengeModeClick = () => {
-    if (roomId) {
-      navigate("/challenge-mode", { state: { roomId } });
+    if (!roomId) {
+      console.error("❌ roomId가 아직 생성되지 않았습니다.");
+      return;
+    }
+
+    if (!isConnected || !stompClient) {
+      console.error("❌ WebSocket 연결이 되어있지 않습니다.");
+      return;
+    }
+
+    if (!user.nickname) {
+      console.error("❌ 닉네임을 가져올 수 없습니다. 로그인 상태를 확인하세요.");
+      return;
+    }
+
+    if (roomId && isConnected) {
+      stompClient.publish({
+        destination: "/game/solo/generate",
+        body: JSON.stringify({
+          roomid: roomId,
+          nickname: user.nickname,
+          type: "STAGE",
+          difficulty: 4
+        }),
+      });
+      
+      console.log("✅ 챌린지 모드 방 생성 요청:", {
+        roomId,
+        type: "STAGE",
+        difficulty: 4,
+        nickname: user.nickname,
+      });
+      
+      navigate("/challenge-mode", { 
+        state: { 
+          roomId,
+          nickname: user.nickname,
+          type: "STAGE",
+          difficulty: 4
+        } 
+      });
     } else {
       console.error("❌ roomId가 아직 생성되지 않았습니다.");
     }
@@ -65,7 +107,10 @@ const SinglePlayMode = () => {
         </div>
 
         {/* 챌린지 모드 카드 */}
-        <div className="mode-card challenge-mode" onClick={handleChallengeModeClick}>
+        <div className="mode-card challenge-mode" onClick={(e) => {
+          e.preventDefault(); // 기본 이벤트 방지
+          handleChallengeModeClick();
+        }}>
           <span className="info-icon" onClick={(e) => {
             e.stopPropagation(); // 클릭 이벤트 버블링 방지
             setShowChallengeInfo(true);
@@ -100,6 +145,12 @@ const SinglePlayMode = () => {
           </div>
         </div>
       )}
+
+      {/* 디버깅을 위한 콘솔 로그 추가 */}
+      <script>
+        {console.log("WebSocket 연결 상태:", isConnected)}
+        {console.log("StompClient 상태:", stompClient)}
+      </script>
     </div>
   );
 };

@@ -35,18 +35,10 @@ const SingleGameResult = ({isWin, accuracy, calories}) => {
 
 // ✅ prop-types 적용 (props 타입 검증)
 SingleGameResult.propTypes = {
-  isWin: PropTypes.bool,
+  isWin: PropTypes.string,
   accuracy: PropTypes.number,
   calories: PropTypes.number,
   timeSpent: PropTypes.number
-};
-
-// ✅ 기본값 설정
-SingleGameResult.defaultProps = {
-  isWin: false,
-  accuracy: 0,
-  calories: 0,
-  timeSpent: 0
 };
 
 export default SingleGameResult;
