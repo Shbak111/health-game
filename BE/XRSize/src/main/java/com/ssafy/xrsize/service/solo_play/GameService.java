@@ -130,11 +130,15 @@ public class GameService {
             room.setStatus("RESULT");
             rooms.remove(roomId);
             System.out.println("유저가 존재하지 않는 방이므로 방 삭제!");
+            // 방이 삭제 되었음으로 방 재조회 결과 반환
+            selectRoomList(room.getType());
+        } else {
+            Map<String, Object> response = new HashMap<>();
+            response.put("status", room);
+            simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
         }
 
-        Map<String, Object> response = new HashMap<>();
-        response.put("status", room);
-        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+        
         System.out.println("삭제 후 rooms: " + rooms);
     }
 
