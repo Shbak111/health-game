@@ -2,131 +2,113 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2rem;
-  padding: 2rem;
-  background: rgba(0, 0, 0, 0.8);
-  border-radius: 1rem;
-  margin: 2rem auto;
-  max-width: 1200px;
-}
-
-.players-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 4rem;
-  width: 100%;
+  padding: 20px;
+  gap: 20px;
 }
 
 .player-card {
-  background: white;
-  border-radius: 1rem;
-  padding: 1.5rem;
-  width: 280px;
-  text-align: center;
-}
-
-.character-image {
-  width: 160px;
-  height: 160px;
-  object-fit: contain;
-  margin-bottom: 1rem;
-}
-
-.vs {
-  font-size: 2.5rem;
-  font-weight: bold;
-  color: #FFD700;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  width: 300px;
+  padding: 20px;
+  border-radius: 10px;
+  background-color: #f5f5f5;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .player-info {
-  margin-top: 1rem;
-}
-
-.rank-name {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
-  justify-content: center;
+  gap: 15px;
 }
 
-.rank {
-  background: #00E1FF;
-  color: white;
-  padding: 0.3rem 0.6rem;
-  border-radius: 0.3rem;
+.player-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.player-role {
   font-weight: bold;
-  font-size: 1rem;
-}
-
-.nickname {
-  font-size: 1.2rem;
-  font-weight: bold;
-}
-
-.stats {
-  text-align: left;
-  padding: 0 1rem;
-}
-
-.record, .accuracy {
-  margin: 0.3rem 0;
-  font-size: 0.9rem;
   color: #666;
 }
 
-.empty {
+.player-nickname {
+  font-size: 1.2em;
+  font-weight: bold;
+}
+
+.player-image {
+  width: 200px;
+  height: 200px;
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 200px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.player-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.player-stats {
+  width: 100%;
+  text-align: center;
+}
+
+.player-stats p {
+  margin: 5px 0;
+  color: #666;
+}
+
+.vs {
+  font-size: 2em;
+  font-weight: bold;
+  color: #666;
+}
+
+.player-card.empty {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  background-color: #eee;
 }
 
 .waiting-message {
   color: #666;
-  font-size: 1.1rem;
+  font-size: 1.2em;
 }
 
-.button-container {
+.game-controls {
   display: flex;
-  flex-direction: column;
   gap: 10px;
   margin-top: 20px;
-  width: 200px;
 }
 
-.exit-button {
+.exit-button, .game-ready-btn {
   padding: 10px 20px;
-  background-color: #ff4444;
-  color: white;
   border: none;
   border-radius: 5px;
   cursor: pointer;
-  font-size: 16px;
-  transition: background-color 0.3s;
+  font-weight: bold;
 }
 
-.exit-button:hover {
-  background-color: #ff0000;
+.exit-button {
+  background-color: #ff4444;
+  color: white;
 }
 
 .game-ready-btn {
-  position: absolute;
-  bottom: 2rem;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0.8rem 2rem;
-  background: #FFE600;
-  border: none;
-  border-radius: 0.5rem;
-  font-size: 1.1rem;
-  font-weight: bold;
-  cursor: pointer;
-  transition: transform 0.2s;
+  background-color: #4CAF50;
+  color: white;
 }
 
-.game-ready-btn:hover {
-  transform: translateX(-50%) scale(1.05);
+.game-ready-btn:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
 } 

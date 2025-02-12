@@ -46,7 +46,7 @@ const MultiPlayPage = () => {
   useEffect(() => {
     if (!user?.nickname) return;
 
-    const client = getStompClient(); // 기존 연결된 클라이언트 가져오기
+    const client = getStompClient();
     if (!client) return;
 
     console.log('Using existing WebSocket connection');
@@ -54,7 +54,7 @@ const MultiPlayPage = () => {
     setIsConnected(true);
 
     // 방 목록 구독
-    client.subscribe('/topic/list', (message) => {
+    const listSubscription = client.subscribe('/topic/list', (message) => {
       const data = JSON.parse(message.body);
       console.log('Received room list:', data);
       if (data.list) {
@@ -69,8 +69,8 @@ const MultiPlayPage = () => {
     });
 
     return () => {
-      if (client.connected) {
-        // 구독 해제 등 정리 작업
+      if (listSubscription) {
+        listSubscription.unsubscribe();
       }
     };
   }, [user?.nickname]);
@@ -276,17 +276,69 @@ const MultiPlayPage = () => {
 
   // 방 참가 버튼 렌더링 함수
   const renderJoinButton = (room) => {
-    if (isRoomFull(room)) {
-      return <button disabled>방 가득 참</button>;
+    const playerCount = Object.keys(room.players || {}).length;
+    
+    // 이미 게임중이거나 방이 가득 찬 경우
+    if (room.status !== 'WAIT' || playerCount >= 2) {
+      return (
+        <button className="join-button" disabled>
+          입장불가
+        </button>
+      );
     }
-    if (hasJoined(room)) {
-      return <button disabled>참가완료</button>;
-    }
+
+    // 방 참가 가능한 경우
     return (
-      <button onClick={() => joinRoom(room.roomId)}>
-        참가하기 ({Object.keys(room.players).length}/2)
+      <button 
+        className="join-button"
+        onClick={() => handleJoinRoom(room)}
+      >
+        참가하기
       </button>
     );
+  };
+
+  // 방 참가 처리 함수
+  const handleJoinRoom = async (room) => {
+    if (!stompClient) {
+      console.error("WebSocket client not found");
+      return;
+    }
+
+    try {
+      // 방 참가 메시지 전송 (추가 정보 포함)
+      await new Promise((resolve) => {
+        stompClient.publish({
+          destination: '/game/join',
+          body: JSON.stringify({
+            roomid: room.roomId,
+            nickname: user.nickname,
+            multi_win: user.multiWin,
+            multi_lose: user.multiLose,
+            avg_accuracy: user.avgAccuracy,
+            character: user.characterImg
+          })
+        });
+        setTimeout(resolve, 100);
+      });
+
+      setSelectedRoom(room);
+    } catch (error) {
+      console.error("Error joining room:", error);
+    }
+  };
+
+  // 방 나가기 처리 함수 수정
+  const handleRoomExit = () => {
+    setSelectedRoom(null); // WaitingRoom 컴포넌트 숨기기
+
+    // 방 목록 갱신 요청
+    if (stompClient) {
+      stompClient.publish({
+        destination: '/game/list',
+        body: JSON.stringify({ type: 'MULTI' })
+      });
+    }
   };
 
   if (loading) {
@@ -300,6 +352,7 @@ const MultiPlayPage = () => {
           roomInfo={selectedRoom}
           user={user}
           characterImages={characterImages}
+          onExit={handleRoomExit}
         />
       ) : (
         <>

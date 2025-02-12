@@ -1,114 +1,130 @@
 import React from 'react';
 import './WaitingRoom.css';
 import { useNavigate } from 'react-router-dom';
-import { Client } from '@stomp/stompjs';
+import { getStompClient } from '../../../middleware/websocketMiddleware';
+import { useSelector } from 'react-redux';
 
-const WaitingRoom = ({ roomInfo, user, characterImages }) => {
+const WaitingRoom = ({ roomInfo, user, onExit }) => {
   const navigate = useNavigate();
+  const { userInfo } = useSelector((state) => state.auth);
 
-  // handleExit 함수 정의
-  const handleExit = () => {
+  // players 객체에서 호스트와 참가자를 찾습니다
+  const players = Object.values(roomInfo?.players || {});
+  const host = players.find(player => player.grant === 'MANAGER');
+  const participant = players.find(player => player.grant === 'PARTICIPANT');
+
+  // 디버깅을 위한 콘솔 로그
+  console.log('Room Info:', roomInfo);
+  console.log('Host:', host);
+  console.log('Participant:', participant);
+  console.log('User Info:', userInfo);
+
+  const handleExit = async () => {
     if (!roomInfo) return;
 
-    // 웹소켓 메시지 전송
-    const stompClient = new Client();
-    stompClient.publish({
-      destination: '/game/exit',
-      body: JSON.stringify({
-        roomid: roomInfo.roomId,
-        nickname: user.nickname
-      })
-    });
+    const stompClient = getStompClient();
+    if (!stompClient) {
+      console.error("WebSocket client not found");
+      return;
+    }
 
-    // 멀티플레이 메인 페이지로 이동
-    navigate('/multi');
+    try {
+      // 방 나가기 메시지 전송
+      await new Promise((resolve) => {
+        stompClient.publish({
+          destination: '/game/exit',
+          body: JSON.stringify({
+            roomid: roomInfo.roomId,
+            nickname: user.nickname
+          })
+        });
+        setTimeout(resolve, 100); // 서버 처리 대기
+      });
+
+      // 방 목록 갱신 요청
+      stompClient.publish({
+        destination: '/game/list',
+        body: JSON.stringify({ type: 'MULTI' })
+      });
+
+      // 상위 컴포넌트에 나가기 이벤트 전달
+      onExit();
+
+      // 호스트가 나가는 경우 방 삭제 처리는 서버에서 자동으로 됨
+      // 클라이언트는 단순히 목록 갱신만 요청
+      if (user.nickname === host?.nickname) {
+        console.log("호스트가 방을 나갔습니다. 방이 삭제됩니다.");
+      }
+
+    } catch (error) {
+      console.error("Error during room exit:", error);
+    }
   };
 
-  // roomInfo가 없을 때의 처리 추가
-  if (!roomInfo || !roomInfo.players) {
-    return <div>Loading...</div>;
-  }
-
-  // players 객체에서 host와 participant 찾기
-  const host = Object.values(roomInfo.players).find(player => player.grant === 'MANAGER');
-  const participant = Object.values(roomInfo.players).find(player => player.grant === 'PARTICIPANT');
-
-  return (
-    <div className="waiting-room">
-      <div className="player-card">
-        {host && (
-          <>
-            <img 
-              src={characterImages[host.character]} 
-              alt="Host character" 
-              className="character-image"
-            />
-            <div className="player-info">
-              <div className="rank-name">
-                <div className="rank">D{host.character}</div>
-                <div className="nickname">{host.nickname}</div>
-              </div>
-              <div className="stats">
-                <div className="record">전적: {host.multi_win}승 {host.multi_lose}패</div>
-                <div className="accuracy">평균 정확도: {host.avg_accuracy}%</div>
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-
-      <div className="vs">VS</div>
-
-      {participant ? (
-        <div className="player-card">
-          <img 
-            src={characterImages[participant.character]} 
-            alt="Participant character" 
-            className="character-image"
-          />
-          <div className="player-info">
-            <div className="rank-name">
-              <div className="rank">D{participant.character}</div>
-              <div className="nickname">{participant.nickname}</div>
-            </div>
-            <div className="stats">
-              <div className="record">전적: {participant.multi_win}승 {participant.multi_lose}패</div>
-              <div className="accuracy">평균 정확도: {participant.avg_accuracy}%</div>
-            </div>
-          </div>
-        </div>
-      ) : (
+  const PlayerCard = ({ player, isHost }) => {
+    if (!player) {
+      return (
         <div className="player-card empty">
           <div className="waiting-message">상대방을 기다리는 중...</div>
         </div>
-      )}
+      );
+    }
 
-      <div className="game-controls">
-        <button 
-          className="exit-button" 
-          onClick={handleExit}
-          style={{
-            padding: '10px 20px',
-            backgroundColor: '#ff4444',
-            color: 'white',
-            border: 'none',
-            borderRadius: '5px',
-            marginBottom: '10px',
-            cursor: 'pointer',
-            width: '200px'
-          }}
-        >
-          나가기
+    // MultiPlayPage.jsx와 동일한 방식으로 데이터 계산
+    const avgAccuracy = player.accSum && player.accCount 
+      ? ((player.accSum / player.accCount) || 0).toFixed(1) 
+      : '0.0';
+
+    return (
+      <div className="player-card">
+        <div className="player-info">
+          <div className="character-container">
+            <img 
+              src={player.standingImg} 
+              alt={`Character ${player.character}`} 
+              className="character-image"
+            />
+          </div>
+          <div className="player-details">
+            <h3 className="player-nickname">
+              {player.nickname} {isHost ? '(방장)' : ''}
+            </h3>
+            <div className="player-stats">
+              <p>평균 정확도: {avgAccuracy}%</p>
+              <p>승/패: {player.multiWin || 0}/{player.multiLose || 0}</p>
+            </div>
+            <p className="player-status">
+              상태: {player.status === 'UNREADY' ? '준비중' : '준비완료'}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  if (!roomInfo || !roomInfo.players) {
+    return <div className="loading">Loading...</div>;
+  }
+
+  return (
+    <div className="waiting-room">
+      <h2>대기실</h2>
+      <div className="players-container">
+        <PlayerCard player={host} isHost={true} />
+        <PlayerCard player={participant} isHost={false} />
+      </div>
+      <div className="button-container">
+        <button className="exit-button" onClick={handleExit}>
+          나가기왜 안돼...
         </button>
-        
-        <button 
-          className="game-ready-btn"
-          style={{
-            width: '200px'
-          }}
-        >
-          게임준비
-        </button>
+        {host?.nickname === user.nickname && (
+          <button 
+            className="game-ready-btn"
+            disabled={!participant}
+          >
+            게임시작
+          </button>
+        )}
       </div>
     </div>
   );
