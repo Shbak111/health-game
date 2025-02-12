@@ -24,6 +24,7 @@ public class MonsterService {
                     .damage(monsterEntity.getDamage())
                     .standingImg(monsterEntity.getStandingImg())
                     .attackImg(monsterEntity.getAttackImg())
+                    .attackAni(monsterEntity.getAttackAni())
                     .build())
             .orElseThrow(() -> new XRSizeCustomException(XRSizeErrorCode.INVALID_MONSTER_ERROR));
     }

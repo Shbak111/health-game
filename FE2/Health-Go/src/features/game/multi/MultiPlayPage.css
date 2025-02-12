@@ -298,8 +298,54 @@
   background-color: #6b7280;
 }
 
-.stat-item p {
-  font-size: 1.1rem;  /* 글자 크기 증가 */
-  font-weight: bold;  /* 글자 두께 증가 */
-  margin: 0;  /* 기본 마진 제거 */
+.players-list {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 50px;
+  margin-top: 20px;
+  position: relative;
+}
+
+.player-item {
+  text-align: center;
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  width: 200px;
+}
+
+.player-info {
+  margin-top: 10px;
+}
+
+.player-info p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+.player-info p:first-child {
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.waiting-message {
+  position: absolute;
+  right: 50%;
+  transform: translateX(50%);
+  text-align: center;
+  color: #666;
+  font-size: 16px;
+  margin-top: 10px;
+}
+
+/* VS 텍스트 추가 */
+.players-list::after {
+  content: 'VS';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
 }

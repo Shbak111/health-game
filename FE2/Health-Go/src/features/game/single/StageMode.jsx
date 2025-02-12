@@ -1,7 +1,7 @@
 import "./StageMode.css";
 import BackButton from "../../../commons/button/BackButton";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import lockicon from "../../../assets/images/lockicon.png";
 import { getStompClient } from "../../../middleware/websocketMiddleware";
@@ -12,6 +12,7 @@ const StageMode = () => {
   const roomId = location.state?.roomId; // ✅ SinglePlayPage에서 전달받은 roomId
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 확인
   const userNickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기
+  const maxDiff = useSelector((state) => state.auth.user?.maxDiff);
 
   // Easy 모드 클리어 여부 상태값
   const [isEasyCleared, setIsEasyCleared] = useState(false);
@@ -19,36 +20,15 @@ const StageMode = () => {
   // Normal 모드 클리어 여부 상태값
   const [isNormalCleared, setIsNormalCleared] = useState(false);
 
-  // Easy 모드 완료 시 호출될 함수
-  const handleEasyClear = () => {
-    setIsEasyCleared(true); // Easy 모드 클리어하면 상태 업데이트
-  };
+  useEffect(() => {
+    if (maxDiff === "NORMAL") {
+      setIsEasyCleared(true)
+    }
+    if (maxDiff === "HARD") {
+      setIsNormalCleared(true)
+    }
+  }, [maxDiff]);
 
-  // Normal 모드 완료 시 호출될 함수
-  const handleNormalClear = () => {
-    setIsNormalCleared(true); // Normal 모드 클리어하면 상태 업데이트
-  };
-  // ✅ 방 참가 함수 (난이도 선택 시 실행)
-  // const onJoinClick = (difficulty) => {
-  //   console.log("커넥트여부", isConnected);
-  //   console.log("룸아이디", roomId);
-  //   if (isConnected && roomId) {
-  //     console.log(`🟢 방 참가 요청: ${roomId}, 난이도: ${difficulty}`);
-
-  //     // WebSocket을 통해 방 참가 메시지 전송
-  //     const socket = new WebSocket("ws://localhost:8080/ws");
-  //     socket.onopen = () => {
-  //       socket.send(
-  //         JSON.stringify({
-  //           destination: "/game/solo/join",
-  //           body: JSON.stringify({
-  //             roomid: roomId,
-  //             nickname: "user1",
-  //             difficulty,
-  //           }),
-  //         })
-  //       );
-  //     };
   const onJoinClick = (difficulty) => {
     const stompClient = getStompClient(); // ✅ WebSocket 클라이언트 가져오기
     console.log(roomId)
@@ -102,7 +82,6 @@ const StageMode = () => {
           className="stage-mode-card stage-mode description"
           onClick={() => {
             onJoinClick(1);
-            handleEasyClear(); // Easy 모드를 클리어한 것으로 설정
           }}
         >
           <h2>Easy</h2>
@@ -125,7 +104,6 @@ const StageMode = () => {
           onClick={() => {
             if (isEasyCleared) {
               onJoinClick(2);
-              handleNormalClear(); // Normal 클리어 처리
             }
           }}
         >

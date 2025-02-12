@@ -5,7 +5,9 @@ import {
   deleteUser,
   checkDuplicateId,
   getUserInfo,
-  updateUserInfo
+  updateUserInfo,
+  getDamageRanking,
+  getMultiWinRanking
 } from "../../commons/api/api";
 import api from "../../commons/api/api";
 
@@ -62,6 +64,12 @@ export const loginUser = createAsyncThunk(
 
       // ✅ 로그인 후 바로 회원 정보 조회 실행
       thunkAPI.dispatch(getInfoUser(response.loginId));
+
+      // ✅ 로그인 후 바로 회원 랭킹 조회 실행
+      // const challengeRankResponse = await getDamageRanking();
+      // const multiRankResponse = await getMultiWinRanking();
+      // console.log("유저 챌린지 모드 랭킹 : ", challengeRankResponse);
+      // console.log("유저 멀티 모드 랭킹 : ", multiRankResponse);
 
       return response; // ✅ user 객체 대신 userData 반환
     } catch (error) {
@@ -262,17 +270,18 @@ const authSlice = createSlice({
         state.user = {
           loginId: action.payload?.loginId || "unknown",
           nickname: action.payload?.nickname || "unknown",
-          userId: action.payload?.id || 0,
-          characterImg: action.payload?.characterImg || 1,
-          accessToken: state.token,
-          // 멀티플레이 관련 정보 추가
-          multiWin: action.payload?.multiWin || 0,
-          multiLose: action.payload?.multiLose || 0,
+          userId: action.payload?.id || 0, // ✅ userId 추가
+          characterImg: action.payload?.characterImg || 1, // ✅ characterImg 추가
+          accessToken: state.token, // ✅ 기존 토큰 유지
           avgAccuracy: action.payload?.avgAccuracy || 0,
-          multiPoint: action.payload?.multiPoint || 0
+          damageSum: action.payload?.damageSum || 0,
+          maxDiff: action.payload?.maxDiff || "EASY",
+          multiPoint: action.payload?.multiPoint || 0,
+          multiWin: action.payload?.multiWin || 0, 
+          multiLose: action.payload?.multiLose || 0, 
         };
 
-        // 세션 스토리지에도 저장
+        // ✅ 세션 스토리지에도 저장
         sessionStorage.setItem("userId", state.user.userId);
         sessionStorage.setItem("characterImg", state.user.characterImg);
 

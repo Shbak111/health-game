@@ -176,11 +176,11 @@ const Profile = () => {
             </div>
             <div className="stat-row">
               <span>챌린지 모드</span>
-              <span className="stat-value">{user.multiPoint}</span>
+              <span className="stat-value">{user.damageSum}</span>
             </div>
             <div className="stat-row">
               <span>멀티 모드</span>
-              <span className="stat-value">{user.multiWin}</span>
+              <span className="stat-value">{user.multiPoint}</span>
             </div>
             {/* <div className="stat-row">
               <span>길드명</span>
