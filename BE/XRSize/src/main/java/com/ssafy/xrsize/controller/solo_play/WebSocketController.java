@@ -211,10 +211,16 @@ public class WebSocketController {
         gameScheduler.pauseGameScheduler(roomId);
     }
 
-    // 게임 재시작 신호 수신
+    // 게임 재시작 신호 수신 => 진짜 게임 정지 했다가 재시작
     @MessageMapping("/game/solo/{roomId}/resume")
     public void listenResume(@DestinationVariable String roomId) {
         gameScheduler.resumeGameScheduler(roomId);
+    }
+
+    // 게임 턴 재시작 신호 수신 => 턴 종료 되었을 때만 사용
+    @MessageMapping("/game/solo/{roomId}/turn")
+    public void listenResumeTurn(@DestinationVariable String roomId) {
+        gameScheduler.resumeTurnScheduler(roomId);
     }
 
     // 게임 끝내기

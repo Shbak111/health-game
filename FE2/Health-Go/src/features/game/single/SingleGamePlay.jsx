@@ -213,7 +213,7 @@ const SingleGamePlay = () => {
             setShowResult(true); // ✅ 결과 모달 표시
             setavgAcc(resultData.result[0].avgAcc);
             setcalorie(resultData.result[0].calorie);
-            setwinorlose(resultData.result[0].winlose);
+            setwinorlose(resultData.result[0].winLose);
           }
         }
       );
@@ -419,7 +419,7 @@ const SingleGamePlay = () => {
     }
   };
 
-  // 게임 재개 요청청
+  // 게임 재개 요청
   const sendResumeRequest = () => {
     if (stompClient && isConnected) {
       stompClient.publish({
@@ -449,8 +449,9 @@ const SingleGamePlay = () => {
       // ✅ 이후 턴에서는 게임 재개 요청만 실행
       console.log(`▶️ 게임 재개 요청 → 방 ID: ${roomId}, 현재 턴: ${turn}`);
 
+      // 모달 닫을 때 재개 요청
       stompClient.publish({
-        destination: `/game/solo/${roomId}/resume`,
+        destination: `/game/solo/${roomId}/turn`,
       });
 
       setIsGameStarted(true); // ✅ 게임 재개 시 정확도 전송 재활성화

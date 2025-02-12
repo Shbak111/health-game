@@ -95,9 +95,10 @@ public class GameScheduler {
         if (roomStatus.getActionTime() == 0) {
             // 데미지 계산 및 로그 저장
             gameService.calculateDamage(roomId);
-            gameService.saveStageLog(roomId);
-
             System.out.println("calculate time for Room " + roomId + ": " + roomStatus);
+            simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+
+            gameService.saveStageLog(roomId);
 
             // ✅ 클라이언트로 메시지 전송 추가
             Map<String, Object> calresponse = new HashMap<>();
@@ -163,6 +164,22 @@ public class GameScheduler {
 
         // 게임 상태를 다시 "INGAME"으로 변경
         roomStatus.setStatus("INGAME");
+
+        // 스케줄러 다시 실행
+        startGameScheduler(roomId);
+        System.out.println("Game Resumed for Room " + roomStatus);
+    }
+
+    // ✅ 특정 roomId의 게임이 턴이 종료되었다가 다시 시작
+    public void resumeTurnScheduler(String roomId) {
+        RoomStatus roomStatus = gameService.findRoom(roomId);
+        if (roomStatus == null) return;
+
+        // "PAUSED" 상태가 아니라면 재개할 필요 없음
+        if (!"PAUSED".equals(roomStatus.getStatus())) return;
+
+        // 게임 상태를 다시 "INGAME"으로 변경
+        roomStatus.setStatus("INGAME");
         roomStatus.setActionTime(5);
 
         // 모든 플레이어의 정확도 정보 초기화
@@ -172,13 +189,8 @@ public class GameScheduler {
             player.setSuccess(null);
         }
 
-        // 클라이언트에게 상태 업데이트 전송
-//        Map<String, Object> response = new HashMap<>();
-//        response.put("resume", roomStatus);
-//        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
-
         // 스케줄러 다시 실행
         startGameScheduler(roomId);
-        System.out.println("Game Resumed for Room " + roomId);
+        System.out.println("Game turn Resumed for Room " + roomId);
     }
 }
