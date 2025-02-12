@@ -305,13 +305,6 @@ const SingleGamePlay = () => {
               setShowExerciseModal(true);
             }, 3000);
           }
-
-          // // ✅ 결과가 나오면 정확도 업데이트 중지 및 결과 모달 표시
-          // if (data.status.status === "RESULT") {
-          //   console.log("결과", data.status);
-          // }
-
-
         }
       );
       if (stompClient && isConnected && roomId) {
@@ -491,17 +484,20 @@ const SingleGamePlay = () => {
     }
   }, [isGameStarted, turn]); // ✅ 정확도 전송을 의존성에서 분리
 
-  // useEffect(() => {
-  //   if (turnType === "DEFENSE") {
-  //     setAttackAnimation(true);
+  const speakText = (text) => {
+    if ("speechSynthesis" in window) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "ko-KR";
+      utterance.rate = 1.0;
+      utterance.pitch = 1.0;
+      utterance.volume = 1.0;
 
-  //     // if ()
-      
-  //     setTimeout(() => {
-  //       setAttackAnimation(false);
-  //     }, 800); // 애니메이션 지속시간 (0.8초)
-  //   }
-  // }, [turnType]);
+      window.speechSynthesis.speak(utterance);
+    } else {
+      alert("이 브라우저는 TTS를 지원하지 않습니다.");
+    }
+  };
+  
 
   return (
     <div className="singlegameplay-container">
@@ -617,6 +613,7 @@ const SingleGamePlay = () => {
       <div className="battle-scene">
         <img src={playerCharacter} alt="Player" className={`character ${(defenseSuccess === "user-defense-fail" ? "user-hit" : "") || (userDead? "user-dead" : "")}`} />
         {attackAnimation && <img src={man1_attack} alt="attack-img" className="user-attack-img" />}
+        {/* {attackAnimation && speakText("공격 들어간다잉!")} */}
         {defenseAnimation && <img src={monster1_attack} alt="attack-img" className="monster-attack-img" />}
         {attackSuccess !== null && (
           <span
