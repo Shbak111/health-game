@@ -3,7 +3,7 @@ import './SingleGameResult.css';
 import { useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
 
-const SingleGameResult = ({isWin, accuracy, calories, timeSpent}) => {
+const SingleGameResult = ({isWin, accuracy, calories}) => {
 
   const navigate = useNavigate();
 

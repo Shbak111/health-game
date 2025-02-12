@@ -1,5 +1,8 @@
 // src/middleware/websocketMiddleware.js
-import { connectWebSocket, disconnectWebSocket } from "../features/websocket/websocketSlice";
+import {
+  connectWebSocket,
+  disconnectWebSocket,
+} from "../features/websocket/websocketSlice";
 import { loginUser, logoutUser } from "../features/auth/authSlice";
 import { Client } from "@stomp/stompjs";
 import { getInfoUser } from "../features/auth/authSlice";
@@ -11,32 +14,31 @@ export const getStompClient = () => stompClient;
 
 // ✅ nickname을 세션 스토리지에서 가져오거나 기본값 설정
 const getStoredNickname = () => {
-    return sessionStorage.getItem("nickname") || "user1";
-  };
-
+  return sessionStorage.getItem("nickname") || "user1";
+};
 
 // ✅ Redux Store에서 store를 전달받을 수 있도록 변경
 export const restoreWebSocket = (store) => {
-    const isConnected = sessionStorage.getItem("websocketConnected");
-    if (isConnected && !stompClient) {
-      console.log("🔄 WebSocket 복구 중...");
+  const isConnected = sessionStorage.getItem("websocketConnected");
+  if (isConnected && !stompClient) {
+    console.log("🔄 WebSocket 복구 중...");
 
-      // ✅ 새로고침 후에도 Redux와 일관성 유지
-      const userId = sessionStorage.getItem("userId");
-      const characterImg = sessionStorage.getItem("characterImg");
+    // ✅ 새로고침 후에도 Redux와 일관성 유지
+    const userId = sessionStorage.getItem("userId");
+    const characterImg = sessionStorage.getItem("characterImg");
 
-      console.log("🔄 복구된 userId, characterImg:", userId, characterImg);
+    console.log("🔄 복구된 userId, characterImg:", userId, characterImg);
 
-      connectToWebSocket(store, userId, characterImg);
-    }
-  };
+    connectToWebSocket(store, userId, characterImg);
+  }
+};
 
 // ✅ WebSocket 연결 함수 (중복 코드 제거)
 const connectToWebSocket = (store, userId, characterImg) => {
-    if (!store) {
-        console.error("❌ WebSocket 연결 실패: store가 정의되지 않음");
-        return;
-      }
+  if (!store) {
+    console.error("❌ WebSocket 연결 실패: store가 정의되지 않음");
+    return;
+  }
   const nickname = getStoredNickname(); // ✅ nickname 유지
 
   console.log("닉네임", nickname);
@@ -64,9 +66,21 @@ const connectToWebSocket = (store, userId, characterImg) => {
 
       stompClient.publish({
         destination: "/game/solo/hello",
-        body: JSON.stringify({ nickname, userid: userId, character: characterImg }),
+        body: JSON.stringify({
+          nickname,
+          userid: userId,
+          character: characterImg,
+        }),
       });
-      console.log("새로고침 후 유저 정보", "닉네임:",nickname, ",유저고유id:",userId, " ,캐릭터넘버:", characterImg)
+      console.log(
+        "새로고침 후 유저 정보",
+        "닉네임:",
+        nickname,
+        ",유저고유id:",
+        userId,
+        " ,캐릭터넘버:",
+        characterImg
+      );
       console.log("📤 메시지 전송 (/game/solo/hello)");
     },
     onDisconnect: () => {
