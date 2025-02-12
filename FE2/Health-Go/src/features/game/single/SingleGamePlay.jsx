@@ -10,6 +10,8 @@ import { getStompClient } from "../../../middleware/websocketMiddleware"; // ✅
 import squatGif from "../../../assets/workout/squat_10.gif"; // ✅ GIF 파일 추가
 import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import SUCCESS from "../../../assets/images/SUCCESS.png"
+import FAIL from "../../../assets/images/FAIL.png"
 
 // ✅ 운동 가이드 데이터
 const EXERCISE_GUIDES = {
@@ -84,6 +86,10 @@ const SingleGamePlay = () => {
   const [enemyHPBar, setEnemyHPBar] = useState("100%");
 
   const [showPauseModal, setShowPauseModal] = useState(false);
+
+  const [success, setSuccess] = useState(false)
+  const [fail, setFail] = useState(false)
+
 
   // ✅ 일시 정지 버튼 클릭 → 기존 요청 함수 호출 후 모달 표시
   const handlePause = () => {
@@ -352,6 +358,7 @@ const SingleGamePlay = () => {
               if (
                 data?.calculateTime?.players?.[nickname]?.success === "TRUE"
               ) {
+                setSuccess(true)
                 setAttackSuccess("user-attack-success");
                 setDamageText(
                   `-${data?.calculateTime?.players?.[nickname]?.damage}`
@@ -359,6 +366,7 @@ const SingleGamePlay = () => {
                 setDamagePosition({ top: "30%", left: "80%" });
               } else {
                 // 공격 실패 시 애니메이션 설정
+                setFail(true)
                 setAttackSuccess("user-attack-fail");
                 setDamageText("Miss");
                 setDamagePosition({ top: "30%", left: "80%" });
@@ -373,6 +381,8 @@ const SingleGamePlay = () => {
                 setMonsterDead(true);
               }
               setTimeout(() => {
+                setSuccess(false)
+                setFail(false)
                 setAttackSuccess(null);
                 setDamageText("");
                 setAttackAnimation(false);
@@ -394,39 +404,17 @@ const SingleGamePlay = () => {
 
             // 방어 성공 시 애니메이션 설정
             if (data?.calculateTime?.players?.[nickname]?.success === "TRUE") {
+              setSuccess(true)
               setDefenseSuccess("user-defense-success");
               setDamageText("방어 성공!");
               setDamagePosition({ top: "30%", left: "30%" });
             } else {
               // 방어 실패 시 애니메이션 설정
+              setFail(true)
               setDefenseSuccess("user-defense-fail");
               setDamageText(`-${data?.calculateTime?.monster?.[face]?.damage}`);
               setDamagePosition({ top: "30%", left: "10%" });
             }
-
-            // 방어 턴이 끝났을 때!
-            if (
-              data?.calculateTime?.players?.[nickname]?.type === "DEFENSE" &&
-              data?.calculateTime?.players?.[nickname]?.success !== null
-            ) {
-              console.log("방어 애니메이션 들어간다잉!");
-              setDefenseAnimation(true);
-
-              // 방어 성공 시 애니메이션 설정
-              if (
-                data?.calculateTime?.players?.[nickname]?.success === "TRUE"
-              ) {
-                setDefenseSuccess("user-defense-success");
-                setDamageText("방어 성공!");
-                setDamagePosition({ top: "30%", left: "30%" });
-              } else {
-                // 방어 실패 시 애니메이션 설정
-                setDefenseSuccess("user-defense-fail");
-                setDamageText(
-                  `-${data?.calculateTime?.monster?.[face]?.damage}`
-                );
-                setDamagePosition({ top: "30%", left: "10%" });
-              }
 
               // 유저 사망 애니메이션
               console.log(
@@ -436,14 +424,9 @@ const SingleGamePlay = () => {
               if (data?.calculateTime?.players?.[nickname]?.hp === 0) {
                 setUserDead(true);
               }
-              setTimeout(() => {
-                setDefenseSuccess(null);
-                setDamageText("");
-                setDefenseAnimation(false);
-                setPrevTurnType(turnType);
-              }, 1000);
-            }
             setTimeout(() => {
+              setSuccess(false)
+              setFail(false)
               setDefenseSuccess(null);
               setDamageText("");
               setDefenseAnimation(false);
@@ -750,15 +733,17 @@ const SingleGamePlay = () => {
           )}
           <p className="video-label">운동 분석 화면</p>
         </div>
-        <div className="exercise-status">
-          {/* <p>제한시간 <span>{String(Math.floor(timeLeft / 60)).padStart(2, '0')}:{String(timeLeft % 60).padStart(2, '0')}</span></p> */}
-          <p>
+        <div className="stage-exercise-status">
+          {(!success && !fail) && <div>
+            <p>
             푸쉬업 <span>{exerciseCount}/10회</span>
           </p>
           <p>
             운동 정확도 <span>{accuracy}%</span>
           </p>
-          <p>❗정확도가 떨어지고 있습니다. 자세를 유지하세요!</p>
+          <p>❗정확도가 떨어지고 있습니다. 자세를 유지하세요!</p></div>}
+          {success && <img className="success" src={SUCCESS} />}
+          {fail && <img className="fail" src={FAIL}/>}
         </div>
       </div>
 
