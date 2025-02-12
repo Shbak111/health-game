@@ -211,16 +211,6 @@ const SingleGamePlay = () => {
     if (stompClient && isConnected && roomId) {
       console.log(`🔗 게임 WebSocket 구독 시작: /topic/${roomId}/status`);
 
-      if (difficulty === 1) {
-        setMaxEnemyHP(100);
-      }
-      if (difficulty === 2) {
-        setMaxEnemyHP(1000);
-      }
-      if (difficulty === 3) {
-        setMaxEnemyHP(3000);
-      }
-
       // ✅ 게임 종료 WebSocket 구독 추가
       const resultSubscription = stompClient.subscribe(
         `/topic/${roomId}/result`,
@@ -247,6 +237,18 @@ const SingleGamePlay = () => {
 
           if (data.status) {
             setTimeLeft(data.status.actionTime); // ✅ 백엔드에서 받은 제한 시간 반영
+
+            if (data.status.turn === 1) {
+              if (difficulty === 1) {
+                setMaxEnemyHP(100);
+              }
+              if (difficulty === 2) {
+                setMaxEnemyHP(1000);
+              }
+              if (difficulty === 3) {
+                setMaxEnemyHP(3000);
+              }
+            }
 
             // ✅ 조건문 없이 그대로 반영
             setTurn(data.status.turn);
