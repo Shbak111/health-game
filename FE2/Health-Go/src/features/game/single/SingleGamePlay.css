@@ -474,3 +474,18 @@ h3 {
   cursor: pointer;
   font-size: 16px;
 }
+
+/* 유저 사망 애니메이션 */
+.user-dead {
+  animation: fade-out 1s linear forwards;
+}
+
+/* 몬스터 사망 애니메이션 */
+.monster-dead {
+  animation: fade-out 1s linear forwards;
+}
+
+@keyframes fade-out {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
