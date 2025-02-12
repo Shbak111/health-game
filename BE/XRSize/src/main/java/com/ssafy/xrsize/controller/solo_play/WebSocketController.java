@@ -109,13 +109,13 @@ public class WebSocketController {
         gameService.joinRoom(roomId, player);
 
         // 방에 참가 한 후
-        Map<String, Object> response = new HashMap<>();
+        Map<String, Object> statResponse = new HashMap<>();
         // 참가자 등 최소한의 정보를 가진 roomStatus 업데이트
         RoomStatus room = gameService.findRoom(roomId);
-        response.put("status", room);
+        statResponse.put("status", room);
         System.out.println("참가 후 방 정보: " + room);
         // 클라이언트로 메시지 전송
-        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", statResponse);
 
         return ResponseEntity.ok(roomId + " generate success");
     }

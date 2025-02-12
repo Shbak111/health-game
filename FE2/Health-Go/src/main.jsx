@@ -23,6 +23,7 @@ import ExerciseAnalysis from './features/main/ExerciseAnalysis.jsx';
 import PasswordUpdate from './features/auth/profile/PasswordUpdate.jsx';
 import CharacterUpdate from './features/auth/profile/CharacterUpdate.jsx';
 import GameExample from './features/game/single/GameExample.jsx';
+import MultiIngamePlay from './features/game/multi/MultiIngamePlay.jsx';
 
 
 
@@ -54,6 +55,10 @@ const router = createBrowserRouter([
   {
     path:'/multi',  // 멀티 페이지 로비
     element: <MultiPlayPage />
+  },
+  {
+    path: '/multi-ingame',
+    element: <MultiIngamePlay />
   },
   {
     path:'/ranking',  // 랭킹 페이지
