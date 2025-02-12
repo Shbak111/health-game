@@ -277,6 +277,8 @@ const authSlice = createSlice({
           damageSum: action.payload?.damageSum || 0,
           maxDiff: action.payload?.maxDiff || "EASY",
           multiPoint: action.payload?.multiPoint || 0,
+          multiWin: action.payload?.multiWin || 0, 
+          multiLose: action.payload?.multiLose || 0, 
         };
 
         // ✅ 세션 스토리지에도 저장
