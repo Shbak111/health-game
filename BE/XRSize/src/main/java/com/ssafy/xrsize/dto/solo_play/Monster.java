@@ -16,6 +16,7 @@ public class Monster {
     private int hp = 1000;
     private String standingImg;
     private String attackImg;
+    private String attackAni;
 
     @Override
     public String toString() {
@@ -26,6 +27,7 @@ public class Monster {
                 ", hp=" + hp +
                 ", standingImg='" + standingImg + '\'' +
                 ", attackImg='" + attackImg + '\'' +
+                ", attackAni='" + attackAni + '\'' +
                 '}';
     }
 
