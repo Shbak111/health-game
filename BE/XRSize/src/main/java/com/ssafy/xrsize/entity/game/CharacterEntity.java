@@ -25,4 +25,10 @@ public class CharacterEntity {
 
     @Column(nullable = false, length = 100)
     private String attackImg;
+
+    @Column(nullable = false, length = 100)
+    private String attackAni;
+
+    @Column(nullable = false, length = 100)
+    private String defenseAni;
 }

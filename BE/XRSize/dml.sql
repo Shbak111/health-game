@@ -14,13 +14,13 @@ INSERT INTO guilds (name, description, current_members, created_at) VALUES
 ('Hunters', '사냥꾼들의 모임', 12, NOW());
 
 -- 캐릭터 테이블 데이터 삽입
-INSERT INTO characters (start_img, attack_img) VALUES
-('/characters/char1_start.png', '/characters/char1_attack.png'),
-('/characters/char2_start.png', '/characters/char2_attack.png'),
-('/characters/char3_start.png', '/characters/char3_attack.png'),
-('/characters/char4_start.png', '/characters/char4_attack.png'),
-('/characters/char5_start.png', '/characters/char5_attack.png'),
-('/characters/char6_start.png', '/characters/char6_attack.png');
+INSERT INTO characters (start_img, attack_img, attack_ani, defense_ani) VALUES
+('/characters/char1_start.png', '/characters/char1_attack.png', '/characters/char1_attack_animation.png', '/shield.png'),
+('/characters/char2_start.png', '/characters/char2_attack.png', '/characters/char2_attack_animation.png', '/shield.png'),
+('/characters/char3_start.png', '/characters/char3_attack.png', '/characters/char3_attack_animation.png', '/shield.png'),
+('/characters/char4_start.png', '/characters/char4_attack.png', '/characters/char4_attack_animation.png', '/shield.png'),
+('/characters/char5_start.png', '/characters/char5_attack.png', '/characters/char5_attack_animation.png', '/shield.png'),
+('/characters/char6_start.png', '/characters/char6_attack.png', '/characters/char6_attack_animation.png', '/shield.png');
 
 -- 사용자 테이블 데이터 (max_diff 값을 difficulties의 ID 값으로 변경)
 INSERT INTO users (login_id, nickname, password, max_diff, character_img, guild_id, multi_win, multi_lose, multi_point, avg_accuracy, damage_sum, refresh_token) VALUES
@@ -35,18 +35,18 @@ INSERT INTO guild_users (guild_id, user_id, joined_at, remaining_tickets, role) 
 (2, 3, NOW(), 5, 'MEMBER');
 
 -- 몬스터 테이블 데이터 삽입
-INSERT INTO monsters (name, hp, damage, standing_img, attack_img) VALUES
-('easy1', 100, 50, '/monsters/easy1_standing.png', '/monsters/easy1_attack.png'),
-('easy2', 300, 70, '/monsters/easy2_standing.png', '/monsters/easy2_attack.png'),
-('easy3', 500, 100, '/monsters/easy3_standing.png', '/monsters/easy3_attack.png'),
-('normal1', 1000, 100, '/monsters/normal1_standing.png', '/monsters/normal1_attack.png'),
-('normal2', 1500, 150, '/monsters/normal2_standing.png', '/monsters/normal2_attack.png'),
-('normal3', 2000, 200, '/monsters/normal3_standing.png', '/monsters/normal3_attack.png'),
-('hard1', 2500, 250, '/monsters/hard1_standing.png', '/monsters/hard1_attack.png'),
-('hard2', 3000, 300, '/monsters/hard2_standing.png', '/monsters/hard2_attack.png'),
-('hard3', 3500, 350, '/monsters/hard3_standing.png', '/monsters/hard3_attack.png'),
-('challenge', 4000, 400, '/monsters/challangemonster.png', '/monsters/challangemonster.png'),
-('guildmonster', 5000, 500, '/monsters/guildmonster.png', '/monsters/guildmonster.png');
+INSERT INTO monsters (name, hp, damage, standing_img, attack_img, attack_ani) VALUES
+('easy1', 100, 50, '/monsters/easy1_standing.png', '/monsters/easy1_attack.png', '/monsters/easy1_attack_animation.gif'),
+('easy2', 300, 70, '/monsters/easy2_standing.png', '/monsters/easy2_attack.png', '/monsters/easy2_attack_animation.gif'),
+('easy3', 500, 100, '/monsters/easy3_standing.png', '/monsters/easy3_attack.png', '/monsters/easy3_attack_animation.gif'),
+('normal1', 1000, 100, '/monsters/normal1_standing.png', '/monsters/normal1_attack.png', '/monsters/normal1_attack_animation.gif'),
+('normal2', 1500, 150, '/monsters/normal2_standing.png', '/monsters/normal2_attack.png', '/monsters/normal2_attack_animation.gif'),
+('normal3', 2000, 200, '/monsters/normal3_standing.png', '/monsters/normal3_attack.png', '/monsters/normal3_attack_animation.gif'),
+('hard1', 2500, 250, '/monsters/hard1_standing.png', '/monsters/hard1_attack.png', '/monsters/hard1_attack_animation.gif'),
+('hard2', 3000, 300, '/monsters/hard2_standing.png', '/monsters/hard2_attack.png', '/monsters/hard2_attack_animation.gif'),
+('hard3', 3500, 350, '/monsters/hard3_standing.png', '/monsters/hard3_attack.png', '/monsters/hard3_attack_animation.gif'),
+('challenge', 4000, 400, '/monsters/challangemonster.png', '/monsters/challangemonster.png', null),
+('guildmonster', 5000, 500, '/monsters/guildmonster.png', '/monsters/guildmonster.png', null);
 
 -- 운동 유형 테이블 데이터
 INSERT INTO actions (type, path, calorie) VALUES
