@@ -1,9 +1,9 @@
-import ExerciseAnalysis from './components/ExerciseAnalysis/ExerciseAnalysis'
-
+import WebRTCComponent from "./components/WebRTCComponent"
 function App() {
   return (
     <div className="app">
-      <ExerciseAnalysis />
+      {/* <ExerciseAnalysis /> */}
+      <WebRTCComponent />
     </div>
   )
 }

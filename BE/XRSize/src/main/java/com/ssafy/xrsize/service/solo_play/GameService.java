@@ -67,6 +67,7 @@ public class GameService {
                 .userId(userId)
                 .character(character)
                 .nickname(nickname)
+                .status("WAIT")
                 .build();
         characterService.setCharacterImg(player, character);
 
@@ -158,7 +159,7 @@ public class GameService {
         RoomStatus room = rooms.computeIfAbsent(roomId, id ->
                 RoomStatus.builder()
                         .roomId(id)
-                        .actionTime(30)
+                        .actionTime(5)
                         .status("WAIT")
                         .type(type)
                         .difficulty(difficulty)
@@ -186,6 +187,7 @@ public class GameService {
         RoomStatus room = findRoom(roomId);
         player.setRoomId(roomId);
         player.setStatus("UNREADY");
+
         room.getPlayers().put(player.getNickname(), player);
 
         System.out.println(roomId + " 방에 유저 참가: " + player);
@@ -197,6 +199,15 @@ public class GameService {
         Map<String, Player> players = room.getPlayers();
         List<Monster> monsters = room.getMonster();
 
+        // 플레이어 초기화
+        for (Player player : players.values()) {
+            player.setSuccess(null);
+            player.setAccuracy(0);
+            player.setAccSum(0);
+            player.setAccCount(0);
+            player.setWinLose(null);
+            player.setCalorie(0);
+        }
         // 스테이지 모드의 경우
         // 난이도에 따른 몬스터 생성 
         // 난이도에 따른 플레이어 상태 설정을 IF ELSE문안에 넣기(민우)
@@ -236,7 +247,7 @@ public class GameService {
             }
         }
 
-        // 플레이어 초기 설정
+        // 방 인게임 설정
         room.setStatus("INGAME");
     }
 
@@ -287,10 +298,10 @@ public class GameService {
                 List<Monster> monster = roomStatus.getMonster();
                 Monster currentMonster = monster.get(face);
 
-                if (acc < 60) {
-                    player.setSuccess(false);
+                if (acc < 5) {
+                    player.setSuccess("FALSE");
                     if ("DEFENSE".equals(player.getType())) {
-                        player.setHp(player.getHp() - currentMonster.getDamage());
+                        player.setHp(player.getHp() - currentMonster.getDamage() * 10);
                         if (player.getHp() <= 0) {
                             player.setHp(0);
                             player.setWinLose("LOSE");
@@ -300,9 +311,9 @@ public class GameService {
                         player.setDamage(0);
                     }
                 } else {
-                    player.setSuccess(true);
+                    player.setSuccess("TRUE");
                     if (!"DEFENSE".equals(player.getType())) {
-                        player.setDamage((player.getAccSum() / player.getAccCount()) * 4);
+                        player.setDamage((player.getAccSum() / player.getAccCount()) * 15);
                         currentMonster.setHp(currentMonster.getHp() - player.getDamage());
 
                         if (currentMonster.getHp() <= 0) {
@@ -346,7 +357,8 @@ public class GameService {
 
             // 승자/패자 처리
             if (winner != null && loser != null) {
-                winner.setSuccess(true);
+                winner.setSuccess("TRUE");
+                loser.setSuccess("FALSE");
 
                 if ("ATTACK".equals(winner.getType())) {
                     int damage = winner.getAccuracy() * 6;
@@ -383,7 +395,12 @@ public class GameService {
         
         // 한계 턴 수인 10턴을 넘어가면 게임 종료
         // 챌린지에서는 턴 수 제한이 필요없어서 제외(민우)
-        if(room.getDifficulty() != 4 && room.getTurn() > 10) endGame(roomId);
+        if(room.getDifficulty() != 4 && room.getTurn() > 6) {
+            for(Player player : room.getPlayers().values()) {
+                player.setWinLose("LOSE");
+            }
+            endGame(roomId);
+        }
     }
 
     // 게임 종료

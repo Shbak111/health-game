@@ -6,6 +6,7 @@ import man1_attack from '../../../assets/images/man1_attack.png';
 import easy1 from '../../../assets/images/monster/easy1.png';
 import easy1_1 from '../../../assets/images/monster/easy1-1.png';
 import easy1_attack from '../../../assets/images/easy1_attack.png';
+import shield from '../../../assets/images/shield.png';
 import { useState, useEffect } from 'react';
 
 const GameExample = () => {
@@ -14,8 +15,11 @@ const GameExample = () => {
   const [defenseSuccess, setDefenseSuccess] = useState(null);
   const [damageText, setDamageText] = useState("");
   const [characterImage, setCharacterImage] = useState(man1);
+  const [monsterImage, setMonsterImage] = useState(easy1);
   const [characterAttackImage, setCahracterAttackImage] = useState(null);
-  const [damagePosition, setDamagePosition] = useState({ top: "50%", left: "80%" });
+  const [damagePosition, setDamagePosition] = useState({ top: "30%", left: "80%" });
+  const [userDead, setUserDead] = useState(null);
+  const [monsterDead, setMonsterDead] = useState(null);
 
 
   const handleAttackTurn = () => {
@@ -48,7 +52,7 @@ const GameExample = () => {
       // setCahracterAttackImage(man1_attack);
       setAttackSuccess("user-attack-success");
       setDamageText(`-${Math.floor(Math.random() * 5000 + 5000)}`);
-      setDamagePosition({ top: "50%", left: "80%" });
+      setDamagePosition({ top: "30%", left: "80%" });
       
       setTimeout(() => {
         setCharacterImage(man1); // 원래 이미지로 복구
@@ -58,19 +62,48 @@ const GameExample = () => {
     } else {
       setAttackSuccess("user-attack-fail");
       setDamageText("Miss");
-      setDamagePosition({ top: "50%", left: "80%" });
+      setDamagePosition({ top: "30%", left: "80%" });
       
       setTimeout(() => {
         setDamageText("");
+        setAttackSuccess(null);
       }, 800);
     }
   };
 
   const handleDefense = () => {
-    const isSuccess = Math.random() > 0.5; // 50% 확률로 방어 성공
-    setDefenseSuccess(isSuccess ? "user-defense-success" : "user-defense-fail");
-    setDamageText(isSuccess ? "방어 성공" : `-${Math.floor(Math.random() * 3000 + 2000)}`);
+    const isSuccess = Math.random() > 0.7; // 50% 확률로 방어 성공
+
+    if (isSuccess) {
+      setDefenseSuccess("user-defense-success");
+      setDamageText("방어 성공!!");
+      setDamagePosition({ top: "30%", left: "30%" });
+
+      setTimeout(() => {
+        setDamageText("");
+        setDefenseSuccess(null);
+      }, 800);
+    } else {
+      setMonsterImage(easy1_1);
+      setDefenseSuccess("user-defense-fail");
+      setDamageText(`-${Math.floor(Math.random() * 5000 + 5000)}`);
+      setDamagePosition({ top: "30%", left: "10%" });
+      
+      setTimeout(() => {
+        setMonsterImage(easy1); // 원래 이미지로 복구
+        setDamageText("");
+        setDefenseSuccess(null);
+      }, 800);
+    }
   };
+
+  const handleUserDead = () => {
+    setUserDead(true);
+  }
+
+  const handleMonsterDead = () => {
+    setMonsterDead(true);
+  }
 
   return (
     <div className="example-game-container">
@@ -89,15 +122,23 @@ const GameExample = () => {
 
       {/* 캐릭터 영역 */}
       <div className="example-game-characters">
-        <img src={characterImage} alt="Player" className={`example-player ${attackSuccess} ${defenseSuccess}`} />
-        {attackSuccess === "user-attack-success" && <img src={man1_attack} alt="man1_attack" className="example-attack-img"/>}
+        <img src={characterImage} alt="Player" className={`example-player ${(defenseSuccess === "user-defense-fail" ? "user-hit" : "") || (userDead? "user-dead" : "")}`} />
+        {attackSuccess === "user-attack-success" && <img src={man1_attack} alt="man1_attack" className="example-user-attack-img"/>}
+        {defenseSuccess === "user-defense-fail" && <img src={easy1_attack} alt="easy1_attack" className="example-monster-attack-img"/>}
+        {defenseSuccess === "user-defense-success" && <img src={shield} alt="easy1_attack" className="example-shield-img"/>}
         {/* {attackSuccess === "user-attack-success" && <img src={man1_attack} alt="man1_attack" className="example-attack-img"/>} */}
-        <img src={easy1} alt="Enemy" className={`example-enemy ${attackSuccess === "user-attack-success" ? "enemy-hit" : ""}`} />
-        {damageText && (
-          <div className={`damage-text ${attackSuccess === "user-attack-success" ? "damage-success" : "damage-fail"}`} 
+        <img src={monsterImage} alt="Enemy" className={`example-enemy ${(attackSuccess === "user-attack-success" ? "enemy-hit" : "") || (monsterDead? "monster-dead" : "")}`} />
+        {attackSuccess !== null && (
+          <span className={`damage-text ${attackSuccess === "user-attack-success" ? "damage-success" : "damage-fail"}`} 
               style={{ top: damagePosition.top, left: damagePosition.left }}>
             {damageText}
-          </div>
+          </span>
+        )}
+        {defenseSuccess !== null && (
+          <span className={`damage-text ${defenseSuccess === "user-defense-fail" ? "damage-success" : "damage-fail"}`} 
+              style={{ top: damagePosition.top, left: damagePosition.left }}>
+            {damageText}
+          </span>
         )}
       </div>
 
@@ -117,6 +158,8 @@ const GameExample = () => {
         <button className="example-defense-turn-button" onClick={handleDefenseTurn}>방어 턴</button>
         <button className="example-user-attack-button" onClick={handleAttack}>유저 공격</button>
         <button className="example-monster-attack-button" onClick={handleDefense}>몬스터 공격</button>
+        <button className="example-user-dead-button" onClick={handleUserDead}>유저 사망</button>
+        <button className="example-monster-dead-button" onClick={handleMonsterDead}>몬스터 사망</button>
       </div>
     </div>
   );

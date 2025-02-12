@@ -144,27 +144,32 @@ body {
   margin-top: 20px;
 }
 
+/* ✅ HP 바 컨테이너 */
 .hp-bar-container {
   width: 40%;
   height: 20px;
-  background: #444;
+  background: gray;
   border-radius: 10px;
   position: relative;
   overflow: hidden;
 }
 
+/* ✅ HP 바 기본 스타일 */
 .hp-bar {
   height: 100%;
-  transition: width 0.5s ease-in-out;
+  transition: width 0.5s ease-in-out; /* 💡 애니메이션 추가 */
 }
 
-.player {
+/* ✅ 플레이어 HP */
+.hp-bar.player {
   background: red;
 }
 
-.enemy {
+/* ✅ 몬스터 HP */
+.hp-bar.enemy {
   background: red;
 }
+
 
 /* 제한 시간 및 남은 턴 */
 .game-timer {
@@ -388,4 +393,99 @@ h3 {
     opacity: 0;
     transform: scale(1.2);
   }
+}
+
+.user-attack-img ,.monster-attack-img {
+  position: absolute;
+  width: auto;
+  height: 285px;
+}
+
+.user-attack-img {
+  margin: auto;
+  animation: user-attack-move 0.8s linear forwards;
+}
+
+@keyframes user-attack-move {
+  0% { left: 30%; opacity: 1; }
+  100% { left: 45%; opacity: 1; }
+}
+
+.monster-attack-img {
+  margin: auto;
+  animation: monster-attack-move 0.8s linear forwards;
+}
+
+@keyframes monster-attack-move {
+  0% { left: 40%; opacity: 1; }
+  100% { left: 35%; opacity: 1; }
+}
+
+/* 일시 정지 버튼 스타일 */
+.pause-button {
+  position: absolute;
+  top: 15px;
+  right: 60px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: white;
+}
+
+/* 일시 정지 모달 스타일 */
+.pause-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.85);
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  color: white;
+  z-index: 1000;
+}
+
+/* 일시 정지 모달 버튼 스타일 */
+.pause-modal-buttons {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.resume-button {
+  background-color: #007bff;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.exit-button {
+  background-color: #dc3545;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* 유저 사망 애니메이션 */
+.user-dead {
+  animation: fade-out 1s linear forwards;
+}
+
+/* 몬스터 사망 애니메이션 */
+.monster-dead {
+  animation: fade-out 1s linear forwards;
+}
+
+@keyframes fade-out {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
 }

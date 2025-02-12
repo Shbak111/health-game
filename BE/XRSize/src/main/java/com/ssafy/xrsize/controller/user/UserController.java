@@ -21,9 +21,11 @@ import com.ssafy.xrsize.dto.user.UserInfoResDto;
 import com.ssafy.xrsize.dto.user.CheckIdResDto;
 import com.ssafy.xrsize.dto.user.CheckNicknameResDto;
 
+// 젠킨스 웹훅 관련 수정코드(본 코드에는 영향없어용)
+
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/user")
+@RequestMapping("/api/user")
 public class UserController {
 
     private final UserService userService;

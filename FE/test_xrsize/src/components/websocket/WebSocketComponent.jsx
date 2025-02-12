@@ -161,7 +161,7 @@ const WebSocketComponent = () => {
       <button onClick={onJoinClick}>방 참가</button>
       <button onClick={onExitRoom}>방 나가기기</button>
       <button onClick={onGameStart}>게임 시작</button>
-      <button onClick={onEndClick}>게임 종료</button>
+      {/* <button onClick={onEndClick}>게임 종료</button> */}
 
       <div className="info-container">
         {/* 유저 정보 */}

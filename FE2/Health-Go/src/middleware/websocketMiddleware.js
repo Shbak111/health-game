@@ -42,13 +42,13 @@ const connectToWebSocket = (store, userId, characterImg) => {
     console.log("닉네임", nickname);
     console.log("🔗 WebSocket Middleware: 로그인 성공 → WebSocket 연결 시작");
 
-    const socket = new WebSocket("ws://localhost:8080/ws");
-    stompClient = new Client({
-        webSocketFactory: () => socket,
-        debug: (msg) => console.log("📡 WebSocket Debug:", msg),
-        reconnectDelay: 5000,
-        onConnect: () => {
-            console.log("✅ WebSocket Connected (Middleware)");
+  const socket = new WebSocket("ws://localhost:8080/ws");
+  stompClient = new Client({
+    webSocketFactory: () => socket,
+    // debug: (msg) => console.log("📡 WebSocket Debug:", msg), // 🔹 디버그 메시지 추가
+    reconnectDelay: 5000, // ✅ 자동 재연결 (5초)
+    onConnect: () => {
+      console.log("✅ WebSocket Connected (Middleware)");
 
             if (store) {
                 store.dispatch(connectWebSocket());
