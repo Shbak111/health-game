@@ -28,6 +28,7 @@ const SingleGamePlay = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const roomId = location.state?.roomId || null; // ✅ `stageMode.jsx`에서 전달된 roomId
+  const difficulty =location.state?.difficulty || 1;
   const nickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기 // ✅ 현재 플레이어 닉네임 (임시 값)
 
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 가져오기
@@ -200,6 +201,16 @@ const SingleGamePlay = () => {
     if (stompClient && isConnected && roomId) {
       console.log(`🔗 게임 WebSocket 구독 시작: /topic/${roomId}/status`);
 
+      if (difficulty === 1) {
+        setMaxEnemyHP(100);
+      }
+      if (difficulty === 2) {
+        setMaxEnemyHP(1000);
+      }
+      if (difficulty === 3) {
+        setMaxEnemyHP(3000);
+      }
+
       // ✅ 게임 종료 WebSocket 구독 추가
       const resultSubscription = stompClient.subscribe(
         `/topic/${roomId}/result`,
@@ -328,6 +339,10 @@ const SingleGamePlay = () => {
             if (data?.calculateTime?.players?.[nickname]?.type === "ATTACK") {
               console.log("공격 애니메이션 들어간다잉!")
               setAttackAnimation(true);
+              setPlayerCharacter(
+                `http://localhost:8080${data?.calculateTime.players?.[nickname]?.attackImg}`
+              ); // ✅ 백엔드에서 받은 캐릭터 반영
+
 
               // 공격 성공 시 애니메이션 설정
               if (data?.calculateTime?.players?.[nickname]?.success === "TRUE") {
@@ -351,6 +366,9 @@ const SingleGamePlay = () => {
                 setDamageText("");
                 setAttackAnimation(false);
                 setPrevTurnType(turnType);
+                setPlayerCharacter(
+                  `http://localhost:8080${data?.calculateTime.players?.[nickname]?.standingImg}`
+                ); // ✅ 백엔드에서 받은 캐릭터 반영
               }, 1000);
           }
 
@@ -358,6 +376,10 @@ const SingleGamePlay = () => {
           if (data?.calculateTime?.players?.[nickname]?.type === "DEFENSE" && data?.calculateTime?.players?.[nickname]?.success !== null) {
             console.log("방어 애니메이션 들어간다잉!")
             setDefenseAnimation(true);
+            setMonsterCharacter(
+              `http://localhost:8080${
+                data?.calculateTime.monster?.[face]?.attackImg
+              }`)
 
             // 방어 성공 시 애니메이션 설정
             if (data?.calculateTime?.players?.[nickname]?.success === "TRUE") {
@@ -381,6 +403,11 @@ const SingleGamePlay = () => {
               setDamageText("");
               setDefenseAnimation(false);
               setPrevTurnType(turnType);
+              setMonsterCharacter(
+                `http://localhost:8080${
+                  data?.calculateTime.monster?.[face]?.standingImg
+                }`)
+  
             }, 1000);
           }
           }
