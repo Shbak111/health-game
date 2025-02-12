@@ -162,9 +162,12 @@ public class GameScheduler {
         // "PAUSED" 상태가 아니라면 재개할 필요 없음
         if (!"PAUSED".equals(roomStatus.getStatus())) return;
 
+        // 게임 상태를 다시 "INGAME"으로 변경
+        roomStatus.setStatus("INGAME");
+
         // 스케줄러 다시 실행
         startGameScheduler(roomId);
-        System.out.println("Game Resumed for Room " + roomId);
+        System.out.println("Game Resumed for Room " + roomStatus);
     }
 
     // ✅ 특정 roomId의 게임이 턴이 종료되었다가 다시 시작
