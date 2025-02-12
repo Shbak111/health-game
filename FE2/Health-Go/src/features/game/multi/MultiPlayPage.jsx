@@ -57,7 +57,7 @@ const MultiPlayPage = () => {
 
     stompClient.publish({
       destination: '/game/list',
-      body: JSON.stringify({ type: 'MULTI' })
+      body: JSON.stringify({ type: 'MULTI' }),
     });
 
     return () => listSubscription.unsubscribe();

@@ -10,7 +10,6 @@ const RankingPage = () => {
   const [multiplayerPage, setMultiplayerPage] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
 
-  // API로 랭킹 데이터 가져오기
   useEffect(() => {
     const fetchRankings = async () => {
       try {
@@ -19,26 +18,34 @@ const RankingPage = () => {
           getMultiWinRanking()
         ]);
 
-        // 데미지 랭킹 데이터 가공
-        const processedDamageRanking = damageData
-          .map((player, index) => ({
+        console.log("✅ API 응답 - 데미지 랭킹:", damageData);
+        console.log("✅ API 응답 - 멀티 승리 랭킹:", multiWinData);
+
+        if (!damageData || damageData.length === 0) {
+          console.warn("⚠ 데미지 랭킹 데이터 없음!");
+        }
+        if (!multiWinData || multiWinData.length === 0) {
+          console.warn("⚠ 멀티 승리 랭킹 데이터 없음!");
+        }
+
+        setChallengeRanking(
+          damageData.map((player, index) => ({
             rank: index + 1,
             name: player.nickname,
-            score: player.totalDamage
-          }));
+            score: player.damage_sum || 0
+          }))
+        );
 
-        // 멀티플레이 승리 랭킹 데이터 가공
-        const processedMultiWinRanking = multiWinData
-          .map((player, index) => ({
+        setMultiplayerRanking(
+          multiWinData.map((player, index) => ({
             rank: index + 1,
             name: player.nickname,
-            wins: player.multiWin
-          }));
-
-        setChallengeRanking(processedDamageRanking);
-        setMultiplayerRanking(processedMultiWinRanking);
+            wins: player.multi_win || 0
+          }))
+        );
+        
       } catch (error) {
-        console.error('랭킹 데이터 로딩 실패:', error);
+        console.error("❌ 랭킹 데이터 로딩 실패:", error);
       } finally {
         setIsLoading(false);
       }
@@ -47,7 +54,7 @@ const RankingPage = () => {
     fetchRankings();
   }, []);
 
-  // 한 페이지 당 나오는 랭킹 개수
+  // 한 페이지당 나오는 랭킹 개수
   const itemsPerPage = 5;
 
   // 전체 페이지 개수
@@ -92,7 +99,7 @@ const RankingPage = () => {
                 <tr key={player.rank}>
                   <td>{player.rank}</td>
                   <td>{player.name}</td>
-                  <td>{player.score.toLocaleString()}</td>
+                  <td>{player.score?.toLocaleString() || "0"}</td> {/* ✅ 안전하게 처리 */}
                 </tr>
               ))}
             </tbody>
@@ -130,7 +137,7 @@ const RankingPage = () => {
                 <tr key={player.rank}>
                   <td>{player.rank}</td>
                   <td>{player.name}</td>
-                  <td>{player.wins}승</td>
+                  <td>{player.wins?.toLocaleString() || "0"}</td> {/* ✅ 안전하게 처리 */}
                 </tr>
               ))}
             </tbody>
