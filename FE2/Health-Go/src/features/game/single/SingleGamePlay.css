@@ -395,7 +395,7 @@ h3 {
   }
 }
 
-.user-attack-img {
+.user-attack-img ,.monster-attack-img {
   position: absolute;
   width: auto;
   height: 285px;
@@ -411,7 +411,7 @@ h3 {
   100% { left: 45%; opacity: 1; }
 }
 
-.example-monster-attack-img {
+.monster-attack-img {
   margin: auto;
   animation: monster-attack-move 0.8s linear forwards;
 }
@@ -419,4 +419,19 @@ h3 {
 @keyframes monster-attack-move {
   0% { left: 40%; opacity: 1; }
   100% { left: 35%; opacity: 1; }
+}
+
+/* 유저 사망 애니메이션 */
+.user-dead {
+  animation: fade-out 1s linear forwards;
+}
+
+/* 몬스터 사망 애니메이션 */
+.monster-dead {
+  animation: fade-out 1s linear forwards;
+}
+
+@keyframes fade-out {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
 }
