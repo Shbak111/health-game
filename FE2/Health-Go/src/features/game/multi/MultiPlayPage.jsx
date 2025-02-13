@@ -184,34 +184,41 @@ const MultiPlayPage = () => {
           </div>
 
           <div className="multiplay-room-list-container">
-            {currentRooms.map((room) => (
-              <div key={room.roomId} className="multiplay-room-list-item">
-                <div>{room.roomId.slice(0, 8)}...</div>
-                <div>{room.title || '제목 없음'}</div>
-                <div>{room.status === 'WAIT' ? '대기중' : '게임중'}</div>
-                <div className="multiplay-room-players">
-                  {Object.keys(room.players || {}).map(nickname => (
-                    <span key={nickname} className="multiplay-player-nickname">
-                      {nickname}
-                      {room.players[nickname].grant === 'MANAGER' && ' (방장)'}
+            <div className="multiplay-room-list">
+              {currentRooms.map((room, index) => (
+                <div 
+                  key={room.roomId} 
+                  className="multiplay-room-list-item clickable"
+                  onClick={() => {
+                    if (room.status === 'WAIT' && Object.keys(room.players || {}).length < 2) {
+                      joinRoom(room.roomId);
+                    }
+                  }}
+                >
+                  <div className="room-number">{(currentPage - 1) * roomsPerPage + index + 1}</div>
+                  <div>{room.title || '제목 없음'}</div>
+                  
+                  <div className="multiplay-room-players">
+                    <span className="multiplay-player-count">
+                      ({Object.keys(room.players || {}).length}/2)
                     </span>
-                  ))}
-                  <span className="multiplay-player-count">
-                    ({Object.keys(room.players || {}).length}/2)
-                  </span>
+                    <div className="players-hover-info">
+                      {Object.keys(room.players || {}).map(nickname => (
+                        <div key={nickname} className="player-info">
+                          {nickname}
+                          {room.players[nickname].grant === 'MANAGER' && ' (방장)'}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    {room.status !== 'WAIT' ? '게임중' : 
+                     Object.keys(room.players || {}).length >= 2 ? '가득참' : '대기중'}
+                  </div>
                 </div>
-                <div>
-                  {room.status !== 'WAIT' || Object.keys(room.players || {}).length >= 2 ? (
-                    <button className="multiplay-join-button" disabled>입장불가</button>
-                  ) : (
-                    <button className="multiplay-join-button" onClick={() => joinRoom(room.roomId)}>
-                      참가하기
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-
+              ))}
+            </div>
+            
             <div className="multiplay-pagination">
               <img 
                 src={leftCursor} 
