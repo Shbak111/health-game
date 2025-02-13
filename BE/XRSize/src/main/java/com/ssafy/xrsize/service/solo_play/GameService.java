@@ -167,12 +167,12 @@ public class GameService {
     }
 
     // 방 생성
-    public void generateRoom(String roomId, String type, int difficulty) {
-        // 1.스테이지 모드 방 생성
-        // 추후에 이거 생성할 때, 난이도 받아야 함.
+    public void generateRoom(String roomId, String type, int difficulty, String title) {
+        // 1.방 생성
         RoomStatus room = rooms.computeIfAbsent(roomId, id ->
                 RoomStatus.builder()
                         .roomId(id)
+                        .title(title)
                         .actionTime(5)
                         .status("WAIT")
                         .type(type)
