@@ -122,7 +122,7 @@ public class GameService {
         String roomId = player.getRoomId();
         // 찾아온 player에서 참가 중 이었던 roomId를 찾아내서 해당 room에서 player 삭제
         RoomStatus room = findRoom(roomId);
-        room.getPlayers().remove(nickname);
+        exitRoom(roomId, nickname);
         System.out.println(roomId + " 방에서 " + nickname +" 유저 삭제");
 
         // 플레이어를 삭제 했는데, room의 players가 비었으면 해당 방은 그냥 삭제
@@ -146,6 +146,13 @@ public class GameService {
     public void exitRoom(String roomId, String nickname) {
         RoomStatus room = findRoom(roomId);
         Player player = room.getPlayers().get(nickname);
+
+        if("MANAGER".equals(player.getGrant())) {
+            // 남아 있는 플레이어 중 첫 번째를 선택
+            Player newManager = room.getPlayers().values().iterator().next();
+            newManager.setGrant("MANAGER");
+        }
+
         player.setRoomId(null);
         player.setGrant(null);
         player.setStatus("WAIT");
