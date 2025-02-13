@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import './WaitingRoom.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getStompClient } from '../../../middleware/websocketMiddleware';
@@ -56,11 +56,8 @@ const WaitingRoom = () => {
         nickname: user.nickname,
       }),
     });
-
-    navigate('/multi', {
-      replace: true
-    })
-  }
+    navigate("/multi", { replace: true });
+  };
 
   const onReadyOrStart = () => {
     // 기존 레디/시작 기능 유지

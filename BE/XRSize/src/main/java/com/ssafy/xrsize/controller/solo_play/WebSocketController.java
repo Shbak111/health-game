@@ -92,6 +92,7 @@ public class WebSocketController {
     public ResponseEntity<?> generateGame(Map<String, Object> request) {
         String roomId = (String) request.get("roomid");
         String nickname = (String) request.get("nickname");
+        String title = (String) request.get("title");
         int difficulty = (int) request.get("difficulty");
         String type = (String) request.get("type");
 
@@ -104,7 +105,7 @@ public class WebSocketController {
         // 싱글 플레이 기준 방 생성자는 항상 MANAGER 임
         player.setGrant("MANAGER");
         // 방 생성
-        gameService.generateRoom(roomId, type, difficulty);
+        gameService.generateRoom(roomId, type, difficulty, title);
         // 방 참가
         gameService.joinRoom(roomId, player);
 
@@ -174,6 +175,14 @@ public class WebSocketController {
 
         // 나간 플레이어에게 메세지 전송
         simpMessagingTemplate.convertAndSend("/topic/" + nickname + "/hello", "방 나가기 성공");
+    }
+
+    // 예상치 못한 경우에 대해 유저를 방에서 제거하는 엔드포인트
+    @MessageMapping("/game/solo/remove")
+    public void removePlayerFromAllRooms(Map<String, Object> request) {
+        String nickname = (String) request.get("nickname");
+
+        gameService.removePlayerFromAllrooms(nickname);
     }
 
     // 유저 준비 상태 변경
