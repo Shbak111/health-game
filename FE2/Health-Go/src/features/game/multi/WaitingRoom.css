@@ -55,3 +55,117 @@
 h3 {
   margin-bottom: 10px;
 }
+
+.multiplay-waiting-room-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  height: 100vh;
+  background-color: black;
+  padding: 40px 20px;
+}
+
+.multiplay-vs-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 1200px;
+  flex: 1;
+}
+
+.multiplay-player-section {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.multiplay-vs-image {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 20px;
+}
+
+.multiplay-vs-image img {
+  width: 120px;
+  height: auto;
+}
+
+.multiplay-player-card {
+  background: white;
+  border-radius: 15px;
+  padding: 20px;
+  width: 300px;
+  text-align: center;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.multiplay-player-card img {
+  width: 200px;
+  height: auto;
+  margin-bottom: 15px;
+}
+
+.multiplay-player-info {
+  text-align: center;
+}
+
+.multiplay-nickname {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.multiplay-stats,
+.multiplay-accuracy {
+  font-size: 18px;
+  margin: 5px 0;
+}
+
+.multiplay-button-container {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+  justify-content: center;
+  padding: 20px;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.multiplay-exit-button,
+.multiplay-ready-button {
+  padding: 3px 9px;
+  font-size: 5.4px;
+  border: none;
+  border-radius: 2.4px;
+  cursor: pointer;
+  font-weight: bold;
+  width: 90px;
+  height: 30px;
+}
+
+.multiplay-exit-button {
+  background-color: #dc3545;
+  color: white;
+}
+
+.multiplay-ready-button {
+  background-color: #28a745;
+  color: white;
+}
+
+.multiplay-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  font-size: 24px;
+  color: white;
+}

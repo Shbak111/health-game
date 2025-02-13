@@ -1,7 +1,8 @@
 .multiplay-page {
   min-height: 100vh;
-  position: relative;
-  padding: 20px;
+  position: relative;  
+  display: flex;
+  
 }
 
 .multiplay-page::before {
@@ -26,24 +27,26 @@
   margin-top: 20px;
 }
 
-.right-content {
+.multiplay-right-content {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 20px;
+  height: 600px;  /* character-panel과 동일한 높이 */
 }
 
 /* 기존 스타일 */
-.character-panel {
+.multiplay-character-panel {
   background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(8px);
   border-radius: 12px;
-  padding: 20px;
-  width: 220px;
+  padding: 30px;
+  width: 250px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+  height: 600px;  /* 고정 높이 */
 }
 
-.character-image {
+.multiplay-character-image {
   width: 100%;
   height: 300px;
   margin-bottom: 50px;
@@ -52,7 +55,7 @@
   align-items: center;
 }
 
-.character-image img {
+.multiplay-character-image img {
   margin-top: 20px;
   width: 100%;
   height: 100%;
@@ -60,12 +63,12 @@
   margin-left: -10px;
 }
 
-.character-info {
+.multiplay-character-info {
   margin-top: 10px;
   padding-left: 20px;
 }
 
-.grade-info, .record-info, .accuracy-info {
+.multiplay-grade-info, .multiplay-record-info, .multiplay-accuracy-info {
   display: flex;
   justify-content: flex-start;
   align-items: center;
@@ -73,7 +76,7 @@
   margin: 10px 0;
 }
 
-.grade {
+.multiplay-grade {
   background-color: #fbbf24;
   color: #000;
   padding: 4px 8px;
@@ -82,81 +85,87 @@
   margin-right: 8px;
 }
 
-.nickname {
+.multiplay-nickname {
   font-size: 1.2rem;
   font-weight: bold;
 }
 
-.stats {
+.multiplay-stats {
   font-size: 0.9rem;
   color: #374151;
  
   gap: 5px;
 }
 
-.stats p {
+.multiplay-stats p {
   margin: 5px 0;
 }
 
 /* 방 목록을 감싸는 새로운 div */
-.room-list {
+.multiplay-room-list-container {
   flex: 1;
-  min-height: 400px; /* 5개의 방 목록에 맞는 높이 */
-}
-
-
-.room-list-container {
   background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
   border-radius: 8px;
-  padding: 20px;
+  padding: 20px 20px 0 20px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
-  width: 100%;
-  min-height: 520px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  height: 480px;
 }
 
-.room-list-item {
+.multiplay-room-list {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 15px;
-  border-radius: 8px;
-  margin-bottom: 10px;
-  background: #000;  /* 각 아이템 배경색 */
-  color: white;      /* 텍스트 색상 */
+  flex-direction: column;
+  gap: 20px;  /* 방 리스트 간격 증가 */
+  flex: 1;    /* 남은 공간 차지 */
 }
 
-.room-title {
+.multiplay-room-list-item {
+  display: grid;
+  grid-template-columns: 0.8fr 2fr 0.8fr 1.5fr 0.8fr;
+  padding: 15px;
+  background: #000;
+  color: white;
+  border-radius: 8px;
+  align-items: center;
+  height: 60px;
+}
+
+/* 마지막 아이템의 margin-bottom 제거 */
+.multiplay-room-list-item:last-child {
+  margin-bottom: 0;
+}
+
+.multiplay-room-title {
   flex: 2;
   font-weight: bold;
 }
 
-.room-players {
+.multiplay-room-players {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.player-nickname {
+.multiplay-player-nickname {
   font-size: 0.9rem;
   color: #fff;
 }
 
-.player-count {
+.multiplay-player-count {
   color: #6b7280;
   font-size: 0.8rem;
 }
 
-.room-status {
+.multiplay-room-status {
   flex: 0.5;
   text-align: right;
   color: #3b82f6;  /* 상태 텍스트 색상 */
 }
 
-.join-button {
+.multiplay-join-button {
   background-color: #3b82f6;
   color: white;
   padding: 6px 12px;
@@ -166,25 +175,26 @@
   transition: background-color 0.2s;
 }
 
-.join-button:hover {
+.multiplay-join-button:hover {
   background-color: #2563eb;
 }
 
-.join-button:disabled {
+.multiplay-join-button:disabled {
   background-color: #9ca3af;
   cursor: not-allowed;
 }
 
-.pagination {
+.multiplay-pagination {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 20px;
   padding: 10px;
-  margin-top: auto;
+  margin-top: auto;  /* 상단 여백을 자동으로 설정하여 하단에 고정 */
+  border-top: 1px solid rgba(0, 0, 0, 0.1);  /* 구분선 추가 (선택사항) */
 }
 
-.page-button {
+.multiplay-page-button {
   background-color: #3b82f6;
   color: white;
   padding: 8px 16px;
@@ -194,20 +204,20 @@
   transition: background-color 0.2s;
 }
 
-.page-button:hover {
+.multiplay-page-button:hover {
   background-color: #2563eb;
 }
 
-.page-button:disabled {
+.multiplay-page-button:disabled {
   background-color: #9ca3af;
   cursor: not-allowed;
 }
 
-.page-info {
+.multiplay-page-info {
   font-weight: bold;
 }
 
-.create-room-button {
+.multiplay-create-room-button {
   background-color: #3b82f6;
   color: white;
   padding: 8px 16px;
@@ -219,11 +229,11 @@
   width: fit-content;
 }
 
-.create-room-button:hover {
+.multiplay-create-room-button:hover {
   background-color: #2563eb;
 }
 
-.modal-overlay {
+.multiplay-modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
@@ -236,7 +246,7 @@
   z-index: 1000;
 }
 
-.modal-content {
+.multiplay-modal-content {
   background: white;
   padding: 20px;
   border-radius: 8px;
@@ -244,13 +254,13 @@
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-.modal-content h2 {
+.multiplay-modal-content h2 {
   margin: 0 0 20px 0;
   font-size: 1.5rem;
   font-weight: bold;
 }
 
-.room-title-input {
+.multiplay-room-title-input {
   width: 100%;
   padding: 8px;
   margin: 10px 0;
@@ -259,20 +269,20 @@
   font-size: 1rem;
 }
 
-.room-title-input:focus {
+.multiplay-room-title-input:focus {
   outline: none;
   border-color: #3b82f6;
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
 }
 
-.modal-buttons {
+.multiplay-modal-buttons {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
   margin-top: 20px;
 }
 
-.modal-buttons button {
+.multiplay-modal-buttons button {
   padding: 8px 16px;
   border-radius: 4px;
   border: none;
@@ -280,25 +290,25 @@
   transition: background-color 0.2s;
 }
 
-.modal-buttons button:first-child {
+.multiplay-modal-buttons button:first-child {
   background-color: #3b82f6;
   color: white;
 }
 
-.modal-buttons button:first-child:hover {
+.multiplay-modal-buttons button:first-child:hover {
   background-color: #2563eb;
 }
 
-.modal-buttons button:last-child {
+.multiplay-modal-buttons button:last-child {
   background-color: #9ca3af;
   color: white;
 }
 
-.modal-buttons button:last-child:hover {
+.multiplay-modal-buttons button:last-child:hover {
   background-color: #6b7280;
 }
 
-.players-list {
+.multiplay-players-list {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -307,7 +317,7 @@
   position: relative;
 }
 
-.player-item {
+.multiplay-player-item {
   text-align: center;
   background: white;
   padding: 15px;
@@ -315,21 +325,21 @@
   width: 200px;
 }
 
-.player-info {
+.multiplay-player-info {
   margin-top: 10px;
 }
 
-.player-info p {
+.multiplay-player-info p {
   margin: 5px 0;
   font-size: 14px;
 }
 
-.player-info p:first-child {
+.multiplay-player-info p:first-child {
   font-weight: bold;
   font-size: 16px;
 }
 
-.waiting-message {
+.multiplay-waiting-message {
   position: absolute;
   right: 50%;
   transform: translateX(50%);
@@ -340,7 +350,7 @@
 }
 
 /* VS 텍스트 추가 */
-.players-list::after {
+.multiplay-players-list::after {
   content: 'VS';
   position: absolute;
   left: 50%;
@@ -349,3 +359,47 @@
   font-weight: bold;
   color: #333;
 }
+
+.multiplay-content-wrapper {
+  display: flex;
+  gap: 20px;
+  width: 95%;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 100px;  /* 위치를 아래로 내리기 위해 margin-top 추가 */
+}
+
+.multiplay-room-buttons {
+  display: flex;
+  justify-content: space-between;
+  width: 80%;
+  margin: 0 auto;
+  height: 50px;
+}
+
+.multiplay-room-button {
+  flex: 1;
+  padding: 0px 20px;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.multiplay-room-button img {
+  width: 48px;           /* 이미지 크기 증가: 32px -> 48px */
+  height: 48px;
+}
+
+.multiplay-room-button span {
+  flex: 1;
+  text-align: left;
+  color: white;
+  font-size: 1.5rem;     /* 글자 크기 증가: 1.2rem -> 1.5rem */
+}
+
+
