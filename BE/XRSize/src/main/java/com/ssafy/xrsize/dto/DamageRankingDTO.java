@@ -1,5 +1,6 @@
 package com.ssafy.xrsize.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,7 +15,10 @@ import lombok.Setter;
 public class DamageRankingDTO {
     private int userId;
     private String nickname;
-    private float totalDamage;
+
+    @JsonProperty("damage_sum") // ✅ JSON 응답에서 damage_sum을 유지하도록 설정
+    private float damageSum;
+
     private int ranking;
 }
 
