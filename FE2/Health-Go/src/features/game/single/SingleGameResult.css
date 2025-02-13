@@ -13,12 +13,16 @@
 }
 
 /* 모달창 컨텐츠 스타일 */
-.modal-content {
+.result-modal-content {
+  display: flex;
+  flex-direction: column;
+  /* justify-content: space-around; */
   background: rgba(255, 255, 255, 0.9);
   padding: 30px;
   border-radius: 15px;
   text-align: center;
-  width: 40%;
+  width: 40vw;
+  height: 50vh;
   box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.25);
 }
 
@@ -26,7 +30,7 @@
 .result-title {
   font-size: 2.5rem;
   font-weight: bold;
-  margin-bottom: 20px;
+  /* margin-bottom: 20px; */
 }
 
 /* 결과 상세 정보 (한글 왼쪽, 숫자 오른쪽 정렬) */
@@ -38,6 +42,7 @@
   width: 70%;
   margin-top: 3%;
   margin-bottom: 3%;
+  margin: auto;
 }
 
 .result-item {
@@ -45,6 +50,7 @@
   justify-content: space-between; /* 양쪽 정렬 */
   width: 100%;
   font-size: 1.8rem;
+  margin-top: 1rem;
 }
 
 .result-item span {
@@ -67,7 +73,11 @@
   border: none;
   border-radius: 10px;
   cursor: pointer;
-  margin-top: 20px;
+  /* margin-top: 20px; */
+  width: 60%;
+  /* margin: auto; */
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .main-menu-btn:hover {

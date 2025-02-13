@@ -13,13 +13,13 @@ const SingleGameResult = ({isWin, accuracy, calories}) => {
 
   return (
     <div className="game-result-modal">
-    <div className="modal-content">
+    <div className="result-modal-content">
       <h1 className="result-title">{isWin === "WIN" ? "🎉 WIN 🎉" : "💀 LOSE 💀"}</h1>
       
       <div className="result-details">
         <div className="result-item">
           <p className="result-label">평균 정확도</p>
-          <span>{accuracy}%</span>
+          <span>{accuracy.toFixed(0)}%</span>
         </div>
         <div className="result-item">
           <p className="result-label">소모 칼로리</p>
@@ -27,7 +27,7 @@ const SingleGameResult = ({isWin, accuracy, calories}) => {
         </div>
       </div>
 
-      <button className="main-menu-btn" onClick={handleToMain}>메인메뉴</button>
+      <button className="main-menu-btn" onClick={handleToMain}>메인으로</button>
     </div>
   </div>
   )

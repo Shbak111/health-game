@@ -46,7 +46,7 @@ const SingleGamePlay = () => {
   const [exerciseCount, setExerciseCount] = useState(0); // 수행한 운동 횟수
   const [showResult, setShowResult] = useState(false); // 결과 모달 상태
   const [showExerciseModal, setShowExerciseModal] = useState(true); // 운동 가이드 모달 상태
-  const [timeLeft, setTimeLeft] = useState(20); // ✅ 운동 제한시간 30초
+  const [timeLeft, setTimeLeft] = useState(5); // ✅ 운동 제한시간 30초
   const [timeSpend, setTimeSpend] = useState(0); // 운동 진행시간(tts 때문에 만듦)
   const accuracyIntervalRef = useRef(null); // ✅ 정확도 전송을 관리할 Ref
   const [playerCharacter, setPlayerCharacter] = useState(null); // ✅ 플레이어 캐릭터 상태 추가
@@ -322,7 +322,7 @@ const SingleGamePlay = () => {
 
           // ✅ 턴이 바뀌면 일시정지 요청 및 모달 열기
           if (
-            data.status.actionTime === 20 &&
+            data.status.actionTime === 5 &&
             data.status.turn !== turn &&
             data.status.turn <= 6 &&
             data.status.status !== "RESULT"
@@ -559,7 +559,6 @@ const SingleGamePlay = () => {
 
   return (
     <div className="singlegameplay-container">
-      <WhiteBackButton locate="main" />
 
       {/* ✅ 카운트다운 UI */}
       {showCountdown && (
@@ -597,7 +596,7 @@ const SingleGamePlay = () => {
       </div>
 
       {/* 중앙에 운동 제한 시간 및 남은 턴 표시 */}
-      <div className="game-timer">
+      <div className="single-game-timer">
         <h2>제한 시간: {timeLeft}s</h2>
         <h2>현재 턴: {turn}/6</h2>
       </div>
@@ -646,13 +645,13 @@ const SingleGamePlay = () => {
       )}
 
       {/* 체력 바 & 타이머 */}
-      <div className="game-status">
-        <div className="hp-bar-container">
-          <div className="hp-bar player" style={{ width: playerHPBar }}></div>
+      <div className="single-game-status">
+        <div className="single-hp-bar-container">
+          <div className="single-hp-bar player" style={{ width: playerHPBar }}></div>
         </div>
 
-        <div className="hp-bar-container">
-          <div className="hp-bar enemy" style={{ width: enemyHPBar }}></div>
+        <div className="single-hp-bar-container">
+          <div className="single-hp-bar enemy" style={{ width: enemyHPBar }}></div>
         </div>
 
         {/* 공격/방어 턴 표시 */}
@@ -722,34 +721,36 @@ const SingleGamePlay = () => {
       </div>
 
       {/* 웹캠 & 운동 상태 */}
-      <div className="exercise-panel">
-        <div className="webcam-container">
+      <div className="single-exercise-panel">
+        <div className="single-webcam-container">
           {exerciseFrame ? (
             <img
               src={exerciseFrame}
               alt="Exercise Analysis"
-              className="webcam-view"
+              className="single-webcam-view"
             />
           ) : (
             <p>웹캠 데이터를 가져오는 중...</p>
           )}
-          <p className="video-label">운동 분석 화면</p>
+          <p className="single-video-label">운동 분석 화면</p>
         </div>
-        <div className="stage-exercise-status">
+        <div className="single-exercise-status">
           {!success && !fail && (
-            <div>
-              <p>
-                푸쉬업 <span>{exerciseCount}/10회</span>
+            <div className="single-exercise-stat">
+              <p className="single-exercise-stat-p">
+                푸쉬업 <span className="single-exercise-stat-span">{exerciseCount}/10회</span>
               </p>
-              <p>
-                운동 정확도 <span>{accuracy}%</span>
+              <p className="single-exercise-stat-p">
+                운동 정확도 <span className="single-exercise-stat-span">{accuracy}%</span>
               </p>
+              <div className="exercise-status-container">
               <ExerciseStatus
                 accuracy={accuracy}
                 isGameStarted={isGameStarted}
                 timeLeft={timeLeft}
                 timeSpend={timeSpend}
               />
+              </div>
             </div>
           )}
           {success && <img className="success" src={SUCCESS} />}
