@@ -38,6 +38,9 @@ body {
 /* 운동 가이드 모달 */
 .single-exercise-modal {
   position: fixed;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
@@ -134,49 +137,49 @@ body {
 }
 
 /* 체력 바 */
-.game-status {
+.single-game-status {
   position: fixed;
   top: 2%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 80%;
-  margin-top: 20px;
+  margin-top: 1.2rem;
 }
 
 /* ✅ HP 바 컨테이너 */
-.hp-bar-container {
+.single-hp-bar-container {
   width: 40%;
-  height: 20px;
+  height: 1.5rem;
   background: gray;
-  border-radius: 10px;
+  border-radius: 1.5rem;
   position: relative;
   overflow: hidden;
 }
 
 /* ✅ HP 바 기본 스타일 */
-.hp-bar {
+.single-hp-bar {
   height: 100%;
   transition: width 0.5s ease-in-out; /* 💡 애니메이션 추가 */
 }
 
 /* ✅ 플레이어 HP */
-.hp-bar.player {
+.single-hp-bar.player {
   background: red;
 }
 
 /* ✅ 몬스터 HP */
-.hp-bar.enemy {
+.single-hp-bar.enemy {
   background: red;
 }
 
 /* 제한 시간 및 남은 턴 */
-.game-timer {
+.single-game-timer {
   position: absolute;
   top: 10%;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 2.5rem;
+  font-size: 1rem;
   font-weight: bold;
   background: rgba(0, 0, 0, 0.6);
   color: white;
@@ -207,28 +210,18 @@ body {
 
 /* 배틀 장면 */
 .battle-scene {
-  /* display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 80%;
-  margin-top: 20px;
-  height: 40%; */
   position: absolute;
-  top: 15%;
+  top: 17%;
   display: flex;
   justify-content: space-around;
-  width: 95%;
-  height: 50%;
+  width: 95vw;
+  height: 45vh;
 }
 
 .character-player, .character-enemy {
-  /* max-width: 20%; */
-  /* max-height: 90%; */
   position: absolute;
   width: auto;
-  height: 250px;
-  /* margin-left: 10%;
-  margin-right: 10%; */
+  height: 35vh;
 }
 
 .character-player {
@@ -246,58 +239,72 @@ body {
 
 
 /* 운동 패널 */
-.exercise-panel {
-  /* display: flex;
-  justify-content: space-around;
-  width: 80%;
-  background: black;
-  color: white;
-  padding: 20px;
-  border-radius: 10px; */
+.single-exercise-panel {
   display: flex;
+  justify-content: space-around;
   position: absolute;
-  bottom: 5%;
+  bottom: 2%;
   align-items: center;
   background-color: black;
   color: white;
   width: 80%;
-  height: 40%;
+  height: 45vh;
   max-height: 500px;
   padding: 10px;
   border-radius: 10px;
 }
 
-.webcam-container {
-  width: 100%;
-}
-
-.webcam-feed {
-  width: 100%;
-  border-radius: 10px;
-}
-
-.webcam-view {
-  height: 50%;
-}
-
-.stage-exercise-status {
-  width: 50%;
+.single-webcam-container {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
+  width: 50vh;
+}
+
+.single-webcam-feed {
+  width: 100%;
+}
+
+.single-webcam-view {
+  height: 50%;
+  border-radius: 1rem;
+}
+
+.single-video-label {
+  margin-top: 0.3rem;
+  text-align: center;
+}
+
+
+.single-exercise-status {
+  width: 40%;
+  height: 90%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
   font-size: 2rem;
   text-align: center;
   background-color: black;
-}
-
-.stage-exercise-status p {
-  margin: 10px 0;
+  margin: 1rem 0;
   color: white;
 }
 
-.stage-exercise-status span {
+.single-exercise-stat-p {
+  margin: 1rem 0;
+  color: white;
+}
+
+.single-exercise-stat-span {
   font-weight: bold;
   color: white;
+}
+
+.single-exercise-status-container {
+  width: 100%;
+}
+
+.single-exercise-status-div{
+  width: 100%;
 }
 
 /* 테스트용 버튼 */
@@ -430,7 +437,9 @@ h3 {
 .monster-attack-img {
   position: absolute;
   width: auto;
-  height: 285px;
+  max-width: 20vw;
+  height: 18vh;
+  top: 15%;
 }
 
 .user-attack-img {
@@ -468,11 +477,11 @@ h3 {
 /* 일시 정지 버튼 스타일 */
 .pause-button {
   position: absolute;
-  top: 15px;
-  right: 60px;
+  top: 0.8rem;
+  right: 1.5rem;
   background: none;
   border: none;
-  font-size: 24px;
+  font-size: 2.5rem;
   cursor: pointer;
   color: white;
 }
@@ -488,7 +497,7 @@ h3 {
   border-radius: 10px;
   text-align: center;
   color: white;
-  z-index: 1000;
+  z-index: 10000000;
 }
 
 /* 일시 정지 모달 버튼 스타일 */
@@ -540,22 +549,28 @@ h3 {
 
 .success,
 .fail {
-  height: 400px;
+  height: 38vh;
   width: auto;
 }
 
 /* 정확도 경고 메시지 스타일 */
-.status-message {
-  font-size: 2rem;
+.low-accuracy, .good-accuracy {
+  font-size: 1.5rem;
   font-weight: bold;
   text-align: center;
-  margin-top: 10px;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  animation: blink 1s infinite;  
 }
 
 /* 정확도가 낮을 때 경고 메시지를 강조 */
-.status-message:first-child {
+.low-accuracy {
   color: red;
-  animation: blink 1s infinite;
+}
+
+.good-accuracy {
+  color: green;
+
 }
 
 /* 경고 메시지 깜빡이는 애니메이션 */
