@@ -51,6 +51,7 @@ const SingleGamePlay = () => {
   const [monsterCharacter, setMonsterCharacter] = useState(null); // ✅ 몬스터 캐릭터 상태 추가
   const [playerAttack, setPlayerAttack] = useState(null); // 몬스터 공격 이미지 상태 추가
   const [monsterAttack, setMonsterAttack] = useState(null); // 몬스터 공격 이미지 상태 추가
+  const [shield, setShield] = useState(null)  // 방어 성공 이미지 추가
 
   const [avgAcc, setavgAcc] = useState(0); // ✅ 평균 정확도 상태 추가
   const [calorie, setcalorie] = useState(0); // ✅ 소모 칼로리 상태 추가
@@ -408,6 +409,7 @@ const SingleGamePlay = () => {
               setMonsterCharacter(
                 `http://localhost:8080${data?.calculateTime.monster?.[face]?.attackImg}`
               );
+              
 
               // 방어 성공 시 애니메이션 설정
               if (
@@ -417,6 +419,7 @@ const SingleGamePlay = () => {
                 setDefenseSuccess("user-defense-success");
                 setDamageText("방어 성공!");
                 setDamagePosition({ top: "30%", left: "30%" });
+                setShield(`http://localhost:8080${data?.calculateTime.players?.[nickname]?.defenseAni}`)
               } else {
                 // 방어 실패 시 애니메이션 설정
                 setFail(true);
@@ -445,6 +448,7 @@ const SingleGamePlay = () => {
                 setMonsterCharacter(
                   `http://localhost:8080${data?.calculateTime.monster?.[face]?.standingImg}`
                 );
+                setShield(null)
               }, 1000);
             }
           }
@@ -604,16 +608,16 @@ const SingleGamePlay = () => {
       </div>
 
       {/* 중앙에 운동 제한 시간 및 남은 턴 표시 */}
-      {isGameStarted && (
+
         <div className="game-timer">
-          <h2>제한 시간: {timeLeft}s</h2>
-          <h2>현재 턴: {turn}/6</h2>
+          <p>제한 시간: {timeLeft}s</p>
+          <p>현재 턴: {turn}/6</p>
         </div>
-      )}
+
 
       {/* ✅ 운동 가이드 모달 */}
       {showExerciseModal && (
-        <div className="exercise-modal">
+        <div className="single-exercise-modal">
           <h1>{exerciseGuide.title}</h1>
           <ul>
             {exerciseGuide.description.map((item, index) => (
@@ -621,34 +625,34 @@ const SingleGamePlay = () => {
             ))}
           </ul>
 
-          <div className="exercise-content">
-            <div className="exercise-preview">
+          <div className="single-exercise-content">
+            <div className="single-exercise-preview">
               {exerciseFrame ? (
                 <img
                   src={exerciseFrame}
                   alt="운동 분석 화면"
-                  className="exercise-preview-img"
+                  className="single-exercise-preview-img"
                 />
               ) : (
                 <p>웹캠 데이터를 가져오는 중...</p>
               )}
               <p>나의 화면</p>
             </div>
-            <div className="exercise-example">
+            <div className="single-exercise-example">
               <img
                 src={squatGif}
                 alt="스쿼트 예시"
-                className="exercise-example-img"
+                className="single-exercise-example-img"
               />
               <p>예시 운동</p>
             </div>
           </div>
 
-          <button className="game-start-button" onClick={startCountdown}>
+          <button className="single-game-start-button" onClick={startCountdown}>
             게임 시작
           </button>
 
-          <div className="exercise-example-accuracy">
+          <div className="single-exercise-example-accuracy">
             <p>운동 정확도 : {accuracy}%</p>
           </div>
         </div>
@@ -679,7 +683,7 @@ const SingleGamePlay = () => {
         <img
           src={playerCharacter}
           alt="Player"
-          className={`character ${
+          className={`character-player ${
             (defenseSuccess === "user-defense-fail" ? "user-hit" : "") ||
             (userDead ? "user-dead" : "")
           }`}
@@ -690,23 +694,24 @@ const SingleGamePlay = () => {
         {/* {attackAnimation && speakText("공격 들어간다잉!")} */}
         {defenseAnimation && (
           <img
-            src={monsterAttack}
-            alt="attack-img"
-            className="monster-attack-img"
+          src={monsterAttack}
+          alt="attack-img"
+          className="monster-attack-img"
           />
         )}
         {attackSuccess !== null && (
           <span
-            className={`damage-text ${
-              attackSuccess === "user-attack-success"
-                ? "damage-success"
-                : "damage-fail"
-            }`}
-            style={{ top: damagePosition.top, left: damagePosition.left }}
+          className={`damage-text ${
+            attackSuccess === "user-attack-success"
+            ? "damage-success"
+            : "damage-fail"
+          }`}
+          style={{ top: damagePosition.top, left: damagePosition.left }}
           >
             {damageText}
           </span>
         )}
+        {defenseSuccess === "user-defense-success" && <img src={shield} alt="shield" className="shield-img" />}
         {defenseSuccess !== null && (
           <span
             className={`damage-text ${
@@ -722,7 +727,7 @@ const SingleGamePlay = () => {
         <img
           src={monsterCharacter}
           alt="Enemy"
-          className={`character ${
+          className={`character-enemy ${
             (attackSuccess === "user-attack-success" ? "enemy-hit" : "") ||
             (monsterDead ? "monster-dead" : "")
           }`}

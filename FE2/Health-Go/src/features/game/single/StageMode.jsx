@@ -69,7 +69,7 @@ const StageMode = () => {
 
   return (
     <div className="stagemode-container">
-      <button className="gameexample-button" onClick={() => navigate("/gameexample")}>연습ㅎㅎ</button>
+      {/* <button className="gameexample-button" onClick={() => navigate("/gameexample")}>연습ㅎㅎ</button> */}
       <BackButton
         locate="single"
       />
