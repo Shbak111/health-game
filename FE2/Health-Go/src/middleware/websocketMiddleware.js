@@ -24,10 +24,8 @@ export const restoreWebSocket = (store) => {
     console.log("🔄 WebSocket 복구 중...");
 
     // ✅ 새로고침 후에도 Redux와 일관성 유지
-    const userId = sessionStorage.getItem("userId");
-    const characterImg = sessionStorage.getItem("characterImg");
-
-    console.log("🔄 복구된 userId, characterImg:", userId, characterImg);
+    const userId = parseInt(sessionStorage.getItem("userId"));
+    const characterImg = parseInt(sessionStorage.getItem("characterImg"));
 
     connectToWebSocket(store, userId, characterImg);
   }
@@ -103,6 +101,7 @@ const websocketMiddleware = (store) => (next) => (action) => {
     sessionStorage.setItem("nickname", nickname); // ✅ 로그인 시 nickname 저장
     sessionStorage.setItem("userId", userId);
     sessionStorage.setItem("characterImg", characterImg);
+    console.log("aaaaaaaaaaaaaaaa", typeof userId);
     // ✅ 회원 정보 조회 후 WebSocket 연결 실행
     store.dispatch(getInfoUser(action.payload.loginId)).then(() => {
       const state = store.getState();
