@@ -3,7 +3,7 @@ import store from "../../app/store";
 import { updateToken } from "../../features/auth/authSlice";
 
 // ✅ 백엔드 API 기본 URL (직접 설정)
-const API_BASE_URL = "http://localhost:8080/api"; 
+const API_BASE_URL = "http://localhost:8080/api";
 
 // ✅ Axios 인스턴스 생성
 const api = axios.create({
@@ -139,12 +139,12 @@ export const deleteUser = async (loginId) => {
   await api.delete(`/user/${loginId}`);
 };
 
-// ✅ 멀티 게임 승리 랭킹 조회 (잘못된 `/api` 제거)
+// ✅ 멀티 게임 승리 랭킹 조회
 export const getMultiWinRanking = async () => {
   console.log("🔥 멀티 게임 승리 랭킹 조회 요청");
-
+  
   try {
-    const response = await api.get('/ranking/multi-win');  // ❌ '/api/ranking/multi-win' → ✅ '/ranking/multi-win'
+    const response = await api.get('/ranking/multi-win');
     console.log("✅ 서버에서 받은 멀티 게임 승리 랭킹:", response.data);
     return response.data;
   } catch (error) {
