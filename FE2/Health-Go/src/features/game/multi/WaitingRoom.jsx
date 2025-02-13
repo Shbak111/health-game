@@ -69,48 +69,48 @@ const WaitingRoom = () => {
   const participantPlayers = Object.values(roomInfo.players).filter(player => player.grant === "PARTICIPANT");
 
   return (
-    <div className="waiting-room-container">
-      <div className="vs-display">
-        <div className="player-section manager">
+    <div className="multiplay-waiting-room-container">
+      <div className="multiplay-vs-display">
+        <div className="multiplay-player-section manager">
           {managerPlayers.map((player, index) => (
-            <div key={index} className="player-card">
+            <div key={index} className="multiplay-player-card">
               <img
                 src={`http://localhost:8080${player.standingImg}`}
                 alt={`${player.nickname} Character`}
               />
-              <div className="player-info">
-                <p className="nickname">D{index + 1} {player.nickname}</p>
-                <p className="stats">전적: {player.count}승</p>
-                <p className="accuracy">평균 정확도: {player.accuracy}%</p>
+              <div className="multiplay-player-info">
+                <p className="multiplay-nickname">D{index + 1} {player.nickname}</p>
+                <p className="multiplay-stats">전적: {player.count}승</p>
+                <p className="multiplay-accuracy">평균 정확도: {player.accuracy}%</p>
               </div>
             </div>
           ))}
         </div>
 
-        <div className="vs-image">
+        <div className="multiplay-vs-image">
           <img src={vsImage} alt="VS" />
         </div>
 
-        <div className="player-section participant">
+        <div className="multiplay-player-section participant">
           {participantPlayers.map((player, index) => (
-            <div key={index} className="player-card">
+            <div key={index} className="multiplay-player-card">
               <img
                 src={`http://localhost:8080${player.standingImg}`}
                 alt={`${player.nickname} Character`}
               />
-              <div className="player-info">
-                <p className="nickname">D{index + 1} {player.nickname}</p>
-                <p className="stats">전적: {player.count}승</p>
-                <p className="accuracy">평균 정확도: {player.accuracy}%</p>
+              <div className="multiplay-player-info">
+                <p className="multiplay-nickname">D{index + 1} {player.nickname}</p>
+                <p className="multiplay-stats">전적: {player.count}승</p>
+                <p className="multiplay-accuracy">평균 정확도: {player.accuracy}%</p>
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="button-container">
-        <button onClick={onExit} className="exit-button">방나가기</button>
-        <button onClick={onReadyOrStart} className="ready-button">게임준비</button>
+      <div className="multiplay-button-container">
+        <button onClick={onExit} className="multiplay-exit-button">방나가기</button>
+        <button onClick={onReadyOrStart} className="multiplay-ready-button">게임준비</button>
       </div>
     </div>
   );
