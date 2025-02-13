@@ -143,14 +143,8 @@ public class WebSocketController {
         player.setGrant("PARTICIPANT");
         // 참가하고자 하는 방에 참가
         gameService.joinRoom(roomId, player);
-
-        // 방에 참가 한 후
-        Map<String, Object> response = new HashMap<>();
-        // 참가자 등 최소한의 정보를 가진 roomStatus 업데이트
-        RoomStatus room = gameService.findRoom(roomId);
-        response.put("status", room);
-        // 클라이언트로 메시지 전송
-        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+        // 방 상태 전파
+        gameService.selectRoomStatus(roomId);
     }
 
     // 그냥 방 스탯 단순 조회
@@ -158,11 +152,7 @@ public class WebSocketController {
     public void sendFirstStatus(Map<String, Object> request) {
         String roomId = (String) request.get("roomid");
 
-        Map<String, Object> response = new HashMap<>();
-        RoomStatus room = gameService.findRoom(roomId);
-        response.put("status", room);
-        // 클라이언트로 메시지 전송
-        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+        gameService.selectRoomStatus(roomId);
     }
 
     // 방 나가기
@@ -184,6 +174,18 @@ public class WebSocketController {
 
         // 나간 플레이어에게 메세지 전송
         simpMessagingTemplate.convertAndSend("/topic/" + nickname + "/hello", "방 나가기 성공");
+    }
+
+    // 유저 준비 상태 변경
+    @MessageMapping("/game/solo/ready")
+    public void readyGame(Map<String, Object> request) {
+        String roomId = (String) request.get("roomid");
+        String nickname = (String) request.get("nickname");
+        
+        // 준비 상태 변경
+        gameService.readyGame(roomId, nickname);
+        // 변경된 준비 상태 전파
+        gameService.selectRoomStatus(roomId);
     }
 
     // 게임 시작

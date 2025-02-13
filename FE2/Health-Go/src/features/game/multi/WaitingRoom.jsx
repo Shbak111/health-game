@@ -57,11 +57,20 @@ const WaitingRoom = () => {
       }),
     });
 
-    navigate('/multi')
+    navigate('/multi', {
+      replace: true
+    })
   }
 
   const onReadyOrStart = () => {
     // 기존 레디/시작 기능 유지
+    stompClient.publish({
+      destination: `/game/solo/ready`,
+      body: JSON.stringify({
+        roomid: roomId,
+        nickname: user.nickname,
+      }),
+    });
   }
 
   // 플레이어들을 MANAGER와 PARTICIPANT로 분류
