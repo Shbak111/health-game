@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { getStompClient } from '../../../middleware/websocketMiddleware';
 import { useSelector } from 'react-redux';
 import vsImage from '../../../assets/images/multi-room/VS.png';
+import readyImage from '../../../assets/images/multi-room/Ready.png';
 
 const WaitingRoom = () => {
   const stompClient = getStompClient();
@@ -44,10 +45,6 @@ const WaitingRoom = () => {
     }  
   }, [roomId, stompClient]);
 
-  if (!roomInfo || !roomInfo.players) {
-    return <div className="loading">Loading...</div>;
-  }
-
   const onExit = () => {
     stompClient.publish({
       destination: `/game/exit`,
@@ -63,40 +60,90 @@ const WaitingRoom = () => {
   }
 
   const onReadyOrStart = () => {
-    // 기존 레디/시작 기능 유지
-    stompClient.publish({
-      destination: `/game/solo/ready`,
-      body: JSON.stringify({
-        roomid: roomId,
-        nickname: user.nickname,
-      }),
-    });
+    if (isManager) {
+      // 게임 시작 요청
+      stompClient.publish({
+        destination: `/game/start`,
+        body: JSON.stringify({
+          roomid: roomId,
+          nickname: user.nickname,
+        }),
+      });
+    } else {
+      // 준비 상태 변경 요청
+      stompClient.publish({
+        destination: `/game/solo/ready`,
+        body: JSON.stringify({
+          roomid: roomId,
+          nickname: user.nickname,
+        }),
+      });
+    }
   }
 
-  // 플레이어들을 MANAGER와 PARTICIPANT로 분류
-  const managerPlayers = Object.values(roomInfo.players).filter(player => player.grant === "MANAGER");
-  const participantPlayers = Object.values(roomInfo.players).filter(player => player.grant === "PARTICIPANT");
+  // 현재 플레이어의 정보 확인
+  const currentPlayer = roomInfo?.players[user.nickname];
+  const isManager = currentPlayer?.grant === "MANAGER";
+  
+  // 참가자의 준비 상태 확인
+  const isParticipantReady = Object.values(roomInfo?.players || {}).some(
+    player => player.grant === "PARTICIPANT" && player.status === "READY"
+  );
+
+  // 버튼 렌더링 함수
+  const renderButton = () => {
+    if (isManager) {
+      return (
+        <button 
+          onClick={onReadyOrStart}
+          className={`multiplay-start-button ${isParticipantReady ? 'active' : 'disabled'}`}
+          disabled={!isParticipantReady}
+        >
+          게임 시작
+        </button>
+      );
+    } else {
+      const isReady = currentPlayer?.status === "READY";
+      return (
+        <button 
+          onClick={onReadyOrStart}
+          className={`multiplay-ready-button ${isReady ? 'ready' : ''}`}
+        >
+          {isReady ? "준비 완료" : "게임 준비"}
+        </button>
+      );
+    }
+  };
+
+  if (!roomInfo || !roomInfo.players) {
+    return <div className="loading">Loading...</div>;
+  }
 
   return (
     <div className="multiplay-waiting-room-container">
-      <div 
-        className="close-button" 
+      <button 
+        className="game-exit-button" 
         onClick={onExit}
-      />
+      >
+        게임 나가기
+      </button>
       <div className="multiplay-vs-display">
         <div className="multiplay-player-section manager">
-          {managerPlayers.map((player, index) => (
-            <div key={index} className="multiplay-player-card">
-              <img
-                src={`http://localhost:8080${player.standingImg}`}
-                alt={`${player.nickname} Character`}
-              />
-              <div className="multiplay-player-info">
-                <p className="multiplay-nickname">D{index + 1} {player.nickname}</p>
-                <p className="multiplay-stats">전적: {player.count}승</p>
-                <p className="multiplay-accuracy">평균 정확도: {player.accuracy}%</p>
+          {Object.values(roomInfo.players)
+            .filter(player => player.grant === "MANAGER")
+            .map((player) => (
+              <div key={player.nickname} className="multiplay-player-card">
+                <img
+                  src={`http://localhost:8080${player.standingImg}`}
+                  alt={`${player.nickname} Character`}
+                />
+                <div className="multiplay-player-info">
+                  <p className="multiplay-nickname">{player.nickname}</p>
+                  <p className="multiplay-stats">전적: {player.count}승</p>
+                  <p className="multiplay-accuracy">평균 정확도: {player.accuracy}%</p>
+                  <p className="multiplay-status">{player.status === "READY" ? "준비 완료" : "대기 중"}</p>
+                </div>
               </div>
-            </div>
           ))}
         </div>
 
@@ -105,25 +152,38 @@ const WaitingRoom = () => {
         </div>
 
         <div className="multiplay-player-section participant">
-          {participantPlayers.map((player, index) => (
-            <div key={index} className="multiplay-player-card">
-              <img
-                src={`http://localhost:8080${player.standingImg}`}
-                alt={`${player.nickname} Character`}
-              />
-              <div className="multiplay-player-info">
-                <p className="multiplay-nickname">D{index + 1} {player.nickname}</p>
-                <p className="multiplay-stats">전적: {player.count}승</p>
-                <p className="multiplay-accuracy">평균 정확도: {player.accuracy}%</p>
+          {Object.values(roomInfo.players)
+            .filter(player => player.grant === "PARTICIPANT")
+            .map((player) => (
+              <div 
+                key={player.nickname} 
+                className="multiplay-player-card"
+                data-status={player.status}
+              >
+                {player.status === "READY" && (
+                  <img 
+                    src={readyImage} 
+                    alt="Ready" 
+                    className="ready-overlay"
+                  />
+                )}
+                <img
+                  src={`http://localhost:8080${player.standingImg}`}
+                  alt={`${player.nickname} Character`}
+                />
+                <div className="multiplay-player-info">
+                  <p className="multiplay-nickname">{player.nickname}</p>
+                  <p className="multiplay-stats">전적: {player.count}승</p>
+                  <p className="multiplay-accuracy">평균 정확도: {player.accuracy}%</p>
+                  <p className="multiplay-status">{player.status === "READY" ? "준비 완료" : "대기 중"}</p>
+                </div>
               </div>
-            </div>
           ))}
         </div>
       </div>
 
       <div className="multiplay-button-container">
-        <button onClick={onExit} className="multiplay-exit-button">방나가기</button>
-        <button onClick={onReadyOrStart} className="multiplay-ready-button">게임준비</button>
+        {renderButton()}
       </div>
     </div>
   );
