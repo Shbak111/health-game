@@ -88,7 +88,7 @@ const MultiPlayPage = () => {
         body: JSON.stringify({
           roomid: roomId,
           nickname: user.nickname,
-          userid: user.id,
+          userid: user.userId,
           difficulty: 1,
           type: 'MULTI',
           title: roomTitle || '제목 없음',
@@ -116,7 +116,7 @@ const MultiPlayPage = () => {
         body: JSON.stringify({
           roomid: roomId,
           nickname: user.nickname,
-          userid: user.id,
+          userid: user.userId,
           type: 'MULTI',
         })
       });
