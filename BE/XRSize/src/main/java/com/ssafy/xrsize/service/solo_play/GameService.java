@@ -211,6 +211,27 @@ public class GameService {
         System.out.println(roomId + " 방에 유저 참가: " + player);
     }
 
+    // 레디, 레디 풀기
+    public void readyGame(String roomId, String nickname) {
+        RoomStatus room = findRoom(roomId);
+
+        Player player = room.getPlayers().get(nickname);
+
+        if("UNREADY".equals(player.getStatus())) {
+            player.setStatus("READY");
+        } else if("READY".equals(player.getStatus())){
+            player.setStatus("UNREADY");
+        }
+    }
+
+    public void selectRoomStatus(String roomId) {
+        Map<String, Object> response = new HashMap<>();
+        RoomStatus room = findRoom(roomId);
+        response.put("status", room);
+        // 클라이언트로 메시지 전송
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+    }
+
     // 게임 시작 전 초기 세팅
     public void SetFirstType(String roomId) {
         RoomStatus room = findRoom(roomId);
@@ -463,6 +484,7 @@ public class GameService {
          */
     }
 
+    // 결과 전송
     public void sendResult(String roomId) {
         RoomStatus roomStatus = findRoom(roomId);
         if (roomStatus == null) {
