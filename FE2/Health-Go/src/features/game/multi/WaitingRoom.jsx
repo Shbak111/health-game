@@ -1,133 +1,101 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import './WaitingRoom.css';
-import { useNavigate } from 'react-router-dom';
+import { replace, useLocation, useNavigate } from 'react-router-dom';
 import { getStompClient } from '../../../middleware/websocketMiddleware';
 import { useSelector } from 'react-redux';
 
-const WaitingRoom = ({ roomInfo, user, onExit }) => {
+const WaitingRoom = () => {
+  const stompClient = getStompClient();
   const navigate = useNavigate();
-  const { userInfo } = useSelector((state) => state.auth);
+  const location = useLocation();
+  const { user } = useSelector((state) => state.auth);
 
-  // players 객체에서 호스트와 참가자를 찾습니다
-  const players = Object.values(roomInfo?.players || {});
-  const host = players.find(player => player.grant === 'MANAGER');
-  const participant = players.find(player => player.grant === 'PARTICIPANT');
+  // ✅ `roomInfo`를 useState로 관리
+  const [roomInfo, setRoomInfo] = useState(null);
+  const roomId = location.state?.roomId;
+  const flag = location.state?.flag;
 
-  // 디버깅을 위한 콘솔 로그
-  console.log('Room Info:', roomInfo);
-  console.log('Host:', host);
-  console.log('Participant:', participant);
-  console.log('User Info:', userInfo);
+  useEffect(() => {
+    if (!roomId || !stompClient) return;
 
-  const handleExit = async () => {
-    if (!roomInfo) return;
+    console.log("roomId: ", roomId);
 
-    const stompClient = getStompClient();
-    if (!stompClient) {
-      console.error("WebSocket client not found");
-      return;
-    }
+    // ✅ 방 상태 구독
+    stompClient.subscribe(`/topic/${roomId}/status`, (message) => {
+      const data = JSON.parse(message.body);
+      setRoomInfo(data.status); // ✅ WebSocket 데이터로 상태 업데이트
+      console.log("방 상태 업데이트: ", data);
+    });
 
-    try {
-      // 방 나가기 메시지 전송
-      await new Promise((resolve) => {
-        stompClient.publish({
-          destination: '/game/exit',
-          body: JSON.stringify({
-            roomid: roomInfo.roomId,
-            nickname: user.nickname
-          })
-        });
-        setTimeout(resolve, 100); // 서버 처리 대기
-      });
-
-      // 방 목록 갱신 요청
+    if(!flag) {
+      // ✅ 방 참가 요청
       stompClient.publish({
-        destination: '/game/list',
-        body: JSON.stringify({ type: 'MULTI' })
+        destination: '/game/join',
+        body: JSON.stringify({
+          roomid: roomId,
+          nickname: user.nickname,
+        }),
       });
+    } else {
+      // ✅ 방 참가 요청
+      stompClient.publish({
+        destination: '/game/status',
+        body: JSON.stringify({
+          roomid: roomId,
+        }),
+      });
+    }  
+  }, [roomId, stompClient]);
 
-      // 상위 컴포넌트에 나가기 이벤트 전달
-      onExit();
-
-      // 호스트가 나가는 경우 방 삭제 처리는 서버에서 자동으로 됨
-      // 클라이언트는 단순히 목록 갱신만 요청
-      if (user.nickname === host?.nickname) {
-        console.log("호스트가 방을 나갔습니다. 방이 삭제됩니다.");
-      }
-
-    } catch (error) {
-      console.error("Error during room exit:", error);
-    }
-  };
-
-  const PlayerCard = ({ player, isHost }) => {
-    if (!player) {
-      return (
-        <div className="player-card empty">
-          <div className="waiting-message">상대방을 기다리는 중...</div>
-        </div>
-      );
-    }
-
-    // MultiPlayPage.jsx와 동일한 방식으로 데이터 계산
-    const avgAccuracy = player.accSum && player.accCount 
-      ? ((player.accSum / player.accCount) || 0).toFixed(1) 
-      : '0.0';
-
-    return (
-      <div className="player-card">
-        <div className="player-info">
-          <div className="character-container">
-            <img 
-              src={player.standingImg} 
-              alt={`Character ${player.character}`} 
-              className="character-image"
-            />
-          </div>
-          <div className="player-details">
-            <h3 className="player-nickname">
-              {player.nickname} {isHost ? '(방장)' : ''}
-            </h3>
-            <div className="player-stats">
-              <p>평균 정확도: {avgAccuracy}%</p>
-              <p>승/패: {player.multiWin || 0}/{player.multiLose || 0}</p>
-            </div>
-            <p className="player-status">
-              상태: {player.status === 'UNREADY' ? '준비중' : '준비완료'}
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  };
-
+  // ✅ 로딩 처리
   if (!roomInfo || !roomInfo.players) {
     return <div className="loading">Loading...</div>;
   }
 
+  const onExit = () => {
+    stompClient.publish({
+      destination: `/game/exit`,
+      body: JSON.stringify({
+        roomid: roomId,
+        nickname: user.nickname,
+      }),
+    });
+
+    navigate('/multi')
+  }
+
+  const onReadyOrStart = () => {
+
+  }
+
   return (
-    <div className="waiting-room">
-      <h2>대기실</h2>
-      <div className="players-container">
-        <PlayerCard player={host} isHost={true} />
-        <PlayerCard player={participant} isHost={false} />
-      </div>
-      <div className="button-container">
-        <button className="exit-button" onClick={handleExit}>
-          나가기왜 안돼...
-        </button>
-        {host?.nickname === user.nickname && (
-          <button 
-            className="game-ready-btn"
-            disabled={!participant}
-          >
-            게임시작
-          </button>
-        )}
+    <div className="info-container">
+      {/* 유저 정보 */}
+      <div className="info-box user-info">
+        <h3>👤 Players</h3>
+
+        <button onClick={onExit}>방나가기</button>
+        <button onClick={onReadyOrStart}>레디하기</button>
+        {roomInfo?.players
+          ? Object.values(roomInfo.players).map((player, index) => (
+              <div key={index} className="player-card">
+                <img
+                  src={`http://localhost:8080${player.standingImg}`}
+                  alt={`${player.nickname} Character`}
+                />
+                <p>닉네임: {player.nickname}</p>
+                <p>유저 상태: {player.status}</p>
+                <p>정확도: {player.accuracy}</p>
+                <p>공격 횟수: {player.count}</p>
+                <p>체력: {player.hp}</p>
+                <p>타입: {player.type || "N/A"}</p>
+                <p>권한: {player.grant}</p>
+              </div>
+            ))
+          : <p>플레이어 정보 없음</p>}
       </div>
     </div>
   );
 };
 
-export default WaitingRoom; 
+export default WaitingRoom;

@@ -1,114 +1,57 @@
-.waiting-room {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 20px;
-  gap: 20px;
-}
-
-.player-card {
-  width: 300px;
-  padding: 20px;
-  border-radius: 10px;
-  background-color: #f5f5f5;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.player-info {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 15px;
-}
-
-.player-header {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.player-role {
-  font-weight: bold;
-  color: #666;
-}
-
-.player-nickname {
-  font-size: 1.2em;
-  font-weight: bold;
-}
-
-.player-image {
-  width: 200px;
-  height: 200px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  border-radius: 10px;
-}
-
-.player-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.player-stats {
-  width: 100%;
+.container {
   text-align: center;
 }
 
-.player-stats p {
-  margin: 5px 0;
-  color: #666;
-}
-
-.vs {
-  font-size: 2em;
-  font-weight: bold;
-  color: #666;
-}
-
-.player-card.empty {
+.info-container {
   display: flex;
+  flex-wrap: wrap; /* 한 줄에 두 개씩 배치 */
   justify-content: center;
-  align-items: center;
-  height: 200px;
-  background-color: #eee;
-}
-
-.waiting-message {
-  color: #666;
-  font-size: 1.2em;
-}
-
-.game-controls {
-  display: flex;
-  gap: 10px;
+  gap: 40px;
   margin-top: 20px;
+  max-width: 800px; /* 최대 가로 길이 제한 */
+  margin-left: auto;
+  margin-right: auto;
 }
 
-.exit-button, .game-ready-btn {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-weight: bold;
+.info-box {
+  border: 2px solid #333;
+  padding: 20px;
+  width: 600px; /* 플레이어 정보 박스 크기 증가 */
+  border-radius: 10px;
+  background-color: #f9f9f9;
+  box-shadow: 3px 3px 5px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* 내용 가운데 정렬 */
+  text-align: center;
 }
 
-.exit-button {
-  background-color: #ff4444;
-  color: white;
+.user-info {
+  border-color: #007bff;
 }
 
-.game-ready-btn {
-  background-color: #4CAF50;
-  color: white;
+/* 플레이어 정보 개별 카드 */
+.player-card {
+  flex: 0 1 calc(50% - 20px); /* 한 줄에 두 개씩 배치 */
+  max-width: 280px;
+  border: 2px solid #007bff;
+  border-radius: 10px;
+  padding: 10px;
+  margin: 10px;
+  background-color: #fff;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+  text-align: center;
 }
 
-.game-ready-btn:disabled {
-  background-color: #cccccc;
-  cursor: not-allowed;
-} 
+.player-card img {
+  max-width: 100px;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
+  padding: 5px;
+  background-color: white;
+}
+
+h3 {
+  margin-bottom: 10px;
+}
