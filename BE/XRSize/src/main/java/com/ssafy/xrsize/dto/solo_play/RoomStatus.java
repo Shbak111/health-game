@@ -17,6 +17,8 @@ import java.util.Map;
 public class RoomStatus {
     // 방 아이디
     private String roomId;
+    // 방 제목
+    private String title;
     // 싱글, 멀티 등등 참가자를 관리하는 맵
     @Builder.Default
     private Map<String, Player> players = new HashMap<>();
@@ -44,6 +46,7 @@ public class RoomStatus {
     public String toString() {
         return "RoomStatus{" +
                 "roomId='" + roomId + '\'' +
+                ", title='" + title + '\'' +
                 ", players=" + players +
                 ", monster=" + monster +
                 ", spendTime=" + spendTime +

@@ -283,6 +283,7 @@ const authSlice = createSlice({
 
         // ✅ 세션 스토리지에도 저장
         sessionStorage.setItem("userId", state.user.userId);
+        sessionStorage.setItem("nickname", state.user.nickname);
         sessionStorage.setItem("characterImg", state.user.characterImg);
 
         console.log("✅ Redux에 저장된 회원 정보222222:", state.user);

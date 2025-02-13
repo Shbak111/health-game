@@ -88,7 +88,7 @@ const MultiPlayPage = () => {
         body: JSON.stringify({
           roomid: roomId,
           nickname: user.nickname,
-          userid: user.id,
+          userid: user.userId,
           difficulty: 1,
           type: 'MULTI',
           title: roomTitle || '제목 없음',
@@ -116,7 +116,7 @@ const MultiPlayPage = () => {
         body: JSON.stringify({
           roomid: roomId,
           nickname: user.nickname,
-          userid: user.id,
+          userid: user.userId,
           type: 'MULTI',
         })
       });
@@ -131,6 +131,15 @@ const MultiPlayPage = () => {
       console.error('Error joining room:', error);
     }
   };
+
+  useEffect(() => {
+    stompClient.publish({
+      destination: '/game/solo/remove',
+      body: JSON.stringify({
+        nickname: user.nickname,
+      })
+    });
+  }, [])
 
   // 페이지 변경 처리
   const handlePageChange = (direction) => {
