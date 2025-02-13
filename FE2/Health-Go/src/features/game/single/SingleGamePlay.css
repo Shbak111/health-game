@@ -36,106 +36,107 @@ body {
 }
 
 /* 운동 가이드 모달 */
-.exercise-modal {
+.single-exercise-modal {
   position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   width: 80%; /* 기존보다 더 크게 */
-  height: 80%;
+  height: 87vh;
   background: rgba(0, 0, 0, 0.85);
   color: white;
-  border-radius: 15px;
-  padding: 30px; /* 내부 패딩 증가 */
+  border-radius: 1rem;
+  padding: 2rem; /* 내부 패딩 증가 */
   box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.6);
   z-index: 1000;
   text-align: center;
 }
 
-.exercise-modal h1 {
-  font-size: 36px;
-  margin-bottom: 20px;
+.single-exercise-modal h1 {
+  font-size: 2rem;
+  margin-bottom: 1rem;
 }
 
-.exercise-modal ul {
+.single-exercise-modal ul {
   text-align: left;
   padding: 0;
 }
 
-.exercise-modal ul li {
+.single-exercise-modal ul li {
   margin-left: 3%;
   /* list-style: none; */
-  font-size: 22px;
-  margin-bottom: 10px;
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
 }
 
 /* 운동 예시 및 사용자 화면 */
-.exercise-content {
+.single-exercise-content {
   display: flex;
-  justify-content: space-between;
+  justify-content: space-around;
   /* justify-content: center; */
   width: 100%;
-  margin-top: 20px;
+  height: 45vh;
+  margin-top: 2vh;
 }
 
-.exercise-preview,
-.exercise-example {
+.single-exercise-preview,
+.single-exercise-example {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  width: 90%;
+  width: 45%;
   height: 100%;
   background: rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  padding: 15px;
+  border-radius: 0.8rem;
+  padding: 1rem;
   margin: auto;
 }
 
-.exercise-preview-img,
-.exercise-example-img {
+.single-exercise-preview-img,
+.single-exercise-example-img {
   max-width: 100%;
-  width: auto;
-  height: 300px;
-  border-radius: 8px;
+  /* width: auto; */
+  height: 90%;
+  border-radius: 0.5rem;
 }
 
-.exercise-preview p,
-.exercise-example p {
+.single-exercise-preview p,
+.single-exercise-example p {
   position: relative;
-
-  font-size: 20px;
-  margin-top: 12px;
+  font-size: 1.2rem;
+  margin-top: 2%;
 }
 
 /* 게임 시작 버튼 */
-.game-start-button {
+.single-game-start-button {
   position: absolute;
   top: 5%;
   right: 5%;
   margin-top: 25px;
-  padding: 15px 25px;
-  font-size: 22px;
+  padding: 1rem 2rem;
+  font-size: 1.5rem;
   background: #ffcc00;
   border: none;
-  border-radius: 8px;
+  border-radius: 0.5rem;
   cursor: pointer;
-  font-weight: bold;
   font-family: "BinggraeBold";
 }
 
-.game-start-button:hover {
+.single-game-start-button:hover {
   background: #ff9900;
 }
 
-.exercise-example-accuracy {
+.single-exercise-example-accuracy {
   text-align: center;
-  font-size: 2rem;
-  margin-top: 3%;
+  font-size: 1.7rem;
+  margin-top: 2%;
 }
 
 /* 체력 바 */
 .game-status {
+  position: fixed;
+  top: 2%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -175,7 +176,7 @@ body {
   top: 10%;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 28px;
+  font-size: 2.5rem;
   font-weight: bold;
   background: rgba(0, 0, 0, 0.6);
   color: white;
@@ -186,7 +187,10 @@ body {
 
 /* 공격/방어 턴 표시 */
 .turn-indicator {
-  font-size: 22px;
+  position :absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2rem;
   font-weight: bold;
   margin-top: 10px;
 }
@@ -199,55 +203,81 @@ body {
   color: blue;
 }
 
-/* 타이머 */
-.timer {
-  margin-top: 15px;
-  font-size: 18px;
-  color: white;
-  background: rgba(0, 0, 0, 0.6);
-  padding: 8px 12px;
-  border-radius: 5px;
-}
+
 
 /* 배틀 장면 */
 .battle-scene {
-  display: flex;
+  /* display: flex;
   justify-content: space-between;
   align-items: center;
   width: 80%;
   margin-top: 20px;
-  height: 40%;
+  height: 40%; */
+  position: absolute;
+  top: 15%;
+  display: flex;
+  justify-content: space-around;
+  width: 95%;
+  height: 50%;
 }
 
-.character {
-  max-width: 20%;
-  max-height: 90%;
-  margin-left: 10%;
-  margin-right: 10%;
+.character-player, .character-enemy {
+  /* max-width: 20%; */
+  /* max-height: 90%; */
+  position: absolute;
+  width: auto;
+  height: 250px;
+  /* margin-left: 10%;
+  margin-right: 10%; */
+}
+
+.character-player {
+  left: 20%;
+}
+
+.character-enemy {
+  right: 20%;
 }
 
 .player {
   transform: scaleX(-1);
 }
 
+
+
 /* 운동 패널 */
 .exercise-panel {
-  display: flex;
+  /* display: flex;
   justify-content: space-around;
   width: 80%;
   background: black;
   color: white;
   padding: 20px;
+  border-radius: 10px; */
+  display: flex;
+  position: absolute;
+  bottom: 5%;
+  align-items: center;
+  background-color: black;
+  color: white;
+  width: 80%;
+  height: 40%;
+  max-height: 500px;
+  padding: 10px;
   border-radius: 10px;
 }
 
 .webcam-container {
-  width: 40%;
+  width: 100%;
 }
 
 .webcam-feed {
   width: 100%;
   border-radius: 10px;
+}
+
+.webcam-view {
+  height: 50%;
 }
 
 .stage-exercise-status {
@@ -532,4 +562,12 @@ h3 {
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
+}
+
+.shield-img {
+  position: absolute;
+  top: 00%;
+  left: 30%;
+  width: 10%;
+  height: auto;
 }
