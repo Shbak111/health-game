@@ -169,15 +169,15 @@ const MultiPlayPage = () => {
         </div>
         <div className="multiplay-right-content">
           <div className="multiplay-room-buttons">
-            <div className="multiplay-room-button" onClick={() => setShowCreateModal(true)}>
-              <img src={roomButton1} alt="create room" />
+            <div className="multiplay-room-button" onClick={() => joinRoom(rooms[0]?.roomId)}>
+              <img src={roomButton1} alt="quick join" />
               <span>빠른입장</span>
             </div>
-            <div className="multiplay-room-button" onClick={() => handleQuickJoin()}>
-              <img src={roomButton2} alt="quick join" />
+            <div className="multiplay-room-button" onClick={() => setShowCreateModal(true)}>
+              <img src={roomButton2} alt="create room" />
               <span>방만들기</span>
             </div>
-            <div className="multiplay-room-button" onClick={() => handleRoomEnter()}>
+            <div className="multiplay-room-button" onClick={() => setShowCreateModal(true)}>
               <img src={roomButton3} alt="enter room" />
               <span>방 입장</span>
             </div>
@@ -241,17 +241,17 @@ const MultiPlayPage = () => {
       {showCreateModal && (
         <div className="multiplay-modal-overlay">
           <div className="multiplay-modal-content">
-            <h2>방 만들기</h2>
+            <h2 className="multiplay-modal-title">방 만들기</h2>
             <input
               type="text"
               value={roomTitle}
               onChange={(e) => setRoomTitle(e.target.value)}
               placeholder="방 제목을 입력하세요"
-              className="room-title-input"
+              className="multiplay-room-title-input"
             />
             <div className="multiplay-modal-buttons">
-              <button onClick={createRoom}>생성</button>
-              <button onClick={() => {
+              <button className="multiplay-modal-button" onClick={createRoom}>생성</button>
+              <button className="multiplay-modal-button" onClick={() => {
                 setShowCreateModal(false);
                 setRoomTitle('');
               }}>취소</button>

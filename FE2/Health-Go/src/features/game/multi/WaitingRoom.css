@@ -63,14 +63,14 @@ h3 {
   align-items: center;
   height: 100vh;
   background-color: black;
-  padding: 40px 20px;
+  padding: 2vh 2vw;  /* px -> vh, vw */
 }
 
 .multiplay-vs-display {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  width: 100%;
+  width: 90%;  /* 전체 화면의 90% */
   max-width: 1200px;
   flex: 1;
 }
@@ -80,34 +80,43 @@ h3 {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 20px;
+  padding: 2vh 2vw;  /* px -> vh, vw */
+  width: 25vw;  /* px -> vw */
+}
+
+.multiplay-player-section.manager {
+  width: 25vw;
+}
+
+.multiplay-player-section.participant {
+  width: 25vw;
 }
 
 .multiplay-vs-image {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin: 0 20px;
+  margin: 0 2vw;  /* px -> vw */
 }
 
 .multiplay-vs-image img {
-  width: 120px;
+  width: 8vw;  /* px -> vw */
   height: auto;
 }
 
 .multiplay-player-card {
   background: white;
-  border-radius: 15px;
-  padding: 20px;
-  width: 300px;
+  border-radius: 1rem;  /* px -> rem */
+  padding: 1rem;  /* px -> rem */
+  width: 25vw;  /* px -> vw */
   text-align: center;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);  /* px -> rem */
 }
 
 .multiplay-player-card img {
-  width: 200px;
+  width: 80%;  /* 카드 너비의 80% */
   height: auto;
-  margin-bottom: 15px;
+  margin-bottom: 1rem;  /* px -> rem */
 }
 
 .multiplay-player-info {
@@ -115,23 +124,23 @@ h3 {
 }
 
 .multiplay-nickname {
-  font-size: 24px;
+  font-size: 1.5rem;  /* px -> rem */
   font-weight: bold;
-  margin-bottom: 10px;
+  margin-bottom: 0.625rem;  /* px -> rem */
 }
 
 .multiplay-stats,
 .multiplay-accuracy {
-  font-size: 18px;
-  margin: 5px 0;
+  font-size: 1.125rem;  /* px -> rem */
+  margin: 0.313rem 0;  /* px -> rem */
 }
 
 .multiplay-button-container {
   display: flex;
-  gap: 20px;
+  gap: 1.25rem;  /* px -> rem */
   width: 100%;
   justify-content: center;
-  padding: 20px;
+  padding: 1.25rem;  /* px -> rem */
   position: fixed;
   bottom: 0;
   left: 0;
@@ -141,14 +150,14 @@ h3 {
 
 .multiplay-exit-button,
 .multiplay-ready-button {
-  padding: 3px 9px;
-  font-size: 5.4px;
+  padding: 0.75rem 1.5rem;  /* px -> rem */
+  font-size: 1rem;  /* px -> rem */
   border: none;
-  border-radius: 2.4px;
+  border-radius: 0.25rem;  /* px -> rem */
   cursor: pointer;
   font-weight: bold;
-  width: 90px;
-  height: 30px;
+  width: 7vw;  /* px -> vw */
+  height: 3vh;  /* px -> vh */
 }
 
 .multiplay-exit-button {
