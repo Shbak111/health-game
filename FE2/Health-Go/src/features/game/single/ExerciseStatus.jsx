@@ -33,7 +33,7 @@ const ExerciseStatus = ({ accuracy, isGameStarted, timeLeft, timeSpend }) => {
       return;
     }
 
-    if (timeLeft % 5 === 0 && lastExecutedTime.current !== timeLeft) {
+    if (timeLeft % 5 === 4 && lastExecutedTime.current !== timeLeft) {
       // ✅ 5초마다 실행 & 같은 timeLeft에서 중복 실행 방지
       lastExecutedTime.current = timeLeft; // ✅ 실행된 시간 기록
 
@@ -68,16 +68,16 @@ const ExerciseStatus = ({ accuracy, isGameStarted, timeLeft, timeSpend }) => {
 
       const message =
         accuracy < 20
-          ? "더미텍스트요? 정확도가 낮습니다. 자세를 수정하세요!"
-          : "더미텍스트입니다? 좋은 자세입니다!";
+          ? "정확도가 낮습니다. 자세를 수정하세요!"
+          : "좋은 자세입니다!";
 
       speakText(message);
     }
   }, [timeLeft, isGameStarted, accuracy, timeSpend]); // ✅ 5초마다 실행 & 정확도 변경 시 반영
 
   return (
-    <div className="exercise-status">
-      <p className="status-message">
+    <div className="single-exercise-status-div">
+      <p className={ accuracy < 20 ? "low-accuracy" : "good-accuracy" }>
         {accuracy < 20
           ? "정확도가 낮습니다. 자세를 수정하세요!"
           : "좋은 자세입니다! 현재 정확도를 유지해보세요!"}
