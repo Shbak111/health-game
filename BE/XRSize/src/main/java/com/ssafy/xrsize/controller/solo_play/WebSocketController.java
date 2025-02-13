@@ -177,6 +177,14 @@ public class WebSocketController {
         simpMessagingTemplate.convertAndSend("/topic/" + nickname + "/hello", "방 나가기 성공");
     }
 
+    // 예상치 못한 경우에 대해 유저를 방에서 제거하는 엔드포인트
+    @MessageMapping("/game/solo/remove")
+    public void removePlayerFromAllRooms(Map<String, Object> request) {
+        String nickname = (String) request.get("nickname");
+
+        gameService.removePlayerFromAllrooms(nickname);
+    }
+
     // 유저 준비 상태 변경
     @MessageMapping("/game/solo/ready")
     public void readyGame(Map<String, Object> request) {

@@ -132,6 +132,15 @@ const MultiPlayPage = () => {
     }
   };
 
+  useEffect(() => {
+    stompClient.publish({
+      destination: '/game/solo/remove',
+      body: JSON.stringify({
+        nickname: user.nickname,
+      })
+    });
+  }, [])
+
   // 페이지 변경 처리
   const handlePageChange = (direction) => {
     setCurrentPage((prev) =>

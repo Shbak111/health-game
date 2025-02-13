@@ -166,6 +166,16 @@ public class GameService {
         }
     }
 
+    public void removePlayerFromAllrooms(String nickname) {
+        System.out.println("멀티 로비 진입으로 인해 모든 방에서 플레이어 제거 시도");
+        for(RoomStatus room : rooms.values()) {
+            exitRoom(room.getRoomId(), nickname);
+        }
+        System.out.println("플레이어가 참가된 모든 방에서 제거 후: " + rooms.values());
+
+        selectRoomList("MULTI");
+    }
+
     // 방 생성
     public void generateRoom(String roomId, String type, int difficulty, String title) {
         // 1.방 생성
@@ -493,7 +503,7 @@ public class GameService {
         }
 
         Map<String, Object> response = new HashMap<>();
-        List<StageResult> resultList = new ArrayList<>();
+        Map<String, StageResult> resultList = new HashMap<>();
         System.out.println("sendResult 호출, roomId: " + roomId);
 
         try {
@@ -517,7 +527,7 @@ public class GameService {
                 result.setNickname(player.getNickname());
                 result.setCalorie(player.getCalorie());
                 result.setWinLose(player.getWinLose());
-                resultList.add(result);
+                resultList.put(player.getNickname(), result);
             }
 
             response.put("result", resultList);
