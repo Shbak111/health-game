@@ -304,43 +304,72 @@ public class GameService {
         int face = roomStatus.getFace();
 
         if("STAGE".equals(roomStatus.getType())) {
-            for (Player player : roomStatus.getPlayers().values()) {
-                int acc = player.getAccuracy();
-                List<Monster> monster = roomStatus.getMonster();
-                Monster currentMonster = monster.get(face);
+            // 챌린지 모드 (difficulty == 4)일 때의 데미지 계산
+            if (roomStatus.getDifficulty() == 4) {
+                int currentCombo = 0; // 콤보를 위한 지역변수
 
-                if (acc < 5) {
-                    player.setSuccess("FALSE");
-                    if ("DEFENSE".equals(player.getType())) {
-                        player.setHp(player.getHp() - currentMonster.getDamage() * 10);
-                        if (player.getHp() <= 0) {
-                            player.setHp(0);
-                            player.setWinLose("LOSE");
-                            endGame(roomId);
-                        }
-                    } else {
+                for (Player player : roomStatus.getPlayers().values()) {
+                    int acc = player.getAccuracy();
+                    List<Monster> monster = roomStatus.getMonster();
+                    Monster currentMonster = monster.get(0);
+
+                    if (acc < 5) {
+                        player.setSuccess("FALSE");
+                        currentCombo = 0; // 실패 시 콤보 초기화
                         player.setDamage(0);
-                    }
-                } else {
-                    player.setSuccess("TRUE");
-                    if (!"DEFENSE".equals(player.getType())) {
-                        player.setDamage((player.getAccSum() / player.getAccCount()) * 15);
+                    } else {
+                        player.setSuccess("TRUE");
+                        currentCombo++; // 성공 시 콤보 증가
+                        
+                        // 콤보에 따른 데미지 계산
+                        double baseDamage = (player.getAccSum() / player.getAccCount()) * 15;
+                        double comboDamage = baseDamage * Math.max(1, currentCombo);
+                        
+                        player.setDamage((int) comboDamage);
                         currentMonster.setHp(currentMonster.getHp() - player.getDamage());
+                    }
 
-                        if (currentMonster.getHp() <= 0) {
-                            currentMonster.setHp(0);
-                            if (face == 2) {
-                                // 여기엔 user의 max_diff를 업데이트 하는 로직이 들어가야 함.
-                                userService.updateMaxDifficulty(player.getUserId(), roomStatus.getDifficulty());
-                                player.setWinLose("WIN");
+                    player.setCalorie(player.getCalorie() + player.getAction().getCalorie());
+                }
+            } else {
+                for (Player player : roomStatus.getPlayers().values()) {
+                    int acc = player.getAccuracy();
+                    List<Monster> monster = roomStatus.getMonster();
+                    Monster currentMonster = monster.get(face);
+
+                    if (acc < 5) {
+                        player.setSuccess("FALSE");
+                        if ("DEFENSE".equals(player.getType())) {
+                            player.setHp(player.getHp() - currentMonster.getDamage() * 10);
+                            if (player.getHp() <= 0) {
+                                player.setHp(0);
+                                player.setWinLose("LOSE");
                                 endGame(roomId);
                             }
-                            else roomStatus.setFace(face + 1);
+                        } else {
+                            player.setDamage(0);
+                        }
+                    } else {
+                        player.setSuccess("TRUE");
+                        if (!"DEFENSE".equals(player.getType())) {
+                            player.setDamage((player.getAccSum() / player.getAccCount()) * 15);
+                            currentMonster.setHp(currentMonster.getHp() - player.getDamage());
+
+                            if (currentMonster.getHp() <= 0) {
+                                currentMonster.setHp(0);
+                                if (face == 2) {
+                                    // 여기엔 user의 max_diff를 업데이트 하는 로직이 들어가야 함.
+                                    userService.updateMaxDifficulty(player.getUserId(), roomStatus.getDifficulty());
+                                    player.setWinLose("WIN");
+                                    endGame(roomId);
+                                }
+                                else roomStatus.setFace(face + 1);
+                            }
                         }
                     }
-                }
 
-                player.setCalorie(player.getCalorie() + player.getAction().getCalorie());
+                    player.setCalorie(player.getCalorie() + player.getAction().getCalorie());
+                }
             }
         }
         else if ("MULTI".equals(roomStatus.getType())) {
