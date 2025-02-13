@@ -2,17 +2,17 @@ import axios from "axios";
 import store from "../../app/store";
 import { updateToken } from "../../features/auth/authSlice";
 
-// ✅ 백엔드 API 기본 URL (직접 설정)
-const API_BASE_URL = "http://localhost:8080/api";
-
 // ✅ Axios 인스턴스 생성
+const API_BASE_URL = import.meta.env.PROD
+  ? 'https://i12e202.p.ssafy.io/api'
+  : 'http://localhost:8080/api';
+
 const api = axios.create({
   baseURL: API_BASE_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
-  withCredentials: true, // ✅ 쿠키 데이터 전달 설정
+  headers: { 'Content-Type': 'application/json' },
+  withCredentials: true,
 });
+
 
 // 요청 인터셉터: 요청 전에 토큰을 헤더에 추가
 api.interceptors.request.use(
