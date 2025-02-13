@@ -130,8 +130,15 @@ public class GameService {
             room.setStatus("RESULT");
             rooms.remove(roomId);
             System.out.println("유저가 존재하지 않는 방이므로 방 삭제!");
+            // 방이 삭제 되었음으로 방 재조회 결과 반환
+            selectRoomList(room.getType());
+        } else {
+            Map<String, Object> response = new HashMap<>();
+            response.put("status", room);
+            simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
         }
 
+        
         System.out.println("삭제 후 rooms: " + rooms);
     }
 
@@ -170,7 +177,7 @@ public class GameService {
     }
 
     // 타입을 입력받아 해당 타입에 맞는 방 리스트 조회
-    public List<RoomStatus> selectRoomList(String type) {
+    public void selectRoomList(String type) {
         List<RoomStatus> roomList = new ArrayList<>();
 
         for(RoomStatus room: rooms.values()) {
@@ -179,7 +186,11 @@ public class GameService {
             }
         }
 
-        return roomList;
+        Map<String, Object> response = new HashMap<>();
+        response.put("list", roomList);
+
+        System.out.println("조회된 방 리스트: " + roomList);
+        simpMessagingTemplate.convertAndSend("/topic/list", response);
     }
     
     // 방에 참가하기

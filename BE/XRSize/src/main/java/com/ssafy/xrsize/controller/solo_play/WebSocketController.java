@@ -109,14 +109,16 @@ public class WebSocketController {
         gameService.joinRoom(roomId, player);
 
         // 방에 참가 한 후
-        Map<String, Object> response = new HashMap<>();
+        Map<String, Object> statResponse = new HashMap<>();
         // 참가자 등 최소한의 정보를 가진 roomStatus 업데이트
         RoomStatus room = gameService.findRoom(roomId);
-        response.put("status", room);
+        statResponse.put("status", room);
         System.out.println("참가 후 방 정보: " + room);
         // 클라이언트로 메시지 전송
-        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
-
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", statResponse);
+        // 방 생성 후 리스트 반환
+        gameService.selectRoomList(type);
+        
         return ResponseEntity.ok(roomId + " generate success");
     }
 
@@ -125,12 +127,7 @@ public class WebSocketController {
     public void selectRooms(Map<String, Object> request) {
         String type = (String) request.get("type");
 
-        List<RoomStatus> roomList = gameService.selectRoomList(type);
-        Map<String, Object> response = new HashMap<>();
-        response.put("list", roomList);
-
-        System.out.println("조회된 방 리스트: " + roomList);
-        simpMessagingTemplate.convertAndSend("/topic/list", response);
+        gameService.selectRoomList(type);
     }
 
     // 특정 게임 방에 참가
@@ -150,6 +147,18 @@ public class WebSocketController {
         // 방에 참가 한 후
         Map<String, Object> response = new HashMap<>();
         // 참가자 등 최소한의 정보를 가진 roomStatus 업데이트
+        RoomStatus room = gameService.findRoom(roomId);
+        response.put("status", room);
+        // 클라이언트로 메시지 전송
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+    }
+
+    // 그냥 방 스탯 단순 조회
+    @MessageMapping("/game/status")
+    public void sendFirstStatus(Map<String, Object> request) {
+        String roomId = (String) request.get("roomid");
+
+        Map<String, Object> response = new HashMap<>();
         RoomStatus room = gameService.findRoom(roomId);
         response.put("status", room);
         // 클라이언트로 메시지 전송
