@@ -1,7 +1,8 @@
 .multiplay-page {
   min-height: 100vh;
-  position: relative;
-  padding: 20px;
+  position: relative;  
+  display: flex;
+  
 }
 
 .multiplay-page::before {
@@ -31,6 +32,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+  height: 600px;  /* character-panel과 동일한 높이 */
 }
 
 /* 기존 스타일 */
@@ -38,9 +40,10 @@
   background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(8px);
   border-radius: 12px;
-  padding: 20px;
-  width: 220px;
+  padding: 30px;
+  width: 250px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+  height: 600px;  /* 고정 높이 */
 }
 
 .character-image {
@@ -99,33 +102,39 @@
 }
 
 /* 방 목록을 감싸는 새로운 div */
-.room-list {
-  flex: 1;
-  min-height: 400px; /* 5개의 방 목록에 맞는 높이 */
-}
-
-
 .room-list-container {
+  flex: 1;
   background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
   border-radius: 8px;
-  padding: 20px;
+  padding: 20px 20px 0 20px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
-  width: 100%;
-  min-height: 520px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  height: 480px;
+}
+
+.room-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow-y: auto;  /* 리스트가 많을 경우 스크롤 */
 }
 
 .room-list-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  display: grid;
+  grid-template-columns: 0.8fr 2fr 0.8fr 1.5fr 0.8fr;
   padding: 15px;
+  background: #000;
+  color: white;
   border-radius: 8px;
-  margin-bottom: 10px;
-  background: #000;  /* 각 아이템 배경색 */
-  color: white;      /* 텍스트 색상 */
+  align-items: center;
+  height: 60px;
+  margin-bottom: 20px;
+}
+
+.room-list-item:last-child {
+  margin-bottom: 0;
 }
 
 .room-title {
@@ -181,7 +190,12 @@
   align-items: center;
   gap: 20px;
   padding: 10px;
-  margin-top: auto;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  position: absolute;  /* 절대 위치로 변경 */
+  bottom: 0;          /* 컨테이너 맨 아래에 위치 */
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.9);  /* 배경색 추가 */
 }
 
 .page-button {
@@ -349,3 +363,47 @@
   font-weight: bold;
   color: #333;
 }
+
+.content-wrapper {
+  display: flex;
+  gap: 20px;
+  width: 95%;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 100px;  /* 위치를 아래로 내리기 위해 margin-top 추가 */
+}
+
+.room-buttons {
+  display: flex;
+  justify-content: space-between;
+  width: 80%;
+  margin: 0 auto;
+  height: 50px;
+}
+
+.room-button {
+  flex: 1;
+  padding: 0px 20px;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.room-button img {
+  width: 48px;           /* 이미지 크기 증가: 32px -> 48px */
+  height: 48px;
+}
+
+.room-button span {
+  flex: 1;
+  text-align: left;
+  color: white;
+  font-size: 1.5rem;     /* 글자 크기 증가: 1.2rem -> 1.5rem */
+}
+
+

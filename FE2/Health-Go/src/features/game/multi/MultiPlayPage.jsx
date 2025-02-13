@@ -15,6 +15,11 @@ import man3 from '../../../assets/images/character/man3.png';
 import woman1 from '../../../assets/images/character/woman1.png';
 import woman2 from '../../../assets/images/character/woman2.png';
 import woman3 from '../../../assets/images/character/woman3.png';
+import roomButton1 from '../../../assets/images/multi-room/room-button1.png';
+import roomButton2 from '../../../assets/images/multi-room/room-button2.png';
+import roomButton3 from '../../../assets/images/multi-room/room-button3.png';
+import leftCursor from '../../../assets/images/multi-room/left-cursor.png';
+import rightCursor from '../../../assets/images/multi-room/right-cursor.png';
 
 const MultiPlayPage = () => {
   const [rooms, setRooms] = useState([]);
@@ -140,34 +145,130 @@ const MultiPlayPage = () => {
     currentPage * roomsPerPage
   );
 
+  // 빠른 입장 함수
+  const handleQuickJoin = async () => {
+    if (!stompClient) return console.log('WebSocket not connected');
+
+    try {
+      // 대기 중인 방 중 첫 번째 방에 입장
+      const availableRoom = rooms.find(room => 
+        room.status === 'WAIT' && 
+        Object.keys(room.players || {}).length < 2
+      );
+
+      if (availableRoom) {
+        await joinRoom(availableRoom.roomId);
+      } else {
+        alert('입장 가능한 방이 없습니다. 새로운 방을 만들어주세요.');
+      }
+    } catch (error) {
+      console.error('Error quick joining room:', error);
+    }
+  };
+
+  // 방 입장 함수
+  const handleRoomEnter = () => {
+    // 선택한 방이 있을 경우에만 입장 처리
+    if (selectedRoom) {
+      joinRoom(selectedRoom.roomId);
+    } else {
+      alert('입장할 방을 선택해주세요.');
+    }
+  };
+
   if (loading) return <div className="multiplay-page">로딩 중...</div>;
 
   return (
     <div className="multiplay-page">
       <BackButton onClick={() => navigate(-1)} />
-
-      <div className="character-panel">
-        <div className="character-image">
-          <img src={characterImage} alt="Character" />
-        </div>
-        <div className="character-info">
-          <div className="grade-info">
-            <span className="grade">G3</span>
-            <span className="nickname">{user?.nickname}</span>
+      
+      <div className="content-wrapper">
+        <div className="character-panel">
+          <div className="character-image">
+            <img src={characterImage} alt="Character" />
           </div>
-          <div className="stats">
-            <p>전적: {user?.multiWin}승 {user?.multiLose}패</p>
-            <p>평균 정확도: {user?.avgAccuracy}%</p>
+          <div className="character-info">
+            <div className="grade-info">
+              <span className="grade">G3</span>
+              <span className="nickname">{user?.nickname}</span>
+            </div>
+            <div className="stats">
+              <p>전적: {user?.multiWin}승 {user?.multiLose}패</p>
+              <p>평균 정확도: {user?.avgAccuracy}%</p>
+            </div>
+          </div>
+        </div>
+        <div className="right-content">
+          <div className="room-buttons">
+            <div className="room-button" onClick={handleQuickJoin}>
+              <img src={roomButton1} alt="quick join" />
+              <span>빠른입장</span>
+            </div>
+            <div className="room-button" onClick={() => setShowCreateModal(true)}>
+              <img src={roomButton2} alt="create room" />
+              <span>방만들기</span>
+            </div>
+            <div className="room-button" onClick={handleRoomEnter}>
+              <img src={roomButton3} alt="enter room" />
+              <span>방 입장</span>
+            </div>
+          </div>
+
+          <div className="room-list-container">
+            {currentRooms.map((room) => (
+              <div key={room.roomId} className="room-list-item">
+                <div>{room.roomId.slice(0, 8)}...</div>
+                <div>{room.title || '제목 없음'}</div>
+                <div>{room.status === 'WAIT' ? '대기중' : '게임중'}</div>
+                <div className="room-players">
+                  {Object.keys(room.players || {}).map(nickname => (
+                    <span key={nickname} className="player-nickname">
+                      {nickname}
+                      {room.players[nickname].grant === 'MANAGER' && ' (방장)'}
+                    </span>
+                  ))}
+                  <span className="player-count">
+                    ({Object.keys(room.players || {}).length}/2)
+                  </span>
+                </div>
+                <div>
+                  {room.status !== 'WAIT' || Object.keys(room.players || {}).length >= 2 ? (
+                    <button className="join-button" disabled>입장불가</button>
+                  ) : (
+                    <button className="join-button" onClick={() => joinRoom(room.roomId)}>
+                      참가하기
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+
+            <div className="pagination">
+              <img 
+                src={leftCursor} 
+                alt="previous"
+                className="cursor-button"
+                onClick={() => handlePageChange('prev')} 
+                style={{ opacity: currentPage === 1 ? 0.5 : 1, cursor: 'pointer' }}
+              />
+              <span className="page-info">
+                {currentPage} / {Math.ceil(rooms.length / roomsPerPage)}
+              </span>
+              <img 
+                src={rightCursor} 
+                alt="next"
+                className="cursor-button"
+                onClick={() => handlePageChange('next')} 
+                style={{ 
+                  opacity: currentPage >= Math.ceil(rooms.length / roomsPerPage) ? 0.5 : 1,
+                  cursor: 'pointer'
+                }}
+              />
+            </div>
           </div>
         </div>
       </div>
 
-      {/* 방 만들기 버튼 */}
-      <button className="create-room-button" onClick={() => setShowCreateModal(true)}>
-        방 만들기
-      </button>
-
-      {/* 방 생성 모달 */}
       {showCreateModal && (
         <div className="modal-overlay">
           <div className="modal-content">
@@ -189,56 +290,6 @@ const MultiPlayPage = () => {
           </div>
         </div>
       )}
-
-      {/* 방 목록 */}
-      <div className="room-list-container">
-        <div className="room-list-header">
-          <div>방 번호</div>
-          <div>방 제목</div>
-          <div>상태</div>
-          <div>참가자</div>
-          <div>참가</div>
-        </div>
-
-        {currentRooms.map((room) => (
-          <div key={room.roomId} className="room-list-item">
-            <div>{room.roomId.slice(0, 8)}...</div>
-            <div>{room.title || '제목 없음'}</div>
-            <div>{room.status === 'WAIT' ? '대기중' : '게임중'}</div>
-            <div className="room-players">
-              {Object.keys(room.players || {}).map(nickname => (
-                <span key={nickname} className="player-nickname">
-                  {nickname}
-                  {room.players[nickname].grant === 'MANAGER' && ' (방장)'}
-                </span>
-              ))}
-              <span className="player-count">
-                ({Object.keys(room.players || {}).length}/2)
-              </span>
-            </div>
-            <div>
-              {room.status !== 'WAIT' || Object.keys(room.players || {}).length >= 2 ? (
-                <button className="join-button" disabled>입장불가</button>
-              ) : (
-                <button className="join-button" onClick={() => joinRoom(room.roomId)}>
-                  참가하기
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
-
-        {/* 페이지 네비게이션 */}
-        <div className="pagination">
-          <button className="page-button" onClick={() => handlePageChange('prev')} disabled={currentPage === 1}>
-            이전
-          </button>
-          <span className="page-info">{currentPage} / {Math.ceil(rooms.length / roomsPerPage)}</span>
-          <button className="page-button" onClick={() => handlePageChange('next')} disabled={currentPage >= Math.ceil(rooms.length / roomsPerPage)}>
-            다음
-          </button>
-        </div>
-      </div>
     </div>
   )
 }
