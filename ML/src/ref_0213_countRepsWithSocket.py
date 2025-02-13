@@ -1,3 +1,7 @@
+# GIF 를 통한 운동 개수 카운트 체크 할 코드드
+# gif 경로 : gif_path 부분 수정
+# 명령어 : cd/ml/src 후 uvicorn ref_0213_countRepsWithSocket:app --host 0.0.0.0 --port 8000 --reload
+# 동시에 프론트 : cd fe/exercise-analysis 이동 후 npm i, npm run dev
 import os
 import cv2
 import mediapipe as mp
@@ -278,7 +282,7 @@ async def websocket_endpoint(websocket: WebSocket):
     analyzer = ExercisePhaseAnalyzer(exercise_type="SQUAT")
     
     # GIF 파일 경로 (로컬 경로)
-    gif_path = r"C:\Users\gmltj\Desktop\S12P11E202\ML\data\gifs\refactored\squat_10.gif"
+    gif_path = r"C:\Users\SSAFY\Desktop\e202\ML\data\gifs\refactored\squat_10.gif"
     # 웹캠 대신 GifCapture 객체를 생성하여 사용합니다.
     cap = GifCapture(gif_path)
 
