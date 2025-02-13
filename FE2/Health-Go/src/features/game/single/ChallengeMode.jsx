@@ -174,20 +174,20 @@ const ChallengeMode = () => {
   };
 
   return (
-    <div className="ChallengeMode">
-      <div className="top-bar">
-        <div className="timer">남은 시간: {timeLeft}초</div>
-        <button className="back-button" onClick={() => navigate('/main')}>뒤로 가기</button>
+    <div className="challenge-container">
+      <div className="challenge-top-bar">
+        <div className="challenge-timer">남은 시간: {timeLeft}초</div>
+        <button className="challenge-back-button" onClick={() => navigate('/main')}>뒤로 가기</button>
       </div>
-      <div className="damage-display">누적 데미지: {totalDamage}</div>
+      <div className="challenge-damage-display">누적 데미지: {totalDamage}</div>
 
-      <div className="game-content">
-        <div className="player-section">
+      <div className="challenge-game-content">
+        <div className="challenge-player-section">
           {playerCharacter ? (
             <img
               src={characterImages[playerCharacter]}
               alt="Player Character"
-              className="player-character"
+              className="challenge-player-character"
               onError={(e) => {
                 console.error("Player image load error:", e);
                 console.log("Attempted image path:", playerCharacter);
@@ -198,11 +198,11 @@ const ChallengeMode = () => {
           )}
         </div>
 
-        <div className="monster-section">
+        <div className="challenge-monster-section">
           <img
             src={challengeMonster}
             alt="Challenge Monster"
-            className="monster-character"
+            className="challenge-monster-character"
             onError={(e) => {
               console.error("Monster image load error:", e);
               console.log("Attempted image path:", challengeMonster);
@@ -211,22 +211,22 @@ const ChallengeMode = () => {
         </div>
       </div>
 
-      <div className="exercise-panel">
-        <div className="webcam-container">
+      <div className="challenge-exercise-panel">
+        <div className="challenge-webcam-container">
           {exerciseFrame ? (
-            <img src={exerciseFrame} alt="Exercise Analysis" className="webcam-view" />
+            <img src={exerciseFrame} alt="Exercise Analysis" className="challenge-webcam-view" />
           ) : (
             <p>웹캠 데이터를 가져오는 중...</p>
           )}
         </div>
-        <div className="exercise-info">
+        <div className="challenge-exercise-info">
           <div>운동 횟수: {squatCount}회</div>
           <div>운동 정확도: {accuracy}%</div>
         </div>
       </div>
 
       {!isGameStarted && (
-        <button className="start-button" onClick={onGameStart}>게임 시작</button>
+        <button className="challenge-start-button" onClick={onGameStart}>게임 시작</button>
       )}
     </div>
   );
