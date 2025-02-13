@@ -62,15 +62,17 @@ h3 {
   justify-content: space-between;
   align-items: center;
   height: 100vh;
-  background-color: black;
-  padding: 2vh 2vw;  /* px -> vh, vw */
+  width: 100%;
+  background: url("../../../assets/backgrounds/battlebackground.png") no-repeat center center;
+  background-size: cover;
+  padding: 40px 20px;
 }
 
 .multiplay-vs-display {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  width: 90%;  /* 전체 화면의 90% */
+  width: 100%;
   max-width: 1200px;
   flex: 1;
 }
@@ -80,43 +82,43 @@ h3 {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 2vh 2vw;  /* px -> vh, vw */
-  width: 25vw;  /* px -> vw */
+  padding: 20px;
+  width: 270px;  /* participant 크기에 맞춤 */
 }
 
 .multiplay-player-section.manager {
-  width: 25vw;
+  width: 270px;  /* participant와 동일한 크기 */
 }
 
 .multiplay-player-section.participant {
-  width: 25vw;
+  width: 270px;
 }
 
 .multiplay-vs-image {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin: 0 2vw;  /* px -> vw */
+  margin: 0 20px;
 }
 
 .multiplay-vs-image img {
-  width: 8vw;  /* px -> vw */
+  width: 120px;
   height: auto;
 }
 
 .multiplay-player-card {
   background: white;
-  border-radius: 1rem;  /* px -> rem */
-  padding: 1rem;  /* px -> rem */
-  width: 25vw;  /* px -> vw */
+  border-radius: 15px;
+  padding: 10px;
+  width: 270px;
   text-align: center;
-  box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);  /* px -> rem */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 .multiplay-player-card img {
-  width: 80%;  /* 카드 너비의 80% */
+  width: 180px;
   height: auto;
-  margin-bottom: 1rem;  /* px -> rem */
+  margin-bottom: 15px;
 }
 
 .multiplay-player-info {
@@ -124,40 +126,36 @@ h3 {
 }
 
 .multiplay-nickname {
-  font-size: 1.5rem;  /* px -> rem */
+  font-size: 24px;
   font-weight: bold;
-  margin-bottom: 0.625rem;  /* px -> rem */
+  margin-bottom: 10px;
 }
 
 .multiplay-stats,
 .multiplay-accuracy {
-  font-size: 1.125rem;  /* px -> rem */
-  margin: 0.313rem 0;  /* px -> rem */
+  font-size: 18px;
+  margin: 5px 0;
 }
 
 .multiplay-button-container {
   display: flex;
-  gap: 1.25rem;  /* px -> rem */
-  width: 100%;
   justify-content: center;
-  padding: 1.25rem;  /* px -> rem */
+  align-items: center;
+  width: 100%;
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  bottom: 5vh;  /* 화면 하단에서 5% 위치 */
 }
 
 .multiplay-exit-button,
 .multiplay-ready-button {
-  padding: 0.75rem 1.5rem;  /* px -> rem */
-  font-size: 1rem;  /* px -> rem */
+  padding: 0.3vh 0.9vw;
+  font-size: 0.8vh;
   border: none;
-  border-radius: 0.25rem;  /* px -> rem */
+  border-radius: 0.3vh;
   cursor: pointer;
   font-weight: bold;
-  width: 7vw;  /* px -> vw */
-  height: 3vh;  /* px -> vh */
+  width: 5vw;
+  height: 3vh;
 }
 
 .multiplay-exit-button {
@@ -166,8 +164,26 @@ h3 {
 }
 
 .multiplay-ready-button {
-  background-color: #28a745;
-  color: white;
+  width: 20vw;          /* 화면 너비의 25% */
+  height: 8vh;          /* 화면 높이의 8% */
+  font-size: 3vh;       /* 화면 높이의 3% */
+  border: none;
+  border-radius: 2vh;   /* 화면 높이의 2% */
+  background-color: #FFD700;
+  color: black;
+  cursor: pointer;
+  font-weight: bold;
+  font-family: "BinggraeBold";
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.2s;
+  box-shadow: 0 0.5vh 1vh rgba(0, 0, 0, 0.2);  /* 그림자 효과 */
+}
+
+.multiplay-ready-button:hover {
+  background-color: #FFC000;
+  transform: scale(1.05);
 }
 
 .multiplay-loading {
@@ -177,4 +193,46 @@ h3 {
   height: 100vh;
   font-size: 24px;
   color: white;
+}
+
+.close-button {
+  position: fixed;
+  top: 2vw;
+  right: 2vw;
+  width: 2rem;
+  height: 2rem;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.close-button::before,
+.close-button::after {
+  content: '';
+  position: absolute;
+  width: 2rem;
+  height: 0.2rem;
+  background-color: white;
+  border-radius: 0.1rem;
+}
+
+.close-button::before {
+  transform: rotate(45deg);
+}
+
+.close-button::after {
+  transform: rotate(-45deg);
+}
+
+.close-button:hover::before,
+.close-button:hover::after {
+  background-color: #ff4444;  /* 호버 시 빨간색으로 변경 */
+  transition: background-color 0.2s;
+}
+
+/* 기존 exit 버튼 관련 스타일 제거 */
+.multiplay-exit-button {
+  display: none;
 }

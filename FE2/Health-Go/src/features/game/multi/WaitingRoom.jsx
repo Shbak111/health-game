@@ -79,6 +79,10 @@ const WaitingRoom = () => {
 
   return (
     <div className="multiplay-waiting-room-container">
+      <div 
+        className="close-button" 
+        onClick={onExit}
+      />
       <div className="multiplay-vs-display">
         <div className="multiplay-player-section manager">
           {managerPlayers.map((player, index) => (
