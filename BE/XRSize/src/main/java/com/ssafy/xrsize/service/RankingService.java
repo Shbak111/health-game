@@ -2,6 +2,9 @@ package com.ssafy.xrsize.service;
 
 import com.ssafy.xrsize.dto.DamageRankingDTO;
 import com.ssafy.xrsize.dto.UserRankingDTO;
+import com.ssafy.xrsize.entity.User;
+import com.ssafy.xrsize.exception.XRSizeCustomException;
+import com.ssafy.xrsize.exception.XRSizeErrorCode;
 import com.ssafy.xrsize.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -10,6 +13,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -72,5 +77,23 @@ public class RankingService {
         }
 
         return rankingList;
+    }
+
+    public Map<String, Integer> getMyRanking(String loginId) {
+        Map<String, Integer> rankings = new HashMap<>();
+        
+        // loginId로 user 조회
+        User user = userRepository.findByLoginId(loginId)
+            .orElseThrow(() -> new XRSizeCustomException(XRSizeErrorCode.USER_NOT_FOUND));
+        
+        // 멀티 승리 랭킹 조회
+        Integer multiWinRank = userRepository.findMultiWinRankByUserId(user.getId());
+        // 데미지 랭킹 조회
+        Integer damageRank = userRepository.findDamageRankByUserId(user.getId());
+        
+        rankings.put("multiWinRank", multiWinRank);
+        rankings.put("damageRank", damageRank);
+        
+        return rankings;
     }
 }

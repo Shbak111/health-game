@@ -3,13 +3,16 @@ package com.ssafy.xrsize.controller;
 import com.ssafy.xrsize.dto.DamageRankingDTO;
 import com.ssafy.xrsize.dto.UserRankingDTO;
 import com.ssafy.xrsize.service.RankingService;
+import com.ssafy.xrsize.service.user.UserDetailsImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ranking")
@@ -28,6 +31,14 @@ public class RankingController {
     @GetMapping("/damage")
     public ResponseEntity<List<DamageRankingDTO>> getDamageRanking() {
         return ResponseEntity.ok(rankingService.getDamageRanking());
+    }
+
+    // ✅ 로그인한 사용자의 랭킹 조회 API
+    @GetMapping("/my-rank")
+    public ResponseEntity<Map<String, Integer>> getMyRanking(
+        @AuthenticationPrincipal UserDetailsImpl userDetails
+    ) {
+        return ResponseEntity.ok(rankingService.getMyRanking(userDetails.getUsername()));
     }
 }
 

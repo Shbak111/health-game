@@ -84,3 +84,24 @@ body {
     right: 10px;
   }
 }
+
+/* 음악 재생 컨트롤 */
+.music-control {
+  position: absolute;
+  left: 2%;
+  top: 2%;
+  z-index: 1000;
+}
+
+.music-icon {
+  width: 3vw;
+  height: auto;
+  max-width: 50px;
+  min-width: 30px;
+  cursor: pointer;
+  transition: transform 0.2s ease-in-out;
+}
+
+.music-icon:hover {
+  transform: scale(1.1);
+}
