@@ -180,7 +180,7 @@ public class GameService {
                 RoomStatus.builder()
                         .roomId(id)
                         .title(title)
-                        .actionTime(5)
+                        .actionTime(30)
                         .status("WAIT")
                         .type(type)
                         .difficulty(difficulty)
@@ -214,6 +214,7 @@ public class GameService {
         player.setStatus("UNREADY");
 
         room.getPlayers().put(player.getNickname(), player);
+        setFirstType(roomId);
 
         System.out.println(roomId + " 방에 유저 참가: " + player);
     }
@@ -240,7 +241,7 @@ public class GameService {
     }
 
     // 게임 시작 전 초기 세팅
-    public void SetFirstType(String roomId) {
+    public void setFirstType(String roomId) {
         RoomStatus room = findRoom(roomId);
         Map<String, Player> players = room.getPlayers();
         List<Monster> monsters = room.getMonster();
@@ -253,6 +254,7 @@ public class GameService {
             player.setAccCount(0);
             player.setWinLose(null);
             player.setCalorie(0);
+            player.setCount(0);
         }
         // 스테이지 모드의 경우
         // 난이도에 따른 몬스터 생성 
@@ -261,10 +263,9 @@ public class GameService {
             if (room.getDifficulty() == 4) {
                 monsters.add(monsterService.generateMonster(10));
                 for (Player player : players.values()) {
-                    player.setStatus("INGAME");
                     player.setHp(1000);
                     player.setType("ATTACK");
-                    this.setRandomAction(player);
+                    setRandomAction(player);
                 }
             } else {
                 int baseId = (room.getDifficulty() - 1) * 3 + 1;
@@ -273,7 +274,6 @@ public class GameService {
                 }
                 // 일반 모드에서는 공수교대를 설정
                 for (Player player : players.values()) {
-                    player.setStatus("INGAME");
                     player.setHp(1000);
                     player.setType("MANAGER".equals(player.getGrant()) ? "ATTACK" : "DEFENSE");
                     setRandomAction(player);
@@ -281,19 +281,20 @@ public class GameService {
             }
         // 방 타입이 MULTI인 경우
         } else if ("MULTI".equals(room.getType())) {
-            // 게임을 시작하고자 하는데, 방의 참가자가 다 차지 않은 경우 게임 실행 불가.
-            if(players.size() < 2) throw new XRSizeCustomException(XRSizeErrorCode.NOT_FULL);
-
             // 일반 모드에서는 공수교대를 설정
             for (Player player : players.values()) {
-                player.setStatus("INGAME");
-                player.setHp(100);
+                player.setHp(1000);
                 player.setType("MANAGER".equals(player.getGrant()) ? "ATTACK" : "DEFENSE");
                 setRandomAction(player);
             }
         }
+    }
 
-        // 방 인게임 설정
+    public void changePlayerAndRoomToIngame(String roomId) {
+        RoomStatus room = findRoom(roomId);
+        for (Player player : players.values()) {
+            player.setStatus("INGAME");
+        }
         room.setStatus("INGAME");
     }
 
@@ -341,27 +342,36 @@ public class GameService {
         if("STAGE".equals(roomStatus.getType())) {
             // 챌린지 모드 (difficulty == 4)일 때의 데미지 계산
             if (roomStatus.getDifficulty() == 4) {
-                int currentCombo = 0; // 콤보를 위한 지역변수
-
                 for (Player player : roomStatus.getPlayers().values()) {
                     int acc = player.getAccuracy();
+                    ActionEntity action = player.getAction();
+                    int requiredCount = action.getNormalCount();
+
                     List<Monster> monster = roomStatus.getMonster();
                     Monster currentMonster = monster.get(0);
 
-                    if (acc < 5) {
+                    if (acc < 5 || player.getCount() < requiredCount) {
                         player.setSuccess("FALSE");
-                        currentCombo = 0; // 실패 시 콤보 초기화
+                        player.setCombo(0); // 실패 시 콤보 초기화
                         player.setDamage(0);
                     } else {
                         player.setSuccess("TRUE");
-                        currentCombo++; // 성공 시 콤보 증가
+                        player.setCombo(player.getCombo() + 1); // 성공 시 콤보 증가
                         
-                        // 콤보에 따른 데미지 계산
+                        // 콤보에 따른 데미지 계산 (콤보당 20% 추가 데미지)
                         double baseDamage = (player.getAccSum() / player.getAccCount()) * 15;
-                        double comboDamage = baseDamage * Math.max(1, currentCombo);
+                        double comboMultiplier = 1 + (player.getCombo() ); // 콤보당 100% 추가
+                        double finalDamage = baseDamage * comboMultiplier;
                         
-                        player.setDamage((int) comboDamage);
+                        player.setDamage((int) finalDamage);
                         currentMonster.setHp(currentMonster.getHp() - player.getDamage());
+
+                        // 몬스터 처치 시 승리 처리
+                        if (currentMonster.getHp() <= 0) {
+                            currentMonster.setHp(0);
+                            player.setWinLose("WIN");
+                            endGame(roomId);
+                        }
                     }
 
                     player.setCalorie(player.getCalorie() + player.getAction().getCalorie());
@@ -369,10 +379,29 @@ public class GameService {
             } else {
                 for (Player player : roomStatus.getPlayers().values()) {
                     int acc = player.getAccuracy();
+                    ActionEntity action = player.getAction();
+                    int requiredCount;
+                    
+                    // 난이도별 필요 운동 횟수 설정
+                    switch(roomStatus.getDifficulty()) {
+                        case 1: // EASY
+                            requiredCount = action.getEasyCount();
+                            break;
+                        case 2: // NORMAL
+                            requiredCount = action.getNormalCount();
+                            break;
+                        case 3: // HARD
+                            requiredCount = action.getHardCount();
+                            break;
+                        default:
+                            requiredCount = action.getNormalCount();
+                    }
+
                     List<Monster> monster = roomStatus.getMonster();
                     Monster currentMonster = monster.get(face);
 
-                    if (acc < 5) {
+                    // 정확도가 5% 이상이고 필요한 운동 횟수를 달성했는지 확인
+                    if (acc < 5 || player.getCount() < requiredCount) {
                         player.setSuccess("FALSE");
                         if ("DEFENSE".equals(player.getType())) {
                             player.setHp(player.getHp() - currentMonster.getDamage() * 10);
@@ -467,13 +496,39 @@ public class GameService {
     public void increaseTurn(String roomId) {
         RoomStatus room = findRoom(roomId);
         room.setTurn(room.getTurn() + 1);
-        
+
         // 한계 턴 수인 10턴을 넘어가면 게임 종료
         // 챌린지에서는 턴 수 제한이 필요없어서 제외(민우)
-        if(room.getDifficulty() != 4 && room.getTurn() > 6) {
-            for(Player player : room.getPlayers().values()) {
-                player.setWinLose("LOSE");
+        if (room.getDifficulty() != 4 && room.getTurn() > 6) {
+            if ("MULTI".equals(room.getType())) {
+                Player winner = null;
+                int maxHp = -1;
+
+                // 가장 높은 HP를 가진 플레이어 찾기
+                for (Player player : room.getPlayers().values()) {
+                    if (player.getHp() > maxHp) {
+                        maxHp = player.getHp();
+                        winner = player;
+                    } else if (player.getHp() == maxHp && "DEFENSE".equals(player.getType())) {
+                        // 동일한 HP라면 DEFENSE 타입이 우선 승리
+                        winner = player;
+                    }
+                }
+
+                // 승자가 결정되면 나머지 플레이어는 패배 처리
+                for (Player player : room.getPlayers().values()) {
+                    if (player == winner) {
+                        player.setWinLose("WIN");
+                    } else {
+                        player.setWinLose("LOSE");
+                    }
+                }
+            } else {
+                for (Player player : room.getPlayers().values()) {
+                    player.setWinLose("LOSE");
+                }
             }
+
             endGame(roomId);
         }
     }
@@ -560,11 +615,27 @@ public class GameService {
         System.out.println("멀티 결과 저장");
         for(Player player : room.getPlayers().values()) {
             if ("WIN".equals(player.getWinLose())){
-                userService.updateWin(player.getUserId(), (float) player.getAccSum() / player.getAccCount());
+                userService.updateWin(player.getUserId(), (float) player.getAccSum() / (player.getAccCount()+1));
             } else if ("LOSE".equals(player.getWinLose())){
-                userService.updateLose(player.getUserId(), (float) player.getAccSum() / player.getAccCount());
+                userService.updateLose(player.getUserId(), (float) player.getAccSum() / (player.getAccCount()+1));
             }
         }
+    }
+
+    // 멀티 퀵매칭
+    public String quickMatch() {
+        // 전체 방이 비었으면 그냥 null 리턴
+        if(rooms.isEmpty()) {
+            return null;
+        }
+        // 방에 참가 인원이 1이고, 멀티 타입의 방인 경우에만 참가 가능
+        for(RoomStatus room : rooms.values()) {
+            if(room.getPlayers().size() != 1) continue;
+            if(!"MULTI".equals(room.getType())) continue;
+            return room.getRoomId();
+        }
+        // 그냥 끝났다는 말은 결국 방을 못찾았다는 의미이기 때문에 null 리턴
+        return null;
     }
 
 }

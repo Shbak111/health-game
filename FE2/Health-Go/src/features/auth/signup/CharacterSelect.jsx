@@ -22,7 +22,7 @@ const CharacterSelect = () => {
     "/src/assets/images/character/woman3.png",
   ];
 
-  const [selectedCharacter, setSelectedCharacter] = useState(signupData.characterImg || 0); 
+  const [selectedCharacter, setSelectedCharacter] = useState(0); 
 
   // 캐릭터 선택 (다음)
   const handleNext = () => {

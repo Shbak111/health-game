@@ -6,7 +6,7 @@ import { updateToken } from "../../features/auth/authSlice";
 const API_BASE_URL = "http://localhost:8080/api";
 
 // ✅ Axios 인스턴스 생성
-const api = axios.create({
+export const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     "Content-Type": "application/json",

@@ -1,0 +1,511 @@
+/* 기본 스타일 초기화 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  /* font-family: "BinggraeBold"; */
+}
+
+/* 커스텀 폰트 */
+@font-face {
+  font-family: "BinggraeBold";
+  src: url("../../../assets/fonts/BINGGRAEII-BOLD.TTF") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* 전체 화면 레이아웃 */
+.singlegameplay-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100vh;
+  background: url("../../../assets/backgrounds/battlebackground.png") no-repeat
+    center center;
+  background-size: cover;
+  font-family: "BinggraeBold";
+}
+
+/* 운동 가이드 모달 */
+.single-exercise-modal {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 80%; /* 기존보다 더 크게 */
+  height: 87vh;
+  background: rgba(0, 0, 0, 0.85);
+  color: white;
+  border-radius: 1rem;
+  padding: 2rem; /* 내부 패딩 증가 */
+  box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  text-align: center;
+}
+
+.single-exercise-modal h1 {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+
+.single-exercise-modal ul {
+  text-align: left;
+  padding: 0;
+}
+
+.single-exercise-modal ul li {
+  margin-left: 3%;
+  /* list-style: none; */
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+}
+
+/* 운동 예시 및 사용자 화면 */
+.single-exercise-content {
+  display: flex;
+  justify-content: space-around;
+  /* justify-content: center; */
+  width: 100%;
+  height: 45vh;
+  margin-top: 2vh;
+}
+
+.single-exercise-preview,
+.single-exercise-example {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  width: 45%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 0.8rem;
+  padding: 1rem;
+  margin: auto;
+}
+
+.single-exercise-preview-img,
+.single-exercise-example-img {
+  max-width: 100%;
+  /* width: auto; */
+  height: 90%;
+  border-radius: 0.5rem;
+}
+
+.single-exercise-preview p,
+.single-exercise-example p {
+  position: relative;
+  font-size: 1.2rem;
+  margin-top: 2%;
+}
+
+/* 게임 시작 버튼 */
+.single-game-start-button {
+  position: absolute;
+  top: 5%;
+  right: 5%;
+  margin-top: 25px;
+  padding: 1rem 2rem;
+  font-size: 1.5rem;
+  background: #ffcc00;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-family: "BinggraeBold";
+}
+
+.single-game-start-button:hover {
+  background: #ff9900;
+}
+
+.single-exercise-example-accuracy {
+  text-align: center;
+  font-size: 1.7rem;
+  margin-top: 2%;
+}
+
+/* 체력 바 */
+.single-game-status {
+  position: fixed;
+  top: 2%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 80%;
+  margin-top: 1.2rem;
+}
+
+/* ✅ HP 바 컨테이너 */
+.single-hp-bar-container {
+  width: 40%;
+  height: 1.5rem;
+  background: gray;
+  border-radius: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ✅ HP 바 기본 스타일 */
+.single-hp-bar {
+  height: 100%;
+  transition: width 0.5s ease-in-out; /* 💡 애니메이션 추가 */
+}
+
+/* ✅ 플레이어 HP */
+.single-hp-bar.player {
+  background: red;
+}
+
+/* ✅ 몬스터 HP */
+.single-hp-bar.enemy {
+  background: red;
+}
+
+/* 제한 시간 및 남은 턴 */
+.single-game-timer {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1rem;
+  font-weight: bold;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+/* 공격/방어 턴 표시 */
+.turn-indicator {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2rem;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.turn-indicator.attack {
+  color: red;
+}
+
+.turn-indicator.defense {
+  color: blue;
+}
+
+/* 배틀 장면 */
+.battle-scene {
+  position: absolute;
+  top: 17%;
+  display: flex;
+  justify-content: space-around;
+  width: 95vw;
+  height: 45vh;
+}
+
+.character-player,
+.character-enemy {
+  position: absolute;
+  width: auto;
+  height: 35vh;
+}
+
+.character-player {
+  left: 20%;
+}
+
+.character-enemy {
+  right: 20%;
+}
+
+.player {
+  transform: scaleX(-1);
+}
+
+/* 운동 패널 */
+.single-exercise-panel {
+  display: flex;
+  justify-content: space-around;
+  position: absolute;
+  bottom: 2%;
+  align-items: center;
+  background-color: black;
+  color: white;
+  width: 80%;
+  height: 45vh;
+  max-height: 500px;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.single-webcam-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 50vh;
+}
+
+.single-webcam-feed {
+  width: 100%;
+}
+
+.single-webcam-view {
+  height: 50%;
+  border-radius: 1rem;
+}
+
+.single-video-label {
+  margin-top: 0.3rem;
+  text-align: center;
+}
+
+.single-exercise-status {
+  width: 40%;
+  height: 90%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  font-size: 2rem;
+  text-align: center;
+  background-color: black;
+  margin: 1rem 0;
+  color: white;
+}
+
+.single-exercise-stat-p {
+  margin: 1rem 0;
+  color: white;
+}
+
+.single-exercise-stat-span {
+  font-weight: bold;
+  color: white;
+}
+
+.single-exercise-status-container {
+  width: 100%;
+}
+
+.single-exercise-status-div {
+  width: 100%;
+}
+
+/* ✅ 카운트다운 화면 */
+.countdown-overlay {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.8);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3000;
+}
+
+.countdown-number {
+  font-size: 8rem;
+  font-weight: bold;
+  color: white;
+  text-shadow: 4px 4px 10px rgba(255, 255, 255, 0.7);
+  transition: transform 0.5s ease-in-out;
+}
+
+/* ✅ Game Start 애니메이션 */
+.game-start-text {
+  font-size: 6rem;
+  color: #ffcc00;
+  animation: fadeInOut 1s ease-in-out;
+}
+
+/* ✅ 페이드 인/아웃 애니메이션 */
+@keyframes fadeInOut {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+.user-attack-img,
+.monster-attack-img {
+  position: absolute;
+  width: auto;
+  max-width: 20vw;
+  height: 18vh;
+  top: 15%;
+}
+
+.user-attack-img {
+  margin: auto;
+  animation: user-attack-move 0.8s linear forwards;
+}
+
+@keyframes user-attack-move {
+  0% {
+    left: 30%;
+    opacity: 1;
+  }
+  100% {
+    left: 45%;
+    opacity: 1;
+  }
+}
+
+.monster-attack-img {
+  margin: auto;
+  animation: monster-attack-move 0.8s linear forwards;
+}
+
+@keyframes monster-attack-move {
+  0% {
+    left: 40%;
+    opacity: 1;
+  }
+  100% {
+    left: 35%;
+    opacity: 1;
+  }
+}
+
+/* 일시 정지 버튼 스타일 */
+.pause-button {
+  position: absolute;
+  top: 0.8rem;
+  right: 1.5rem;
+  background: none;
+  border: none;
+  font-size: 2.5rem;
+  cursor: pointer;
+  color: white;
+}
+
+/* 일시 정지 모달 스타일 */
+.pause-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.85);
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  color: white;
+  z-index: 10000000;
+}
+
+/* 일시 정지 모달 버튼 스타일 */
+.pause-modal-buttons {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.resume-button {
+  background-color: #007bff;
+  color: white;
+  padding: 0.8rem 1.5rem;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-size: 1rem;
+  font-family: "BinggraeBold";
+}
+
+.exit-button {
+  background-color: #dc3545;
+  color: white;
+  padding: 0.8rem 1.5rem;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-size: 1rem;
+  font-family: "BinggraeBold";
+}
+
+/* 유저 사망 애니메이션 */
+.user-dead {
+  animation: fade-out 1s linear forwards;
+}
+
+/* 몬스터 사망 애니메이션 */
+.monster-dead {
+  animation: fade-out 1s linear forwards;
+}
+
+@keyframes fade-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.success,
+.fail {
+  height: 38vh;
+  width: auto;
+}
+
+/* 정확도 경고 메시지 스타일 */
+.low-accuracy,
+.good-accuracy {
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-align: center;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  animation: blink 1s infinite;
+}
+
+/* 정확도가 낮을 때 경고 메시지를 강조 */
+.low-accuracy {
+  color: red;
+}
+
+.good-accuracy {
+  color: green;
+}
+
+/* 경고 메시지 깜빡이는 애니메이션 */
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.shield-img {
+  position: absolute;
+  top: 00%;
+  left: 30%;
+  width: 10%;
+  height: auto;
+}

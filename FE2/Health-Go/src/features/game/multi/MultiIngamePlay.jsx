@@ -1,15 +1,14 @@
-import "./MultiIngamePlay.css";
-import WhiteBackButton from "../../../commons/button/WhiteBackButton";
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
-import man1_attack from "../../../assets/images/man1_attack.png";
-import monster1_attack from "../../../assets/images/easy1_attack.png";
-import SingleGameResult from "./../single/SingleGameResult";
 import { getStompClient } from "../../../middleware/websocketMiddleware"; // ✅ WebSocket 가져오기
 import squatGif from "../../../assets/workout/squat_10.gif"; // ✅ GIF 파일 추가
 import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import SUCCESS from "../../../assets/images/SUCCESS.png";
+import FAIL from "../../../assets/images/FAIL.png";
+import ExerciseStatus from "../single/ExerciseStatus";
+import SingleGameResult from "../single/SingleGameResult";
 
 // ✅ 운동 가이드 데이터
 const EXERCISE_GUIDES = {
@@ -24,28 +23,43 @@ const EXERCISE_GUIDES = {
   },
 };
 
-const MultiIngamePlay = () => {
+const MultiInGamePlay = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const roomId = location.state?.roomId || null; // ✅ `stageMode.jsx`에서 전달된 roomId
-  const nickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기 // ✅ 현재 플레이어 닉네임 (임시 값)
+  const roomId = location.state?.roomId || null;
+  const user = useSelector((state) => state.auth.user);
+  const mynickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기 // ✅ 현재 플레이어 닉네임 (임시 값)
 
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 가져오기
   const stompClient = getStompClient(); // ✅ Redux에서 WebSocket 클라이언트 가져오기
 
+  const [player, setPlayer] = useState(false);
+  const [enemy, setEnemy] = useState(false);
+
+  const [enemyNickname, setEnemyNickname] = useState(null);
+
+  const [playerHP, setPlayerHP] = useState(null); // 플레이어 체력
+  const [enemyHP, setEnemyHP] = useState(null); // 상대 플레이어 체력
+  const [maxPlayerHP, setMaxPlayerHP] = useState(1000); // 플레이어의 최대 HP
+  const [maxEnemyHP, setMaxEnemyHP] = useState(1000); // 상대 플레이어의 최대 HP
+
+  const [playerCharacter, setPlayerCharacter] = useState(null);
+  const [enemyCharacter, setEnemyCharacter] = useState(null);
+
   // ✅ 운동 정확도 관련 상태
-  const [accuracy, setAccuracy] = useState(null); // 운동 정확도 상태
+  const [accuracy, setAccuracy] = useState(0); // 운동 정확도 상태
   const [exerciseFrame, setExerciseFrame] = useState(null); // 웹캠 분석 이미지
   const [turn, setTurn] = useState(1);
-  const [face, setFace] = useState(0); // 필요없으면 지워도 됨
-  const [turnType, setTurnType] = useState("ATTACK"); // ✅ 기본값: ATTACK
+  const [turnType, setTurnType] = useState(null);
+  const [nextExercise, setNextExercise] = useState("스쿼트");
   const [exerciseCount, setExerciseCount] = useState(0); // 수행한 운동 횟수
   const [showResult, setShowResult] = useState(false); // 결과 모달 상태
-  const [showExerciseModal, setShowExerciseModal] = useState(true); // 운동 가이드 모달 상태
   const [timeLeft, setTimeLeft] = useState(5); // ✅ 운동 제한시간 30초
+  const [timeSpend, setTimeSpend] = useState(0); // 운동 진행시간(tts 때문에 만듦)
   const accuracyIntervalRef = useRef(null); // ✅ 정확도 전송을 관리할 Ref
-  const [playerCharacter, setPlayerCharacter] = useState(null); // ✅ 플레이어 캐릭터 상태 추가
-  const [monsterCharacter, setMonsterCharacter] = useState(null); // ✅ 몬스터 캐릭터 상태 추가
+  const [playerAttack, setPlayerAttack] = useState(null); // 몬스터 공격 이미지 상태 추가
+  const [enemyAttack, setEnemyAttack] = useState(null); // 몬스터 공격 이미지 상태 추가
+  const [shield, setShield] = useState(null); // 방어 성공 이미지 추가
 
   const [avgAcc, setavgAcc] = useState(0); // ✅ 평균 정확도 상태 추가
   const [calorie, setcalorie] = useState(0); // ✅ 소모 칼로리 상태 추가
@@ -58,39 +72,26 @@ const MultiIngamePlay = () => {
   const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
   const exerciseGuide = EXERCISE_GUIDES[currentExercise];
 
-  const [playerHP, setPlayerHP] = useState(null); // 플레이어 체력
-  const [enemyHP, setEnemyHP] = useState(null); // 몬스터 체력
-  const [maxPlayerHP, setMaxPlayerHP] = useState(1000); // 플레이어의 최대 HP
-  const [maxEnemyHP, setMaxEnemyHP] = useState(null); // 몬스터의 최대 HP
-  const [currentMonsterFace, setCurrentMonsterFace] = useState(0); // 현재 몬스터 식별
-
   const [prevTurnType, setPrevTurnType] = useState("ATTACK"); // 이전 턴 타입 저장
   const [attackAnimation, setAttackAnimation] = useState(false); // 공격 애니메이션 발동
   const [defenseAnimation, setDefenseAnimation] = useState(false); // 방어 애니메이션 발동
   const [damageText, setDamageText] = useState(""); // 데미지 텍스트
   const [attackSuccess, setAttackSuccess] = useState(null); // 공격 성공 여부
   const [defenseSuccess, setDefenseSuccess] = useState(null); // 방어 성공 여부
-  const [damagePosition, setDamagePosition] = useState({ top: "30%", left: "80%" });  // 데미지 텍스트 기본 위치
+  const [damagePosition, setDamagePosition] = useState({
+    top: "30%",
+    left: "80%",
+  });
+  // 데미지 텍스트 기본 위치
   const [userDead, setUserDead] = useState(null);
-  const [monsterDead, setMonsterDead] = useState(null);
+  const [enemyDead, setEnemyDead] = useState(null);
 
   // ✅ 상태 추가
   const [playerHPBar, setPlayerHPBar] = useState("100%");
   const [enemyHPBar, setEnemyHPBar] = useState("100%");
 
-  const [showPauseModal, setShowPauseModal] = useState(false);
-
-  // ✅ 일시 정지 버튼 클릭 → 기존 요청 함수 호출 후 모달 표시
-  const handlePause = () => {
-    sendPauseRequest(); 
-    setShowPauseModal(true);
-  };
-
-  // ✅ 게임 재개 버튼 클릭 → 기존 요청 함수 호출 후 모달 닫기
-  const handleResume = () => {
-    sendResumeRequest(); 
-    setShowPauseModal(false);
-  };
+  const [success, setSuccess] = useState(false);
+  const [fail, setFail] = useState(false);
 
   // ✅ 체력 변경 시 체력 바 업데이트
   useEffect(() => {
@@ -106,23 +107,23 @@ const MultiIngamePlay = () => {
   }, [enemyHP, maxEnemyHP]);
 
   useEffect(() => {
-    console.log(`🩸 플레이어 HP 변경: ${playerHP} / ${maxPlayerHP}`);
+    console.log(`🩸 나의 HP 변경: ${playerHP} / ${maxPlayerHP}`);
   }, [playerHP]);
 
   useEffect(() => {
-    console.log(`👹 몬스터 HP 변경: ${enemyHP} / ${maxEnemyHP}`);
+    console.log(`👹 상대방 HP 변경: ${enemyHP} / ${maxEnemyHP}`);
   }, [enemyHP]);
 
   // ✅ 카운트다운 시작 함수
   const startCountdown = () => {
     console.log(`🕒 카운트다운 시작 → 현재 턴: ${turn}`);
 
-    setMonsterDead(false);
-    setShowExerciseModal(false); // ✅ 모달 즉시 닫기
+    setIsGameStarted(false); // ✅ 카운트다운 시작 전에 false로 초기화
     setShowCountdown(true);
-    setIsGameStarted(true); // ✅ 게임이 시작됨을 기록하여 중복 실행 방지
 
     let count = 3;
+
+    setCountdown(`다음 운동: ${nextExercise}`);
 
     const interval = setInterval(() => {
       setCountdown((prev) => {
@@ -133,6 +134,7 @@ const MultiIngamePlay = () => {
           setTimeout(() => {
             setShowCountdown(false);
             setCountdown(null);
+            setIsGameStarted(true); // ✅ 게임이 시작됨을 기록하여 중복 실행 방지
             onGameStart(); // ✅ 게임 시작 함수 호출
           }, 1000);
 
@@ -144,6 +146,27 @@ const MultiIngamePlay = () => {
 
     setCountdown(count); // ✅ 초기 카운트다운 값 설정
   };
+
+  // ✅ 플레이어 둘이 입장하면 `startCountdown()` 실행
+    useEffect(() => {
+      if (player && enemy) {
+        console.log("👥 두 플레이어 입장 완료! 카운트다운 시작!");
+        setTimeout(() => {
+          startCountdown();
+        }, 1000);
+      }
+    }, [player, enemy]);
+
+    // ✅ 턴이 바뀔 때마다 `startCountdown()` 실행
+    useEffect(() => {
+      if (turn > 1) {
+        console.log(`🔄 턴 변경됨 → 새로운 턴 ${turn}, 카운트다운 시작!`);
+        setTimeout(() => {
+          startCountdown();
+        }, 3000);
+      }
+    }, [turn]);
+
 
   // ✅ FastAPI WebSocket을 통해 운동 데이터 수신
   useEffect(() => {
@@ -188,17 +211,22 @@ const MultiIngamePlay = () => {
         destination: "/game/exit",
         body: JSON.stringify({
           roomid: roomId,
-          nickname: nickname,
+          nickname: mynickname,
         }),
       });
-      console.log(`🚪 플레이어 ${nickname}가 방 ${roomId}에서 퇴장`);
+      console.log(`🚪 플레이어 ${mynickname}가 방 ${roomId}에서 퇴장`);
     }
   };
 
   // ✅ 게임 WebSocket 메시지 수신
   useEffect(() => {
+    console.log('a', stompClient)
+    console.log('b', isConnected)
+    console.log('c', roomId)
     if (stompClient && isConnected && roomId) {
       console.log(`🔗 게임 WebSocket 구독 시작: /topic/${roomId}/status`);
+      setPlayer(true)
+      setEnemy(true)
 
       // ✅ 게임 종료 WebSocket 구독 추가
       const resultSubscription = stompClient.subscribe(
@@ -211,9 +239,9 @@ const MultiIngamePlay = () => {
             console.log("🏁 게임 종료 결과: ", resultData);
             stopAccuracyUpdate();
             setShowResult(true); // ✅ 결과 모달 표시
-            setavgAcc(resultData.result[0].avgAcc);
-            setcalorie(resultData.result[0].calorie);
-            setwinorlose(resultData.result[0].winLose);
+            setavgAcc(resultData.result[mynickname].avgAcc);
+            setcalorie(resultData.result[mynickname].calorie);
+            setwinorlose(resultData.result[mynickname].winLose);
           }
         }
       );
@@ -222,183 +250,205 @@ const MultiIngamePlay = () => {
         `/topic/${roomId}/status`,
         (message) => {
           const data = JSON.parse(message.body);
-          // console.log("📩 받은 메시지:", data);
+          console.log("📩 받은 메시지:", data);
+          console.log("좀ㅈ돼라ㅗ괴롬ㄹㄴ히ㅓㅏㅚㅏ;ㅓㅇㄹㄴ뮤ㅗ", data.status)
 
-          if (data.status) {
-            setTimeLeft(data.status.actionTime); // ✅ 백엔드에서 받은 제한 시간 반영
+          const players = data.status.players;
+          console.log(players)
+          
+          setEnemyNickname(
+            Object.keys(players).find((nickname) => nickname !== mynickname)
+          );
+          const myData = data.status.players?.[mynickname];
+          const enemyData = data.status.players?.[enemyNickname];
+          console.log("ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ", enemyData)
 
-            // ✅ 조건문 없이 그대로 반영
-            setTurn(data.status.turn);
-            setFace(data.status.face);
-            setExerciseCount(data.status.players?.[nickname]?.count || 0);
-            if (data.status.turn !== 1) {
-              // setTimeout(() => {
-              setTurnType(data.status.players?.[nickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반영
-              // }, 3000);
-            } else {
-              setTurnType(data.status.players?.[nickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반
-            }
-            setPlayerCharacter(
-              `http://localhost:8080${data?.status.players?.[nickname]?.standingImg}`
-            ); // ✅ 백엔드에서 받은 캐릭터 반영
-            if (currentMonsterFace !== data.status.face) {
-              setTimeout(() => {
-                setMonsterCharacter(
-                  `http://localhost:8080${
-                    data?.status.monster?.[data.status.face]?.standingImg
-                  }`
-                ); // ✅ 백엔드에서 받은 몬스터 캐릭터 반영
-              }, 3000);
-            } else {
-              setMonsterCharacter(
-                `http://localhost:8080${
-                  data?.status.monster?.[data.status.face]?.standingImg
-                }`
-              ); // ✅ 백엔드에서 받은 몬스터 캐릭터 반영
-            }
+          
 
-            if (data.status) {
-              const playerData = data.status.players?.[nickname];
-              const monsterData = data.status.monster?.[data.status.face];
-
-              if (playerData) {
-                // ✅ 첫 번째 턴이라면 maxPlayerHP를 설정
-                console.log("턴정보", data.status.turn);
-                setPlayerHP(playerData.hp);
-              }
-
-              // ✅ 몬스터 체력 업데이트 (기존 몬스터와 다를 경우에만 maxEnemyHP 업데이트)
-              if (monsterData) {
-                if (currentMonsterFace !== data.status.face) {
-                  console.log(
-                    `✅ 새로운 몬스터 등장! 초기 최대 HP: ${monsterData.hp}`
-                  );
-                  setEnemyHP(0);
-                  setEnemyHPBar("0%");
-                  console.log("지금 피상태: ", enemyHP);
-
-                  setTimeout(() => {
-                    setMaxEnemyHP(monsterData.hp);
-                    setEnemyHP(monsterData.hp);
-                    setEnemyHPBar("100%");
-                    setCurrentMonsterFace(data.status.face); // 현재 몬스터 갱신
-                  }, 3000);
-                } else {
-                  setEnemyHP(monsterData.hp);
-                }
-              }
-            }
-
-            console.log("🔄 백에서 받은 데이터: ", data.status);
+          // ✅ 첫 턴이면 MANAGER가 공격, PARTICIPANT가 방어
+          if (data.status.turn === 1) {
+            setTurnType(myData.grant === "MANAGER" ? "ATTACK" : "DEFENSE");
+          } else {
+            setTurnType(myData.type);
           }
 
-          // ✅ 턴이 바뀌면 일시정지 요청 및 모달 열기
-          if (
-            data.status.actionTime === 5 &&
-            data.status.turn !== turn &&
-            data.status.turn <= 6 &&
-            data.status.status !== "RESULT"
-          ) {
-            stopAccuracyUpdate();
-            sendPauseRequest();
-            setTimeout(() => {
-              setShowExerciseModal(true);
-            }, 3000);
+          setTimeLeft(data.status.actionTime); // ✅ 백엔드에서 받은 제한 시간 반영
+
+          // ✅ 조건문 없이 그대로 반영
+          setTimeSpend(data.status.spendTime);
+          setTurn(data.status.turn);
+
+          setExerciseCount(data.status.players?.[mynickname]?.count || 0);
+
+          setTurnType(data.status.players?.[mynickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반영
+
+          setPlayerCharacter(
+            `http://localhost:8080${data?.status.players?.[mynickname]?.standingImg}`
+          ); // ✅ 백엔드에서 받은 내 캐릭터 반영
+
+          setEnemyCharacter(
+            `http://localhost:8080${data?.status.players?.[enemyNickname]?.standingImg}`
+          ); // ✅ 백엔드에서 받은 상대방 캐릭터 반영
+
+          if (myData) {
+            // ✅ 첫 번째 턴이라면 maxPlayerHP를 설정
+            console.log("턴정보", data.status.turn);
+            setPlayerHP(myData.hp);
           }
 
-          // // ✅ 결과가 나오면 정확도 업데이트 중지 및 결과 모달 표시
-          // if (data.status.status === "RESULT") {
-          //   console.log("결과", data.status);
-          // }
+          // ✅ 몬스터 체력 업데이트
+          if (enemyData) {
+            setEnemyHP(enemyData.hp);
+          }
 
+          console.log("🔄 백에서 받은 데이터: ", data.status);
+        
 
+        // ✅ 턴이 바뀌면 일시정지 요청
+        if (
+          data.status.actionTime === 5 &&
+          data.status.turn !== turn &&
+          data.status.turn <= 6 &&
+          data.status.status !== "RESULT"
+        ) {
+          stopAccuracyUpdate();
+          sendPauseRequest();
         }
+      }
       );
       if (stompClient && isConnected && roomId) {
         console.log(`🔗 웹소켓 구독 추가: /topic/${roomId}/calculateTime`);
-    
+
         const calculateSubscription = stompClient.subscribe(
           `/topic/${roomId}/calculateTime`,
           (message) => {
             const data = JSON.parse(message.body);
             console.log("⚡ 데미지 계산 및 로그 메시지 수신: ", data);
-    
+
             // 받은 데이터 활용 (예: HP 업데이트, 애니메이션 실행 등)
             if (data.calculateTime) {
               console.log("🎯 새로운 턴이 시작됩니다!", data.calculateTime);
-              
+              setPlayerAttack(
+                `http://localhost:8080${data?.calculateTime.players?.[mynickname]?.attackAni}`
+              );
+              setEnemyAttack(
+                `http://localhost:8080${data?.calculateTime.players?.[enemyNickname]?.attackAni}`
+              );
+
               // 추가적으로 데미지 관련 UI 업데이트 등 가능
               setTimeLeft(data.calculateTime.actionTime);
             }
 
             // 공격 턴이 끝났을 때!
-            if (data?.calculateTime?.players?.[nickname]?.type === "ATTACK") {
-              console.log("공격 애니메이션 들어간다잉!")
+            if (data?.calculateTime?.players?.[mynickname]?.type === "ATTACK") {
+              console.log("공격 애니메이션 들어간다잉!");
               setAttackAnimation(true);
+              setPlayerCharacter(
+                `http://localhost:8080${data?.calculateTime.players?.[mynickname]?.attackImg}`
+              ); // ✅ 백엔드에서 받은 캐릭터 반영
 
               // 공격 성공 시 애니메이션 설정
-              if (data?.calculateTime?.players?.[nickname]?.success === "TRUE") {
+              if (
+                data?.calculateTime?.players?.[mynickname]?.success === "TRUE"
+              ) {
+                setSuccess(true);
                 setAttackSuccess("user-attack-success");
-                setDamageText(`-${data?.calculateTime?.players?.[nickname]?.damage}`);
+                setDamageText(
+                  `-${data?.calculateTime?.players?.[mynickname]?.damage}`
+                );
                 setDamagePosition({ top: "30%", left: "80%" });
               } else {
                 // 공격 실패 시 애니메이션 설정
+                setFail(true);
                 setAttackSuccess("user-attack-fail");
                 setDamageText("Miss");
                 setDamagePosition({ top: "30%", left: "80%" });
               }
 
-              // 몬스터 사망 애니메이션
-              console.log("몬스터 hp :", data?.calculateTime?.monster?.[face]?.hp);
-              if (data?.calculateTime?.monster?.[face]?.hp === 0) {
-                setMonsterDead(true);
+              // 상대방 사망 애니메이션
+              console.log(
+                "상대방 hp :",
+                data?.calculateTime?.players?.[enemyNickname]?.hp
+              );
+              if (data?.calculateTime?.players?.[enemyNickname]?.hp === 0) {
+                setEnemyDead(true);
               }
               setTimeout(() => {
+                setSuccess(false);
+                setFail(false);
                 setAttackSuccess(null);
                 setDamageText("");
                 setAttackAnimation(false);
                 setPrevTurnType(turnType);
+                setPlayerCharacter(
+                  `http://localhost:8080${data?.calculateTime.players?.[mynickname]?.standingImg}`
+                ); // ✅ 백엔드에서 받은 캐릭터 반영
               }, 1000);
-          }
-
-          // 방어 턴이 끝났을 때!
-          if (data?.calculateTime?.players?.[nickname]?.type === "DEFENSE" && data?.calculateTime?.players?.[nickname]?.success !== null) {
-            console.log("방어 애니메이션 들어간다잉!")
-            setDefenseAnimation(true);
-
-            // 방어 성공 시 애니메이션 설정
-            if (data?.calculateTime?.players?.[nickname]?.success === "TRUE") {
-              setDefenseSuccess("user-defense-success");
-              setDamageText("방어 성공!");
-              setDamagePosition({ top: "30%", left: "30%" });
-            } else {
-              // 방어 실패 시 애니메이션 설정
-              setDefenseSuccess("user-defense-fail");
-              setDamageText(`-${data?.calculateTime?.monster?.[face]?.damage}`);
-              setDamagePosition({ top: "30%", left: "10%" });
             }
 
-            // 유저 사망 애니메이션
-            console.log("유저 hp :", data?.calculateTime?.players?.[nickname]?.hp);
-            if (data?.calculateTime?.players?.[nickname]?.hp === 0) {
-              setUserDead(true);
+            // 방어 턴이 끝났을 때!
+            if (
+              data?.calculateTime?.players?.[mynickname]?.type === "DEFENSE" &&
+              data?.calculateTime?.players?.[mynickname]?.success !== null
+            ) {
+              console.log("방어 애니메이션 들어간다잉!");
+              setDefenseAnimation(true);
+              setEnemyCharacter(
+                `http://localhost:8080${data?.calculateTime.players?.[enemyNickname]?.attackImg}`
+              );
+
+              // 방어 성공 시 애니메이션 설정
+              if (
+                data?.calculateTime?.players?.[mynickname]?.success === "TRUE"
+              ) {
+                setSuccess(true);
+                setDefenseSuccess("user-defense-success");
+                setDamageText("방어 성공!");
+                setDamagePosition({ top: "30%", left: "30%" });
+                setShield(
+                  `http://localhost:8080${data?.calculateTime.players?.[mynickname]?.defenseAni}`
+                );
+              } else {
+                // 방어 실패 시 애니메이션 설정
+                setFail(true);
+                setDefenseSuccess("user-defense-fail");
+                setDamageText(
+                  `-${data?.calculateTime?.players?.[enemyNickname]?.damage}`
+                );
+                setDamagePosition({ top: "30%", left: "10%" });
+              }
+
+              // 유저 사망 애니메이션
+              console.log(
+                "유저 hp :",
+                data?.calculateTime?.players?.[mynickname]?.hp
+              );
+              if (data?.calculateTime?.players?.[mynickname]?.hp === 0) {
+                setUserDead(true);
+              }
+              setTimeout(() => {
+                setSuccess(false);
+                setFail(false);
+                setDefenseSuccess(null);
+                setDamageText("");
+                setDefenseAnimation(false);
+                setPrevTurnType(turnType);
+                setEnemyCharacter(
+                  `http://localhost:8080${data?.calculateTime.players?.[enemyNickname]?.standingImg}`
+                );
+                setShield(null);
+              }, 1000);
             }
-            setTimeout(() => {
-              setDefenseSuccess(null);
-              setDamageText("");
-              setDefenseAnimation(false);
-              setPrevTurnType(turnType);
-            }, 1000);
-          }
           }
         );
-      return () => {
-        subscription.unsubscribe(); // ✅ 구독 중복 방지
-        resultSubscription.unsubscribe(); // ✅ 결과 구독 해제
-        calculateSubscription.unsubscribe(); // ✅ 구독 중복 방지
-      };
+        return () => {
+          subscription.unsubscribe(); // ✅ 구독 중복 방지
+          resultSubscription.unsubscribe(); // ✅ 결과 구독 해제
+          calculateSubscription.unsubscribe(); // ✅ 구독 중복 방지
+        };
+      }
     }
-  }}, [isConnected, roomId, currentMonsterFace, turnType]);
+  }, [isConnected, roomId, turnType]);
 
   // ✅ 정확도 전송 중지 함수
   const stopAccuracyUpdate = () => {
@@ -416,18 +466,19 @@ const MultiIngamePlay = () => {
         destination: `/game/solo/${roomId}/pause`,
       });
       console.log("⏸ 게임 일시정지 요청 보냄");
+      setIsGameStarted(false);
     }
   };
 
-  // 게임 재개 요청청
+  // 게임 재개 요청
   const sendResumeRequest = () => {
     if (stompClient && isConnected) {
       stompClient.publish({
         destination: `/game/solo/${roomId}/resume`,
       });
-      console.log("게임 재개 요청 보냄냄")
+      console.log("게임 재개 요청 보냄");
     }
-  }
+  };
 
   // ✅ 게임 시작 함수 (첫 턴과 이후 턴 구분)
   const onGameStart = () => {
@@ -449,15 +500,13 @@ const MultiIngamePlay = () => {
       // ✅ 이후 턴에서는 게임 재개 요청만 실행
       console.log(`▶️ 게임 재개 요청 → 방 ID: ${roomId}, 현재 턴: ${turn}`);
 
+      // 모달 닫을 때 재개 요청
       stompClient.publish({
-        destination: `/game/solo/${roomId}/resume`,
+        destination: `/game/solo/${roomId}/turn`,
       });
 
       setIsGameStarted(true); // ✅ 게임 재개 시 정확도 전송 재활성화
     }
-
-    console.log("✅ 모달 닫힘");
-    setShowExerciseModal(false); // ✅ 모달 닫기
   };
 
   // ✅ 게임 시작 시 1초마다 최신 정확도를 서버로 전송
@@ -472,12 +521,12 @@ const MultiIngamePlay = () => {
 
       accuracyIntervalRef.current = setInterval(() => {
         setAccuracy((prevAccuracy) => {
-          // console.log(`📡 정확도 업데이트: ${prevAccuracy}%`);
+          console.log(`📡 정확도 업데이트: ${prevAccuracy}%`);
           stompClient.publish({
             destination: `/game/solo/${roomId}/acc`,
             body: JSON.stringify({
-              nickname: nickname,
-              accuracy: parseInt(prevAccuracy + 30, 10),
+              nickname: mynickname,
+              accuracy: parseInt(prevAccuracy, 10),
             }),
           });
           return prevAccuracy;
@@ -490,22 +539,8 @@ const MultiIngamePlay = () => {
     }
   }, [isGameStarted, turn]); // ✅ 정확도 전송을 의존성에서 분리
 
-  // useEffect(() => {
-  //   if (turnType === "DEFENSE") {
-  //     setAttackAnimation(true);
-
-  //     // if ()
-      
-  //     setTimeout(() => {
-  //       setAttackAnimation(false);
-  //     }, 800); // 애니메이션 지속시간 (0.8초)
-  //   }
-  // }, [turnType]);
-
   return (
     <div className="singlegameplay-container">
-      <WhiteBackButton locate="main" />
-
       {/* ✅ 카운트다운 UI */}
       {showCountdown && (
         <div className="countdown-overlay">
@@ -519,87 +554,30 @@ const MultiIngamePlay = () => {
         </div>
       )}
 
-      <div className="singlegameplay-container">
-      {/* ✅ 일시 정지 버튼 */}
-      <button className="pause-button" onClick={handlePause}>
-        ⏸
+      {/* 중앙에 운동 제한 시간 및 남은 턴 표시 */}
+      <div className="single-game-timer">
+        <h2>제한 시간: {timeLeft}s</h2>
+        <h2>현재 턴: {turn}/6</h2>
+      </div>
+
+      <button className="exit-button" onClick={() => navigate("/main")}>
+        게임 나가기
       </button>
 
-      {/* ✅ 일시 정지 모달 */}
-        {showPauseModal && (
-          <div className="pause-modal">
-            <h2>게임이 일시정지되었습니다</h2>
-            <div className="pause-modal-buttons">
-              <button className="resume-button" onClick={handleResume}>
-                게임 재개
-              </button>
-              <button className="exit-button" onClick={() => navigate("/main")}>
-                게임 나가기
-              </button>
-            </div>
-          </div>
-        )}
-    </div>
-
-      {/* 중앙에 운동 제한 시간 및 남은 턴 표시 */}
-      {isGameStarted && (
-        <div className="game-timer">
-          <h2>제한 시간: {timeLeft}s</h2>
-          <h2>현재 턴: {turn}/6</h2>
-        </div>
-      )}
-
-      {/* ✅ 운동 가이드 모달 */}
-      {showExerciseModal && (
-        <div className="exercise-modal">
-          <h1>{exerciseGuide.title}</h1>
-          <ul>
-            {exerciseGuide.description.map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-
-          <div className="exercise-content">
-            <div className="exercise-preview">
-              {exerciseFrame ? (
-                <img
-                  src={exerciseFrame}
-                  alt="운동 분석 화면"
-                  className="exercise-preview-img"
-                />
-              ) : (
-                <p>웹캠 데이터를 가져오는 중...</p>
-              )}
-              <p>나의 화면</p>
-            </div>
-            <div className="exercise-example">
-              <img
-                src={squatGif}
-                alt="스쿼트 예시"
-                className="exercise-example-img"
-              />
-              <p>예시 운동</p>
-            </div>
-          </div>
-
-          <button className="game-start-button" onClick={startCountdown}>
-            게임 시작
-          </button>
-
-          <div className="exercise-example-accuracy">
-            <p>운동 정확도 : {accuracy}%</p>
-          </div>
-        </div>
-      )}
-
       {/* 체력 바 & 타이머 */}
-      <div className="game-status">
-        <div className="hp-bar-container">
-          <div className="hp-bar player" style={{ width: playerHPBar }}></div>
+      <div className="single-game-status">
+        <div className="single-hp-bar-container">
+          <div
+            className="single-hp-bar player"
+            style={{ width: playerHPBar }}
+          ></div>
         </div>
 
-        <div className="hp-bar-container">
-          <div className="hp-bar enemy" style={{ width: enemyHPBar }}></div>
+        <div className="single-hp-bar-container">
+          <div
+            className="single-hp-bar enemy"
+            style={{ width: enemyHPBar }}
+          ></div>
         </div>
 
         {/* 공격/방어 턴 표시 */}
@@ -612,11 +590,31 @@ const MultiIngamePlay = () => {
         </div>
       </div>
 
-      {/* 캐릭터와 몬스터 */}
+      {/* 나와 상대 플레이어어 */}
       <div className="battle-scene">
-        <img src={playerCharacter} alt="Player" className={`character ${(defenseSuccess === "user-defense-fail" ? "user-hit" : "") || (userDead? "user-dead" : "")}`} />
-        {attackAnimation && <img src={man1_attack} alt="attack-img" className="user-attack-img" />}
-        {defenseAnimation && <img src={monster1_attack} alt="attack-img" className="monster-attack-img" />}
+        <img
+          src={playerCharacter}
+          alt="Player"
+          className={`character-player ${
+            (defenseSuccess === "user-defense-fail" ? "user-hit" : "") ||
+            (userDead ? "user-dead" : "")
+          }`}
+        />
+        {attackAnimation && (
+          <img
+            src={playerAttack}
+            alt="attack-img"
+            className="user-attack-img"
+          />
+        )}
+        {/* {attackAnimation && speakText("공격 들어간다잉!")} */}
+        {defenseAnimation && (
+          <img
+            src={enemyAttack}
+            alt="attack-img"
+            className="monster-attack-img"
+          />
+        )}
         {attackSuccess !== null && (
           <span
             className={`damage-text ${
@@ -628,6 +626,9 @@ const MultiIngamePlay = () => {
           >
             {damageText}
           </span>
+        )}
+        {defenseSuccess === "user-defense-success" && (
+          <img src={shield} alt="shield" className="shield-img" />
         )}
         {defenseSuccess !== null && (
           <span
@@ -641,32 +642,55 @@ const MultiIngamePlay = () => {
             {damageText}
           </span>
         )}
-        <img src={monsterCharacter} alt="Enemy" className={`character ${(attackSuccess === "user-attack-success" ? "enemy-hit" : "") || (monsterDead? "monster-dead" : "")}`} />
+        <img
+          src={enemyCharacter}
+          alt="Enemy"
+          className={`character-enemy ${
+            (attackSuccess === "user-attack-success" ? "enemy-hit" : "") ||
+            (enemyDead ? "monster-dead" : "")
+          }`}
+        />
       </div>
 
       {/* 웹캠 & 운동 상태 */}
-      <div className="exercise-panel">
-        <div className="webcam-container">
+      <div className="single-exercise-panel">
+        <div className="single-webcam-container">
           {exerciseFrame ? (
             <img
               src={exerciseFrame}
               alt="Exercise Analysis"
-              className="webcam-view"
+              className="single-webcam-view"
             />
           ) : (
             <p>웹캠 데이터를 가져오는 중...</p>
           )}
-          <p className="video-label">운동 분석 화면</p>
+          <p className="single-video-label">운동 분석 화면</p>
         </div>
-        <div className="exercise-status">
-          {/* <p>제한시간 <span>{String(Math.floor(timeLeft / 60)).padStart(2, '0')}:{String(timeLeft % 60).padStart(2, '0')}</span></p> */}
-          <p>
-            푸쉬업 <span>{exerciseCount}/10회</span>
-          </p>
-          <p>
-            운동 정확도 <span>{accuracy}%</span>
-          </p>
-          <p>❗정확도가 떨어지고 있습니다. 자세를 유지하세요!</p>
+        <div className="single-exercise-status">
+          {!success && !fail && (
+            <div className="single-exercise-stat">
+              <p className="single-exercise-stat-p">
+                푸쉬업{" "}
+                <span className="single-exercise-stat-span">
+                  {exerciseCount}/10회
+                </span>
+              </p>
+              <p className="single-exercise-stat-p">
+                운동 정확도{" "}
+                <span className="single-exercise-stat-span">{accuracy}%</span>
+              </p>
+              <div className="exercise-status-container">
+                <ExerciseStatus
+                  accuracy={accuracy}
+                  isGameStarted={isGameStarted}
+                  timeLeft={timeLeft}
+                  timeSpend={timeSpend}
+                />
+              </div>
+            </div>
+          )}
+          {success && <img className="success" src={SUCCESS} />}
+          {fail && <img className="fail" src={FAIL} />}
         </div>
       </div>
 
@@ -682,4 +706,4 @@ const MultiIngamePlay = () => {
   );
 };
 
-export default MultiIngamePlay;
+export default MultiInGamePlay;

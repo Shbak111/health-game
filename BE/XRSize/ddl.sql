@@ -93,6 +93,9 @@ CREATE TABLE actions (
     action_id INT PRIMARY KEY AUTO_INCREMENT,
     type VARCHAR(20) NOT NULL,
     path VARCHAR(100) NOT NULL,
+    easy_count INT NOT NULL,
+    normal_count INT NOT NULL,
+    hard_count INT NOT NULL,
     calorie INT NOT NULL
 );
 
