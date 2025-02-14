@@ -180,7 +180,7 @@ public class GameService {
                 RoomStatus.builder()
                         .roomId(id)
                         .title(title)
-                        .actionTime(5)
+                        .actionTime(30)
                         .status("WAIT")
                         .type(type)
                         .difficulty(difficulty)
@@ -349,7 +349,7 @@ public class GameService {
                     List<Monster> monster = roomStatus.getMonster();
                     Monster currentMonster = monster.get(0);
 
-                    if (acc < 5) {
+                    if (acc < 50) {
                         player.setSuccess("FALSE");
                         currentCombo = 0; // 실패 시 콤보 초기화
                         player.setDamage(0);
@@ -373,7 +373,7 @@ public class GameService {
                     List<Monster> monster = roomStatus.getMonster();
                     Monster currentMonster = monster.get(face);
 
-                    if (acc < 5) {
+                    if (acc < 50) {
                         player.setSuccess("FALSE");
                         if ("DEFENSE".equals(player.getType())) {
                             player.setHp(player.getHp() - currentMonster.getDamage() * 10);

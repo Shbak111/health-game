@@ -208,7 +208,7 @@ class ExercisePhaseAnalyzer:
         
         overall_accuracy = None
         if self.global_accuracy_count > 0:
-            overall_accuracy = self.global_accuracy_sum / self.global_accuracy_count
+            overall_accuracy = int(self.global_accuracy_sum / self.global_accuracy_count)
         
         return {
             "timestamp": datetime.now().isoformat(),
@@ -230,7 +230,7 @@ class ExercisePhaseAnalyzer:
         diff_knee = abs(current_angles["knee_angle"] - target_angles["knee_angle"])
         diff_ankle = abs(current_angles["ankle_angle"] - target_angles["ankle_angle"])
         mean_diff = (diff_hip + diff_knee + diff_ankle) / 3.0
-        accuracy = max(0, 100 - (mean_diff * 2))
+        accuracy = int(max(0, 100 - (mean_diff * 2)))
         return accuracy
 
 # ------------------------------------------------------------

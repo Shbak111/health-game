@@ -116,7 +116,7 @@ public class GameScheduler {
             }
 
             // 턴이 끝났으므로 액션 타임을 다시 초기화 (30초)
-            roomStatus.setActionTime(5);
+            roomStatus.setActionTime(30);
             roomStatus.setSpendTime(roomStatus.getSpendTime() + 1); // 전체 소요 시간 증가
 
             // 솔로 챌린지가 아니면 공격/방어 전환
@@ -180,7 +180,7 @@ public class GameScheduler {
 
         // 게임 상태를 다시 "INGAME"으로 변경
         roomStatus.setStatus("INGAME");
-        roomStatus.setActionTime(5);
+        roomStatus.setActionTime(30);
 
         // 모든 플레이어의 정확도 정보 초기화
         for (Player player : roomStatus.getPlayers().values()) {
