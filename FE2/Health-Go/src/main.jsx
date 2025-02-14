@@ -22,7 +22,6 @@ import SingleGamePlay from './features/game/single/SingleGamePlay.jsx';
 import ExerciseAnalysis from './features/main/ExerciseAnalysis.jsx';
 import PasswordUpdate from './features/auth/profile/PasswordUpdate.jsx';
 import CharacterUpdate from './features/auth/profile/CharacterUpdate.jsx';
-import GameExample from './features/game/single/GameExample.jsx';
 import WaitingRoom from './features/game/multi/WaitingRoom.jsx';  // .jsx 확장자 추가
 import MultiIngamePlay from './features/game/multi/MultiIngamePlay.jsx';
 
@@ -101,10 +100,6 @@ const router = createBrowserRouter([
     path:'/exerciseanalysis', // 운동 페이지
     element: <ExerciseAnalysis />
   },
-  {
-    path:'/gameexample',  // 애니메이션 연습용 페이지
-    element: <GameExample />
-  }
 ])
 
 ReactDOM.createRoot(document.getElementById('root')).render(
