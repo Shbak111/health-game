@@ -201,9 +201,6 @@ public class WebSocketController {
     @MessageMapping("/game/solo/start_game")
     public void startGame(Map<String, Object> request) {
         String roomId = (String) request.get("roomid");
-
-        // 게임을 시작하기 위한 초기 게임값으로 세팅
-        gameService.SetFirstType(roomId);
         // 게임 스케쥴링 시작
         gameScheduler.startGameScheduler(roomId);
 
