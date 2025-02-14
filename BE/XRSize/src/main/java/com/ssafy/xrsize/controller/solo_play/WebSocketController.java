@@ -201,6 +201,8 @@ public class WebSocketController {
     @MessageMapping("/game/solo/start_game")
     public void startGame(Map<String, Object> request) {
         String roomId = (String) request.get("roomid");
+
+        gameService.changePlayerAndRoomToIngame(roomId);
         // 게임 스케쥴링 시작
         gameScheduler.startGameScheduler(roomId);
 
@@ -210,7 +212,7 @@ public class WebSocketController {
     @MessageMapping("/game/solo/flag")
     public void listenStartFlag(Map<String, Object> request) {
         String roomId = (String) request.get("roomid");
-        
+
         Map<String, Object> response = new HashMap<>();
         response.put("flag", true);
 
