@@ -42,7 +42,7 @@ const connectToWebSocket = (store, userId, characterImg) => {
   console.log("닉네임", nickname);
   console.log("🔗 WebSocket Middleware: 로그인 성공 → WebSocket 연결 시작");
 
-  const socket = new WebSocket("ws://localhost:8080/ws");
+  const socket = new WebSocket("wss://i12e202.p.ssafy.io/ws");
   stompClient = new Client({
     webSocketFactory: () => socket,
     // debug: (msg) => console.log("📡 WebSocket Debug:", msg), // 🔹 디버그 메시지 추가

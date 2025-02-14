@@ -18,6 +18,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 import java.util.HashMap;
@@ -27,6 +28,7 @@ import java.util.Map;
 @Controller
 @EnableScheduling
 @RequiredArgsConstructor
+@RequestMapping("/api")
 public class WebSocketController {
 
     private final SimpMessagingTemplate simpMessagingTemplate;
