@@ -5,7 +5,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { getInfoUser } from '../../auth/authSlice';
 import axios from 'axios';
-
+import {api} from "../../../commons/api/api.js"
 import { getStompClient } from '../../../middleware/websocketMiddleware';
 
 import change from '../../../assets/images/change.png';
@@ -80,7 +80,8 @@ const MultiPlayPage = () => {
     if (!stompClient) return console.log('WebSocket not connected');
 
     try {
-      const { data } = await axios.get('http://localhost:8080/room/generate');
+      const {data} = await api.get("/room/generate")
+      // const { data } = await axios.get('http://localhost:8080/room/generate');
       const roomId = data.roomId;
       
       stompClient.publish({
