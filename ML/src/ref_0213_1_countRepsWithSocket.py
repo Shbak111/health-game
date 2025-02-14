@@ -118,7 +118,7 @@ class ExercisePhaseAnalyzer:
         self.mp_pose = mp.solutions.pose
         self.pose = self.mp_pose.Pose(
             static_image_mode=False,
-            model_complexity=2,
+            model_complexity=0,
             smooth_landmarks=True,
             min_detection_confidence=0.5,
             min_tracking_confidence=0.5
@@ -199,7 +199,7 @@ class ExercisePhaseAnalyzer:
         resized_frame = cv2.resize(annotated_frame, (640, 480))
         _, buffer = cv2.imencode('.jpg', resized_frame, [cv2.IMWRITE_JPEG_QUALITY, 50])
         base64_image = base64.b64encode(buffer).decode('utf-8')
-        
+
         overall_accuracy = None
         if self.global_accuracy_count > 0:
             overall_accuracy = self.global_accuracy_sum / self.global_accuracy_count
