@@ -350,7 +350,7 @@ public class GameService {
                     List<Monster> monster = roomStatus.getMonster();
                     Monster currentMonster = monster.get(0);
 
-                    if (acc < 5 || player.getCount() < requiredCount) {
+                    if (acc < 20 || player.getCount() < requiredCount) {
                         player.setSuccess("FALSE");
                         player.setCombo(0); // 실패 시 콤보 초기화
                         player.setDamage(0);
@@ -400,8 +400,8 @@ public class GameService {
                     List<Monster> monster = roomStatus.getMonster();
                     Monster currentMonster = monster.get(face);
 
-                    // 정확도가 5% 이상이고 필요한 운동 횟수를 달성했는지 확인
-                    if (acc < 5 || player.getCount() < requiredCount) {
+                    // 정확도가 20% 이상이고 필요한 운동 횟수를 달성했는지 확인
+                    if (acc < 20 || player.getCount() < requiredCount) {
                         player.setSuccess("FALSE");
                         if ("DEFENSE".equals(player.getType())) {
                             player.setHp(player.getHp() - currentMonster.getDamage() * 10);
@@ -499,7 +499,7 @@ public class GameService {
 
         // 한계 턴 수인 10턴을 넘어가면 게임 종료
         // 챌린지에서는 턴 수 제한이 필요없어서 제외(민우)
-        if (room.getDifficulty() != 4 && room.getTurn() > 6) {
+        if (room.getDifficulty() != 4 && room.getTurn() > 10) {
             if ("MULTI".equals(room.getType())) {
                 Player winner = null;
                 int maxHp = -1;
