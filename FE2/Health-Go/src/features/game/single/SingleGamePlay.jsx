@@ -50,6 +50,7 @@ const SingleGamePlay = () => {
   const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
   const [repCount, setRepCount] = useState(0);  // 운동 개수 count
   const [exerciseGif, setExerciseGif] = useState(null); // 운동 GIF 설정
+  const [maxCount, setMaxCount] = useState(null); // 목표 운동 개수
 
   const [playerHP, setPlayerHP] = useState(null); // 플레이어 체력
   const [enemyHP, setEnemyHP] = useState(null); // 몬스터 체력
@@ -120,6 +121,7 @@ const SingleGamePlay = () => {
     setMonsterDead(false);
     setShowExerciseModal(false); // ✅ 모달 즉시 닫기
     setShowCountdown(true);
+    setRepCount(0);
 
     let count = 3;
 
@@ -250,7 +252,6 @@ const SingleGamePlay = () => {
             setTurn(data.status.turn);
             setFace(data.status.face);
             setExerciseGif(`http://localhost:8080${data?.status.players?.[nickname]?.action?.path}`);
-            console.log("gif 주소 : http://localhost:8080" + data?.status.players?.[nickname]?.action?.path)
             if (data.status.turn !== 1) {
               // setTimeout(() => {
               setTurnType(data.status.players?.[nickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반영
@@ -283,7 +284,6 @@ const SingleGamePlay = () => {
             if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
               wsRef.current.send(JSON.stringify({ exerciseType: exerciseGuide.eng }))
             }
-            console.log("exercise_type :", exerciseGuide.eng)
 
             if (data.status) {
               const playerData = data.status.players?.[nickname];
@@ -379,6 +379,7 @@ const SingleGamePlay = () => {
                 setAttackSuccess("user-attack-fail");
                 setDamageText("Miss");
                 setDamagePosition({ top: "30%", left: "80%" });
+                console.log("damage-text", damageText)
               }
 
               // 몬스터 사망 애니메이션
@@ -532,6 +533,8 @@ const SingleGamePlay = () => {
     if (isGameStarted && stompClient && isConnected) {
       console.log(`📡 정확도 업데이트: ${accuracy}%`);
       
+      console.log("전송 정확도 :", accuracy)
+      console.log("전송 개수 :", repCount)
       // 정확도가 변경될 때마다 서버로 전송
       stompClient.publish({
         destination: `/game/solo/${roomId}/acc`,
@@ -547,7 +550,7 @@ const SingleGamePlay = () => {
         stopAccuracyUpdate();
       };
     }
-  }, [accuracy, isGameStarted, stompClient, isConnected]); // ✅ 정확도가 변경될 때마다 실행
+  }, [repCount, isGameStarted, stompClient, isConnected]); // ✅ 정확도가 변경될 때마다 실행
   
 
   return (
@@ -732,8 +735,8 @@ const SingleGamePlay = () => {
             <div className="single-exercise-stat">
               <p className="single-exercise-stat-p">
                 {/* 개수 count 로직 완성 후 주석 해제 */}
-                {/* {exerciseGuide.title} <span className="single-exercise-stat-span">{repCount}/10회</span> */}
-                팔굽혀 펴기 <span className="single-exercise-stat-span">{repCount}/10회</span>
+                {exerciseGuide.title} <span className="single-exercise-stat-span">{repCount}/10회</span>
+                {/* 팔굽혀 펴기 <span className="single-exercise-stat-span">{repCount}/10회</span> */}
               </p>
               <p className="single-exercise-stat-p">
                 운동 정확도 <span className="single-exercise-stat-span">{accuracy}%</span>

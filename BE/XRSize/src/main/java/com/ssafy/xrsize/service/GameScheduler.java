@@ -126,7 +126,7 @@ public class GameScheduler {
             }
 
             // 턴이 끝났으므로 액션 타임을 다시 초기화 (30초)
-            roomStatus.setActionTime(5);
+            roomStatus.setActionTime(30);
             roomStatus.setSpendTime(roomStatus.getSpendTime() + 1); // 전체 소요 시간 증가
             gameService.ChangePlayerType(roomId);
         } else {
@@ -139,7 +139,7 @@ public class GameScheduler {
                 "PREPARE".equals(roomStatus.getStatus()) && 
                 roomStatus.getActionTime() == 0) {
                 roomStatus.setStatus("INGAME");  // 다시 게임 상태로 변경
-                roomStatus.setActionTime(5);     // 일반 턴 시간으로 설정
+                roomStatus.setActionTime(30);     // 일반 턴 시간으로 설정
             }
         }
     }
