@@ -9,6 +9,7 @@ import SUCCESS from "../../../assets/images/SUCCESS.png";
 import FAIL from "../../../assets/images/FAIL.png";
 import ExerciseStatus from "../single/ExerciseStatus";
 import SingleGameResult from "../single/SingleGameResult";
+import "./MultiIngamePlay.css"
 
 // ✅ 운동 가이드 데이터
 const EXERCISE_GUIDES = {
@@ -560,7 +561,7 @@ const MultiInGamePlay = () => {
         <h2>현재 턴: {turn}/6</h2>
       </div>
 
-      <button className="exit-button" onClick={() => navigate("/main")}>
+      <button className="multi-exit-button" onClick={onExitRoom}>
         게임 나가기
       </button>
 
