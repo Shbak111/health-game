@@ -207,6 +207,16 @@ public class WebSocketController {
         simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", "game start");
     }
 
+    @MessageMapping("/game/solo/flag")
+    public void listenStartFlag(Map<String, Object> request) {
+        String roomId = (String) request.get("roomid");
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("flag", true);
+
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/flag", response);
+    }
+
     // 정확도 수신
     @MessageMapping("/game/solo/{roomId}/acc")
     public void listenAccuracy(@DestinationVariable String roomId, Map<String, Object> request) {
