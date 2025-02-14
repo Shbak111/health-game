@@ -24,6 +24,7 @@ import PasswordUpdate from './features/auth/profile/PasswordUpdate.jsx';
 import CharacterUpdate from './features/auth/profile/CharacterUpdate.jsx';
 import WaitingRoom from './features/game/multi/WaitingRoom.jsx';  // .jsx 확장자 추가
 import MultiIngamePlay from './features/game/multi/MultiIngamePlay.jsx';
+import MultiTest from './features/game/multi/MultiTest.jsx';
 
 
 
@@ -59,6 +60,10 @@ const router = createBrowserRouter([
   {
     path: '/multi-ingame',
     element: <MultiIngamePlay />
+  },
+  {
+    path: '/multi-ingame2',
+    element: <MultiTest />
   },
   {
     path: '/multi-wait',
