@@ -14,7 +14,7 @@ const WaitingRoom = () => {
 
   const [roomInfo, setRoomInfo] = useState(null);
   const roomId = location.state?.roomId;
-  const flag = location.state?.flag;
+  const flag = location.state?.flag
 
   useEffect(() => {
     if (!roomId || !stompClient) return;
@@ -25,6 +25,19 @@ const WaitingRoom = () => {
       const data = JSON.parse(message.body);
       setRoomInfo(data.status);
       console.log("방 상태 업데이트: ", data);
+    });
+
+    stompClient.subscribe(`/topic/${roomId}/flag`, (message) => {
+      const flagData = JSON.parse(message.body);
+      console.log("🚩 flag 상태 업데이트:", flagData);
+
+      if (flagData.flag === true) {
+        navigate("/multi-ingame", {
+          state: {
+            roomId: roomId,
+          }
+        });
+      }
     });
 
     if(!flag) {
@@ -58,19 +71,11 @@ const WaitingRoom = () => {
 
   const onReadyOrStart = () => {
     if (isManager) {
-      // 게임 시작 요청
       stompClient.publish({
-        destination: `/game/start`,
+        destination: '/game/solo/flag',
         body: JSON.stringify({
           roomid: roomId,
-          nickname: user.nickname,
         }),
-      });
-      navigate("/multi-ingame", {
-        state: {
-          roomId: roomId,
-          flag: false,
-        }
       });
     } else {
       // 준비 상태 변경 요청

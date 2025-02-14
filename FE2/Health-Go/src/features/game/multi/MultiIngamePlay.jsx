@@ -298,7 +298,7 @@ const MultiInGamePlay = () => {
             console.log("🔄 백에서 받은 데이터: ", data.status);
           }
 
-          // ✅ 턴이 바뀌면 일시정지 요청 및 모달 열기
+          // ✅ 턴이 바뀌면 일시정지 요청
           if (
             data.status.actionTime === 5 &&
             data.status.turn !== turn &&
