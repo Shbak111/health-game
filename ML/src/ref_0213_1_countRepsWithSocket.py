@@ -1,6 +1,3 @@
-# 웹캠 통한 운동 개수 카운트 체크 할 코드
-# 명령어 : cd/ml/src 후 uvicorn ref_0213_1_countRepsWithSocket:app --host 0.0.0.0 --port 8000 --reload
-# 동시에 프론트 : cd fe/exercise-analysis 이동 후 npm i, npm run dev
 import os
 import cv2
 import mediapipe as mp
@@ -101,7 +98,7 @@ EXERCISE_ANGLE_REF = {
         3: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90},
         4: {"hip_angle": 150, "knee_angle": 120, "ankle_angle": 90},
         5: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90}
-    },
+    }
 }
 
 # ------------------------------------------------------------
@@ -118,7 +115,7 @@ class ExercisePhaseAnalyzer:
         self.mp_pose = mp.solutions.pose
         self.pose = self.mp_pose.Pose(
             static_image_mode=False,
-            model_complexity=0,
+            model_complexity=0,  # 모델 복잡도 0 (수정됨)
             smooth_landmarks=True,
             min_detection_confidence=0.5,
             min_tracking_confidence=0.5
@@ -195,9 +192,11 @@ class ExercisePhaseAnalyzer:
             results.pose_landmarks,
             mp.solutions.pose.POSE_CONNECTIONS
         )
-        #해상도 줄이기
-        _, buffer = cv2.imencode('.jpg', annotated_frame)
+        # 해상도 축소 및 JPEG 압축 (압축률 50%)
+        resized_frame = cv2.resize(annotated_frame, (640, 480))
+        _, buffer = cv2.imencode('.jpg', resized_frame, [cv2.IMWRITE_JPEG_QUALITY, 50])
         base64_image = base64.b64encode(buffer).decode('utf-8')
+
         overall_accuracy = None
         if self.global_accuracy_count > 0:
             overall_accuracy = self.global_accuracy_sum / self.global_accuracy_count
@@ -225,7 +224,7 @@ class ExercisePhaseAnalyzer:
         accuracy = max(0, 100 - (mean_diff * 2))
         return accuracy
 
-# -----------------------------------------------------------
+# ------------------------------------------------------------
 # 5) FastAPI & WebSocket 서버 (OpenVidu 클라이언트에서 프레임 수신)
 # ------------------------------------------------------------
 app = FastAPI()
@@ -246,10 +245,9 @@ async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
     print("WebSocket connection established")
     
-    # 초기 운동 종류는 "SQUAT" (프론트에서 변경 가능)
+    # 초기 운동 종류: "SQUAT" (프론트엔드에서 변경 가능)
     analyzer = ExercisePhaseAnalyzer(exercise_type="SQUAT")
     
-    # OpenVidu: 클라이언트에서 base64 인코딩된 영상 프레임을 전송받음
     try:
         while True:
             data = await websocket.receive_json()  # 클라이언트 메시지 수신
@@ -263,14 +261,14 @@ async def websocket_endpoint(websocket: WebSocket):
             # 클라이언트에서 전송된 영상 프레임 처리
             if 'frame' in data:
                 b64_frame = data['frame']
-                # base64 디코딩하여 numpy 배열로 변환
                 frame_data = base64.b64decode(b64_frame)
+                if not frame_data:
+                    continue
                 np_arr = np.frombuffer(frame_data, np.uint8)
                 frame = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
                 if frame is None:
                     continue
 
-                # 운동 분석 실행
                 result = analyzer.analyze_frame(frame)
                 if result is not None:
                     await websocket.send_json(result)
