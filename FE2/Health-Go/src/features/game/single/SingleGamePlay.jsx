@@ -13,6 +13,7 @@ import { useNavigate } from "react-router-dom";
 import SUCCESS from "../../../assets/images/SUCCESS.png";
 import FAIL from "../../../assets/images/FAIL.png";
 import ExerciseStatus from "./ExerciseStatus";
+import heavyPunchSound from '../../../assets/audio/attack/heavy-punch2.mp3';  // 상단에 import 추가
 
 // ✅ 운동 가이드 데이터
 const EXERCISE_GUIDES = {
@@ -93,6 +94,8 @@ const SingleGamePlay = () => {
 
   const [success, setSuccess] = useState(false);
   const [fail, setFail] = useState(false);
+
+  const [attackSound] = useState(new Audio(heavyPunchSound));  // Audio 객체 생성
 
   // ✅ 일시 정지 버튼 클릭 → 기존 요청 함수 호출 후 모달 표시
   const handlePause = () => {
@@ -363,10 +366,12 @@ const SingleGamePlay = () => {
                 `http://localhost:8080${data?.calculateTime.players?.[nickname]?.attackImg}`
               ); // ✅ 백엔드에서 받은 캐릭터 반영
 
-              // 공격 성공 시 애니메이션 설정
+              // 공격이 성공했을 때만 사운드 재생
               if (
                 data?.calculateTime?.players?.[nickname]?.success === "TRUE"
               ) {
+                attackSound.currentTime = 0;  // 사운드 위치 초기화
+                attackSound.play();  // 공격 사운드 재생
                 setSuccess(true);
                 setAttackSuccess("user-attack-success");
                 setDamageText(

@@ -56,6 +56,13 @@ body {
   justify-content: center;
   align-items: center;
   position: relative;
+  cursor: pointer;  /* 커서 포인터 추가 */
+  transition: transform 0.2s ease-in-out;  /* 부드러운 변환 효과 */
+}
+
+/* hover 효과 */
+.single-button:hover, .multi-button:hover, .ranking-button:hover {
+  transform: scale(1.1);  /* 10% 크기 증가 - 음량 조절 버튼과 동일한 크기 */
 }
 
 /* 버튼의 둥근 스크롤 효과 */
@@ -77,8 +84,6 @@ body {
 .single-button::after, .multi-button::after, .ranking-button::after {
   right: -20px;
 }
-
-
 
 /* 커스텀 폰트 */
 @font-face {
@@ -114,7 +119,6 @@ body {
 .setting-icon:hover {
   transform: scale(1.1);
 }
-
 
 /* 음량 버튼과 모달을 감싸는 컨테이너 */
 .volume-container {
@@ -152,7 +156,6 @@ body {
 .volume-slider {
   width: 80%;
 }
-
 
 /* 볼륨 슬라이더 컨테이너 (양쪽에 아이콘 배치) */
 .volume-slider-container {

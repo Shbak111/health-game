@@ -61,6 +61,12 @@ body {
   color: black;
   cursor: pointer;
   text-align: center;
+  transition: transform 0.2s ease-in-out;
+}
+
+/* hover 효과 추가 */
+.start-button:hover {
+  transform: scale(1.1);
 }
 
 /* 반응형 디자인 */

@@ -12,6 +12,8 @@ import logoutIcon from '../../assets/images/logouticon.png';
 import muteIcon from '../../assets/images/muteicon.png';
 import loudIcon from '../../assets/images/loudicon.png';
 import { getInfoUser } from "../auth/authSlice";
+import buttonClickSound from '../../assets/audio/buttons/button-click.wav';
+  // .mp3를 .wav로 변경
 
 // 더미 데이터 사용법
 // import dummy from '../../assets/data/dummy.json';
@@ -25,6 +27,15 @@ const MainPage = () => {
 
   const [isVolumeModalOpen, setIsVolumeModalOpen] = useState(false);
   const [volume, setVolume] = useState(50);  // 기본 음량 50%
+
+  // Audio 객체 생성 시 button-click.wav 사용
+  const [hoverSound] = useState(new Audio(buttonClickSound));
+
+  // 호버 사운드 재생 함수
+  const playHoverSound = () => {
+    hoverSound.currentTime = 0;
+    hoverSound.play();
+  };
 
   useEffect(() => {
     const loginId = localStorage.getItem("loginId");
@@ -132,9 +143,27 @@ const MainPage = () => {
       </div>
       
       <div className="button-container">
-        <button className="single-button" onClick={handleSingle}>싱글 플레이</button>
-        <button className="multi-button" onClick={handleMulti}>멀티 플레이</button>
-        <button className="ranking-button" onClick={handleRanking}>랭킹 보기</button>
+        <button 
+          className="single-button" 
+          onClick={handleSingle}
+          onMouseEnter={playHoverSound}
+        >
+          싱글 플레이
+        </button>
+        <button 
+          className="multi-button" 
+          onClick={handleMulti}
+          onMouseEnter={playHoverSound}
+        >
+          멀티 플레이
+        </button>
+        <button 
+          className="ranking-button" 
+          onClick={handleRanking}
+          onMouseEnter={playHoverSound}
+        >
+          랭킹 보기
+        </button>
       </div>  
 
     </div>
