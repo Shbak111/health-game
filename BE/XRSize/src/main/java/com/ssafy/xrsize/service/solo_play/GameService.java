@@ -283,7 +283,7 @@ public class GameService {
         } else if ("MULTI".equals(room.getType())) {
             // 일반 모드에서는 공수교대를 설정
             for (Player player : players.values()) {
-                player.setHp(100);
+                player.setHp(1000);
                 player.setType("MANAGER".equals(player.getGrant()) ? "ATTACK" : "DEFENSE");
                 setRandomAction(player);
             }
