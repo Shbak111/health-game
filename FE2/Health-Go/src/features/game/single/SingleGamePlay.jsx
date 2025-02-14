@@ -13,7 +13,10 @@ import { useNavigate } from "react-router-dom";
 import SUCCESS from "../../../assets/images/SUCCESS.png";
 import FAIL from "../../../assets/images/FAIL.png";
 import ExerciseStatus from "./ExerciseStatus";
-import heavyPunchSound from '../../../assets/audio/attack/heavy-punch2.mp3';  // 상단에 import 추가
+import heavyPunchSound from '../../../assets/audio/attack/heavy_punch2.mp3';
+import attackFailSound from '../../../assets/audio/attack/attack_fail.mp3';
+import lightningSound from '../../../assets/audio/attack/straight_punch.mp3';
+import knockoutSoundEffect from '../../../assets/audio/attack/knocking_out.mp3';
 
 // ✅ 운동 가이드 데이터
 const EXERCISE_GUIDES = {
@@ -95,7 +98,11 @@ const SingleGamePlay = () => {
   const [success, setSuccess] = useState(false);
   const [fail, setFail] = useState(false);
 
-  const [attackSound] = useState(new Audio(heavyPunchSound));  // Audio 객체 생성
+  // Audio 객체 생성 - 변수명 일치시키기
+  const [attackSound] = useState(new Audio(heavyPunchSound));
+  const [failSound] = useState(new Audio(attackFailSound));
+  const [lightningAttackSound] = useState(new Audio(lightningSound));
+  const [knockoutSound] = useState(new Audio(knockoutSoundEffect));
 
   // ✅ 일시 정지 버튼 클릭 → 기존 요청 함수 호출 후 모달 표시
   const handlePause = () => {
@@ -364,22 +371,22 @@ const SingleGamePlay = () => {
               setAttackAnimation(true);
               setPlayerCharacter(
                 `http://localhost:8080${data?.calculateTime.players?.[nickname]?.attackImg}`
-              ); // ✅ 백엔드에서 받은 캐릭터 반영
+              );
 
-              // 공격이 성공했을 때만 사운드 재생
+              // 공격 성공 시 애니메이션과 사운드 설정
               if (
                 data?.calculateTime?.players?.[nickname]?.success === "TRUE"
               ) {
                 attackSound.currentTime = 0;  // 사운드 위치 초기화
-                attackSound.play();  // 공격 사운드 재생
+                attackSound.play();  // 성공 사운드 재생
                 setSuccess(true);
                 setAttackSuccess("user-attack-success");
-                setDamageText(
-                  `-${data?.calculateTime?.players?.[nickname]?.damage}`
-                );
+                setDamageText(`-${data?.calculateTime?.players?.[nickname]?.damage}`);
                 setDamagePosition({ top: "30%", left: "80%" });
               } else {
-                // 공격 실패 시 애니메이션 설정
+                // 공격 실패 시 애니메이션과 사운드 설정
+                failSound.currentTime = 0;  // 사운드 위치 초기화
+                failSound.play();  // 실패 사운드 재생
                 setFail(true);
                 setAttackSuccess("user-attack-fail");
                 setDamageText("Miss");
@@ -419,22 +426,24 @@ const SingleGamePlay = () => {
               );
               
 
-              // 방어 성공 시 애니메이션 설정
+              // 방어 성공 시 애니메이션과 사운드 설정
               if (
                 data?.calculateTime?.players?.[nickname]?.success === "TRUE"
               ) {
+                lightningAttackSound.currentTime = 0;
+                lightningAttackSound.play();
                 setSuccess(true);
                 setDefenseSuccess("user-defense-success");
                 setDamageText("방어 성공!");
                 setDamagePosition({ top: "30%", left: "30%" });
-                setShield(`http://localhost:8080${data?.calculateTime.players?.[nickname]?.defenseAni}`)
+                setShield(`http://localhost:8080${data?.calculateTime.players?.[nickname]?.defenseAni}`);
               } else {
-                // 방어 실패 시 애니메이션 설정
+                // 방어 실패 시 애니메이션과 사운드 설정
+                knockoutSound.currentTime = 0;
+                knockoutSound.play();
                 setFail(true);
                 setDefenseSuccess("user-defense-fail");
-                setDamageText(
-                  `-${data?.calculateTime?.monster?.[face]?.damage}`
-                );
+                setDamageText(`-${data?.calculateTime?.monster?.[face]?.damage}`);
                 setDamagePosition({ top: "30%", left: "10%" });
               }
 
