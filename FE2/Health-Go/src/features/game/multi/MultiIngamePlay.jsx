@@ -26,7 +26,7 @@ const EXERCISE_GUIDES = {
 const MultiInGamePlay = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const roomId = location.state?.roomId || null; // ✅ `stageMode.jsx`에서 전달된 roomId
+  const roomId = location.state?.roomId || null;
   const user = useSelector((state) => state.auth.user);
   const mynickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기 // ✅ 현재 플레이어 닉네임 (임시 값)
 
@@ -51,7 +51,7 @@ const MultiInGamePlay = () => {
   const [exerciseFrame, setExerciseFrame] = useState(null); // 웹캠 분석 이미지
   const [turn, setTurn] = useState(1);
   const [turnType, setTurnType] = useState(null);
-  const [nextExercise, setNextExercise] = useState("");
+  const [nextExercise, setNextExercise] = useState("스쿼트");
   const [exerciseCount, setExerciseCount] = useState(0); // 수행한 운동 횟수
   const [showResult, setShowResult] = useState(false); // 결과 모달 상태
   const [timeLeft, setTimeLeft] = useState(5); // ✅ 운동 제한시간 30초
@@ -123,6 +123,8 @@ const MultiInGamePlay = () => {
 
     let count = 3;
 
+    setCountdown(`다음 운동: ${nextExercise}`);
+
     const interval = setInterval(() => {
       setCountdown((prev) => {
         if (prev === 1) {
@@ -144,6 +146,28 @@ const MultiInGamePlay = () => {
 
     setCountdown(count); // ✅ 초기 카운트다운 값 설정
   };
+
+  // ✅ 플레이어 둘이 입장하면 `startCountdown()` 실행
+    useEffect(() => {
+      if (player && enemy) {
+        console.log("👥 두 플레이어 입장 완료! 카운트다운 시작!");
+        setTimeout(() => {
+          startCountdown();
+        }, 1000);
+        startCountdown();
+      }
+    }, [player, enemy]);
+
+    // ✅ 턴이 바뀔 때마다 `startCountdown()` 실행
+    useEffect(() => {
+      if (turn > 1) {
+        console.log(`🔄 턴 변경됨 → 새로운 턴 ${turn}, 카운트다운 시작!`);
+        setTimeout(() => {
+          startCountdown();
+        }, 3000);
+      }
+    }, [turn]);
+
 
   // ✅ FastAPI WebSocket을 통해 운동 데이터 수신
   useEffect(() => {
@@ -197,6 +221,9 @@ const MultiInGamePlay = () => {
 
   // ✅ 게임 WebSocket 메시지 수신
   useEffect(() => {
+    console.log('a', stompClient)
+    console.log('b', isConnected)
+    console.log('c', roomId)
     if (stompClient && isConnected && roomId) {
       console.log(`🔗 게임 WebSocket 구독 시작: /topic/${roomId}/status`);
 
@@ -211,9 +238,9 @@ const MultiInGamePlay = () => {
             console.log("🏁 게임 종료 결과: ", resultData);
             stopAccuracyUpdate();
             setShowResult(true); // ✅ 결과 모달 표시
-            setavgAcc(resultData.result[0].avgAcc);
-            setcalorie(resultData.result[0].calorie);
-            setwinorlose(resultData.result[0].winLose);
+            setavgAcc(resultData.result[mynickname].avgAcc);
+            setcalorie(resultData.result[mynickname].calorie);
+            setwinorlose(resultData.result[mynickname].winLose);
           }
         }
       );
@@ -231,6 +258,13 @@ const MultiInGamePlay = () => {
             );
             const myData = data.status.players?.[mynickname];
             const enemyData = data.status.players?.[enemyNickname];
+
+            // ✅ 첫 턴이면 MANAGER가 공격, PARTICIPANT가 방어
+            if (data.status.turn === 1) {
+              setTurnType(myData.grant === "MANAGER" ? "ATTACK" : "DEFENSE");
+            } else {
+              setTurnType(myData.type);
+            }
 
             setTimeLeft(data.status.actionTime); // ✅ 백엔드에서 받은 제한 시간 반영
 

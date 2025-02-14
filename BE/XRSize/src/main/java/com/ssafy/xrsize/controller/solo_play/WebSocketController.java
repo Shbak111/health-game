@@ -201,13 +201,20 @@ public class WebSocketController {
     @MessageMapping("/game/solo/start_game")
     public void startGame(Map<String, Object> request) {
         String roomId = (String) request.get("roomid");
-
-        // 게임을 시작하기 위한 초기 게임값으로 세팅
-        gameService.SetFirstType(roomId);
         // 게임 스케쥴링 시작
         gameScheduler.startGameScheduler(roomId);
 
         simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", "game start");
+    }
+
+    @MessageMapping("/game/solo/flag")
+    public void listenStartFlag(Map<String, Object> request) {
+        String roomId = (String) request.get("roomid");
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("flag", true);
+
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/flag", response);
     }
 
     // 정확도 수신

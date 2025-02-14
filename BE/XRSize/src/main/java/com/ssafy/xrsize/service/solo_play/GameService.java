@@ -214,6 +214,7 @@ public class GameService {
         player.setStatus("UNREADY");
 
         room.getPlayers().put(player.getNickname(), player);
+        setFirstType(roomId);
 
         System.out.println(roomId + " 방에 유저 참가: " + player);
     }
@@ -240,7 +241,7 @@ public class GameService {
     }
 
     // 게임 시작 전 초기 세팅
-    public void SetFirstType(String roomId) {
+    public void setFirstType(String roomId) {
         RoomStatus room = findRoom(roomId);
         Map<String, Player> players = room.getPlayers();
         List<Monster> monsters = room.getMonster();
@@ -264,7 +265,7 @@ public class GameService {
                     player.setStatus("INGAME");
                     player.setHp(1000);
                     player.setType("ATTACK");
-                    this.setRandomAction(player);
+                    setRandomAction(player);
                 }
             } else {
                 int baseId = (room.getDifficulty() - 1) * 3 + 1;

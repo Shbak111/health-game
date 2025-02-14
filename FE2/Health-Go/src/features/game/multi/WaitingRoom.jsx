@@ -66,6 +66,12 @@ const WaitingRoom = () => {
           nickname: user.nickname,
         }),
       });
+      navigate("/multi-ingame", {
+        state: {
+          roomId: roomId,
+          flag: false,
+        }
+      });
     } else {
       // 준비 상태 변경 요청
       stompClient.publish({
@@ -95,6 +101,7 @@ const WaitingRoom = () => {
           onClick={onReadyOrStart}
           className={`multiplay-start-button ${isParticipantReady ? 'active' : 'disabled'}`}
           disabled={!isParticipantReady}
+          
         >
           게임 시작
         </button>
