@@ -1,6 +1,7 @@
 # 웹캠 통한 운동 개수 카운트 체크 할 코드
 # 명령어 : cd/ml/src 후 uvicorn ref_0213_1_countRepsWithSocket:app --host 0.0.0.0 --port 8000 --reload
 # 동시에 프론트 : cd fe/exercise-analysis 이동 후 npm i, npm run dev
+
 import os
 import cv2
 import mediapipe as mp
@@ -13,6 +14,7 @@ from fastapi import FastAPI, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 import asyncio
+import requests  # <-- OpenVidu 토큰 발급을 위해 requests 추가
 
 # ------------------------------------------------------------
 # 1) MediaPipe Pose 랜드마크 키포인트 인덱스 매핑
@@ -209,8 +211,7 @@ class ExercisePhaseAnalyzer:
         overall_accuracy = None
         if self.global_accuracy_count > 0:
             overall_accuracy = self.global_accuracy_sum / self.global_accuracy_count
-
-            overall_accuracy = int(self.global_accuracy_sum / self.global_accuracy_count)
+            overall_accuracy = int(overall_accuracy)
 
         return {
             "timestamp": datetime.now().isoformat(),
@@ -303,6 +304,66 @@ async def websocket_endpoint(websocket: WebSocket):
     finally:
         await websocket.close()
         print("WebSocket connection closed")
+
+#############################
+# 여기서부터 OpenVidu 토큰 발급 API 추가
+#############################
+OPENVIDU_URL = os.getenv("OPENVIDU_URL", "https://YOUR-OPENVIDU-SERVER:4443")
+OPENVIDU_SECRET = os.getenv("OPENVIDU_SECRET", "MY_SECRET")
+
+def _openvidu_headers():
+    """
+    OpenVidu 서버와 통신하기 위한 기본 헤더 생성.
+    Basic Auth = base64("OPENVIDU:SECRET")
+    """
+    auth_str = "OPENVIDU:" + OPENVIDU_SECRET
+    auth_bytes = auth_str.encode("utf-8")
+    base64_auth = base64.b64encode(auth_bytes).decode("utf-8")
+    return {
+        "Authorization": f"Basic {base64_auth}",
+        "Content-Type": "application/json",
+    }
+
+@app.post("/openvidu/token")
+def create_openvidu_token():
+    """
+    1) 세션 생성
+    2) 발급된 세션 ID를 이용해 토큰 생성
+    3) 토큰 반환
+    """
+    try:
+        # 1) 세션 생성
+        session_res = requests.post(
+            f"{OPENVIDU_URL}/api/sessions",
+            headers=_openvidu_headers(),
+            json={}  # 필요한 경우 { "customSessionId": "내_세션_ID" } 등
+        )
+        if session_res.status_code not in [200, 201]:
+            return {"error": f"세션 생성 실패 (status={session_res.status_code})"}
+
+        session_id = session_res.json().get("id")
+        if not session_id:
+            return {"error": "세션 ID를 가져오지 못했습니다."}
+
+        # 2) 토큰 생성
+        token_res = requests.post(
+            f"{OPENVIDU_URL}/api/tokens",
+            headers=_openvidu_headers(),
+            json={"session": session_id}
+        )
+        if token_res.status_code not in [200, 201]:
+            return {"error": f"토큰 생성 실패 (status={token_res.status_code})"}
+
+        token = token_res.json().get("token")
+        if not token:
+            return {"error": "토큰 값을 가져오지 못했습니다."}
+
+        # 3) 토큰 반환
+        return {"token": token}
+
+    except Exception as e:
+        return {"error": f"OpenVidu 토큰 발급 중 예외 발생: {str(e)}"}
+
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
