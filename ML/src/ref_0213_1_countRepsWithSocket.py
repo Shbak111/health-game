@@ -195,8 +195,11 @@ class ExercisePhaseAnalyzer:
             results.pose_landmarks,
             mp.solutions.pose.POSE_CONNECTIONS
         )
-        _, buffer = cv2.imencode('.jpg', annotated_frame)
+        #해상도 줄이기
+        resized_frame = cv2.resize(annotated_frame, (640, 480))
+        _, buffer = cv2.imencode('.jpg', resized_frame, [cv2.IMWRITE_JPEG_QUALITY, 50])
         base64_image = base64.b64encode(buffer).decode('utf-8')
+        
         overall_accuracy = None
         if self.global_accuracy_count > 0:
             overall_accuracy = self.global_accuracy_sum / self.global_accuracy_count
