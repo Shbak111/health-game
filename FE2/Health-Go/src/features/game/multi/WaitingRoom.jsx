@@ -88,7 +88,7 @@ const WaitingRoom = () => {
       });
     }
 
-    navigate('/multi-ingame2')
+    // navigate('/multi-ingame2')
   }
 
   // 현재 플레이어의 정보 확인
