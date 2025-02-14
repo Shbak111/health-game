@@ -224,6 +224,7 @@ public class WebSocketController {
     public void listenAccuracy(@DestinationVariable String roomId, Map<String, Object> request) {
         String nickname = (String) request.get("nickname");
         int acc = (int) request.get("accuracy");
+        int count = (int) request.get("count");  // 운동 횟수도 함께 받음
 
         RoomStatus roomStatus = gameService.findRoom(roomId);
         if(!"PAUSED".equals(roomStatus.getStatus())) {
@@ -231,6 +232,7 @@ public class WebSocketController {
             player.setAccSum(player.getAccSum() + acc);
             player.setAccCount(player.getAccCount() + 1);
             player.setAccuracy((player.getAccSum() / player.getAccCount()));
+            player.setCount(count);  // 운동 횟수 업데이트
         }
     }
 

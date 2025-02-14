@@ -23,6 +23,15 @@ public class ActionEntity {
     @Column(name = "path", nullable = false, length = 100)
     private String path;
 
+    @Column(name = "easy_count", nullable = false)
+    private Integer easyCount;
+
+    @Column(name = "normal_count", nullable = false)
+    private Integer normalCount;
+
+    @Column(name = "hard_count", nullable = false)
+    private Integer hardCount;
+
     @Column(name = "calorie", nullable = false)
     private Integer calorie;
 
@@ -32,6 +41,9 @@ public class ActionEntity {
                 "actionId=" + actionId +
                 ", type='" + type + '\'' +
                 ", path='" + path + '\'' +
+                ", easyCount=" + easyCount +
+                ", normalCount=" + normalCount +
+                ", hardCount=" + hardCount +
                 ", calorie=" + calorie +
                 '}';
     }

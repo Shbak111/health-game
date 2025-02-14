@@ -1,0 +1,247 @@
+<<<<<<< HEAD
+/* 기본 스타일 초기화 및 폰트 설정 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 전체 화면 레이아웃 */
+.challenge-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100vh;
+  background-color: #1a1a1a;
+  color: white;
+  font-family: "BinggraeBold";
+}
+
+/* 상단 바 스타일 */
+.challenge-top-bar {
+  position: absolute;
+  top: 20px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 5%;
+  z-index: 10;
+}
+
+/* 타이머 스타일 */
+.challenge-timer {
+  font-size: 28px;
+  font-weight: bold;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+}
+
+/* 뒤로가기 버튼 */
+.challenge-back-button {
+  padding: 15px 25px;
+  font-size: 22px;
+  background: #ffcc00;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  font-family: "BinggraeBold";
+}
+
+.challenge-back-button:hover {
+  background: #ff9900;
+}
+
+/* 누적 데미지 표시 */
+.challenge-damage-display {
+  position: absolute;
+  top: 80px;
+  font-size: 24px;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+}
+
+/* 게임 콘텐츠 영역 */
+.challenge-game-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 80%;
+  margin-top: 20px;
+  height: 40%;
+}
+
+/* 플레이어와 몬스터 섹션 */
+.challenge-player-section, .challenge-monster-section {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+}
+
+.challenge-player-character, .challenge-monster-character {
+  max-width: 300px;
+  max-height: 300px;
+  object-fit: contain;
+}
+
+.challenge-player-character {
+  transform: scaleX(-1);
+}
+
+/* 운동 패널 */
+.challenge-exercise-panel {
+  display: flex;
+  justify-content: space-around;
+  width: 80%;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+  margin-top: 20px;
+}
+
+.challenge-webcam-container {
+  width: 40%;
+}
+
+.challenge-webcam-view {
+  width: 100%;
+  border-radius: 10px;
+}
+
+/* 운동 정보 표시 */
+.challenge-exercise-info {
+  width: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: 2rem;
+  text-align: center;
+}
+
+.challenge-exercise-info div {
+  margin: 10px 0;
+}
+
+/* 시작 버튼 */
+.challenge-start-button {
+  position: absolute;
+  bottom: 60%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 15px 30px;
+  font-size: 24px;
+  background: #ffcc00;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  font-family: "BinggraeBold";
+  transition: background-color 0.3s;
+}
+
+.challenge-start-button:hover {
+  background: #ff9900;
+}
+
+.challenge-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.challenge-timer, .challenge-turn-timer, .challenge-combo {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.challenge-combo {
+  color: #ff9900;
+}
+
+.challenge-monster-hp-container {
+  width: 80%;
+  height: 30px;
+  margin: 20px auto;
+  background-color: #333;
+  border-radius: 15px;
+  overflow: hidden;
+  position: relative;
+}
+
+.challenge-monster-hp-bar {
+  height: 100%;
+  background-color: #ff3333;
+  transition: width 0.3s ease;
+}
+
+.challenge-exercise-container {
+  display: flex;
+  justify-content: space-around;
+  padding: 20px;
+}
+
+.challenge-webcam-view {
+  width: 640px;
+  height: 480px;
+  background-color: #333;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.challenge-webcam-view img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.challenge-exercise-info {
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.5);
+  border-radius: 10px;
+  min-width: 300px;
+}
+
+.challenge-prepare-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.challenge-prepare-content {
+  text-align: center;
+}
+
+.challenge-prepare-content h1 {
+  font-size: 72px;
+  color: #ff9900;
+}
+
+.challenge-result-icon {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 200px;
+  height: 200px;
+  z-index: 1000;
+}
+=======
+>>>>>>> c8835e4d8d7071467c5bd11624d8e73f46949f06
