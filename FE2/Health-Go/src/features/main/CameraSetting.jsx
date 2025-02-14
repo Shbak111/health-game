@@ -21,7 +21,7 @@ const CameraSetting = () => {
       })
       .catch((err) => console.error("Error accessing webcam: ", err));
 
-    const ws = new WebSocket("ws://localhost:8000/ws");
+    const ws = new WebSocket("wss://i12e202.p.ssafy.io/ws");
 
     ws.onopen = () => {
       console.log("Exercise WebSocket Connected");
