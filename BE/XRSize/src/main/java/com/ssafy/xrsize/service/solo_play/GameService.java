@@ -180,7 +180,7 @@ public class GameService {
                 RoomStatus.builder()
                         .roomId(id)
                         .title(title)
-                        .actionTime(5)
+                        .actionTime(30)
                         .status("WAIT")
                         .type(type)
                         .difficulty(difficulty)

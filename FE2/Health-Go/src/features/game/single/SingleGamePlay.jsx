@@ -1,31 +1,15 @@
 import "./SingleGamePlay.css";
-import WhiteBackButton from "../../../commons/button/WhiteBackButton";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
-// import man1_attack from "../../../assets/images/man1_attack.png";
-// import monster1_attack from "../../../assets/images/easy1_attack.png";
 import SingleGameResult from "./SingleGameResult";
 import { getStompClient } from "../../../middleware/websocketMiddleware"; // ✅ WebSocket 가져오기
-import squatGif from "../../../assets/workout/squat_10.gif"; // ✅ GIF 파일 추가
-import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import SUCCESS from "../../../assets/images/SUCCESS.png";
 import FAIL from "../../../assets/images/FAIL.png";
 import ExerciseStatus from "./ExerciseStatus";
+import ExerciseGuide from "../ExerciseGuide";
 
-// ✅ 운동 가이드 데이터
-const EXERCISE_GUIDES = {
-  스쿼트: {
-    title: "스쿼트",
-    description: [
-      "어깨너비보다 약간 넓게 다리를 벌립니다.",
-      "무릎이 발끝을 넘지 않도록 주의합니다.",
-      "허리를 곧게 펴고, 엉덩이를 뒤로 빼며 내려갑니다.",
-      "허벅지가 바닥과 수평이 될 때까지 내려갔다가 일어납니다.",
-    ],
-  },
-};
 
 const SingleGamePlay = () => {
   const navigate = useNavigate();
@@ -43,10 +27,9 @@ const SingleGamePlay = () => {
   const [turn, setTurn] = useState(1);
   const [face, setFace] = useState(0); // 필요없으면 지워도 됨
   const [turnType, setTurnType] = useState("ATTACK"); // ✅ 기본값: ATTACK
-  const [exerciseCount, setExerciseCount] = useState(0); // 수행한 운동 횟수
   const [showResult, setShowResult] = useState(false); // 결과 모달 상태
   const [showExerciseModal, setShowExerciseModal] = useState(true); // 운동 가이드 모달 상태
-  const [timeLeft, setTimeLeft] = useState(5); // ✅ 운동 제한시간 30초
+  const [timeLeft, setTimeLeft] = useState(30); // ✅ 운동 제한시간 30초
   const [timeSpend, setTimeSpend] = useState(0); // 운동 진행시간(tts 때문에 만듦)
   const accuracyIntervalRef = useRef(null); // ✅ 정확도 전송을 관리할 Ref
   const [playerCharacter, setPlayerCharacter] = useState(null); // ✅ 플레이어 캐릭터 상태 추가
@@ -63,8 +46,10 @@ const SingleGamePlay = () => {
   const [showCountdown, setShowCountdown] = useState(false); // ✅ 카운트다운 표시 여부
   const [isGameStarted, setIsGameStarted] = useState(false); // ✅ 게임 시작 여부 상태 추가
 
-  const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
-  const exerciseGuide = EXERCISE_GUIDES[currentExercise];
+  // const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
+  const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
+  const [repCount, setRepCount] = useState(0);  // 운동 개수 count
+  const [exerciseGif, setExerciseGif] = useState(null); // 운동 GIF 설정
 
   const [playerHP, setPlayerHP] = useState(null); // 플레이어 체력
   const [enemyHP, setEnemyHP] = useState(null); // 몬스터 체력
@@ -160,18 +145,22 @@ const SingleGamePlay = () => {
     setCountdown(count); // ✅ 초기 카운트다운 값 설정
   };
 
+  const wsRef = useRef(null);
+
   // ✅ FastAPI WebSocket을 통해 운동 데이터 수신
   useEffect(() => {
     const ws = new WebSocket("ws://localhost:8000/ws");
 
     ws.onopen = () => {
       console.log("Exercise WebSocket Connected");
+      ws.send(JSON.stringify({ exerciseType: exerciseGuide.eng }))
     };
 
     ws.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        setAccuracy(data.angle_accuracy.toFixed(2)); // 정확도 수치 업데이트
+        setRepCount(data.rep_count || 0); // 운동 개수 업데이트
+        setAccuracy(data.overall_accuracy ||0 ); // 개수 하나의 정확도 수치 업데이트
         setExerciseFrame(`data:image/jpeg;base64,${data.image}`); // 분석된 웹캠 이미지 업데이트
       } catch (error) {
         console.error("Error parsing exercise data:", error);
@@ -194,6 +183,7 @@ const SingleGamePlay = () => {
       }
     };
   }, []);
+
 
   // ✅ 방 나가기 함수
   const onExitRoom = () => {
@@ -226,9 +216,10 @@ const SingleGamePlay = () => {
             console.log("🏁 게임 종료 결과: ", resultData);
             stopAccuracyUpdate();
             setShowResult(true); // ✅ 결과 모달 표시
-            setavgAcc(resultData.result[0].avgAcc);
-            setcalorie(resultData.result[0].calorie);
-            setwinorlose(resultData.result[0].winLose);
+            setavgAcc(resultData.result[nickname].avgAcc);
+            setcalorie(resultData.result[nickname].calorie);
+            setwinorlose(resultData.result[nickname].winLose);
+            console.log(avgAcc)
           }
         }
       );
@@ -258,7 +249,8 @@ const SingleGamePlay = () => {
             setTimeSpend(data.status.spendTime);
             setTurn(data.status.turn);
             setFace(data.status.face);
-            setExerciseCount(data.status.players?.[nickname]?.count || 0);
+            setExerciseGif(`http://localhost:8080${data?.status.players?.[nickname]?.action?.path}`);
+            console.log("gif 주소 : http://localhost:8080" + data?.status.players?.[nickname]?.action?.path)
             if (data.status.turn !== 1) {
               // setTimeout(() => {
               setTurnType(data.status.players?.[nickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반영
@@ -284,6 +276,14 @@ const SingleGamePlay = () => {
                 }`
               ); // ✅ 백엔드에서 받은 몬스터 캐릭터 반영
             }
+
+
+            const newExercise = data?.status.players?.[nickname]?.action?.actionId
+            setExerciseGuide(ExerciseGuide[newExercise]);
+            if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+              wsRef.current.send(JSON.stringify({ exerciseType: exerciseGuide.eng }))
+            }
+            console.log("exercise_type :", exerciseGuide.eng)
 
             if (data.status) {
               const playerData = data.status.players?.[nickname];
@@ -322,7 +322,7 @@ const SingleGamePlay = () => {
 
           // ✅ 턴이 바뀌면 일시정지 요청 및 모달 열기
           if (
-            data.status.actionTime === 5 &&
+            data.status.actionTime === 30 &&
             data.status.turn !== turn &&
             data.status.turn <= 6 &&
             data.status.status !== "RESULT"
@@ -527,35 +527,28 @@ const SingleGamePlay = () => {
     setShowExerciseModal(false); // ✅ 모달 닫기
   };
 
-  // ✅ 게임 시작 시 1초마다 최신 정확도를 서버로 전송
+  // 정확도가 바뀔 때마다 서버에 정확도 전송
   useEffect(() => {
     if (isGameStarted && stompClient && isConnected) {
-      console.log(`✅ 정확도 전송 시작!`);
-
-      // 기존 interval이 존재하면 정리
-      if (accuracyIntervalRef.current) {
-        clearInterval(accuracyIntervalRef.current);
-      }
-
-      accuracyIntervalRef.current = setInterval(() => {
-        setAccuracy((prevAccuracy) => {
-          console.log(`📡 정확도 업데이트: ${prevAccuracy}%`);
-          stompClient.publish({
-            destination: `/game/solo/${roomId}/acc`,
-            body: JSON.stringify({
-              nickname: nickname,
-              accuracy: parseInt(prevAccuracy, 10),
-            }),
-          });
-          return prevAccuracy;
-        });
-      }, 1000);
-
+      console.log(`📡 정확도 업데이트: ${accuracy}%`);
+      
+      // 정확도가 변경될 때마다 서버로 전송
+      stompClient.publish({
+        destination: `/game/solo/${roomId}/acc`,
+        body: JSON.stringify({
+          nickname: nickname,
+          accuracy: parseInt(accuracy, 10),
+          count: parseInt(repCount, 10),
+        }),
+      });
+  
+      // ✅ 게임이 멈추거나 컴포넌트가 언마운트될 때 실행할 cleanup 함수 유지
       return () => {
-        stopAccuracyUpdate(); // ✅ 게임이 멈추거나 언마운트될 때 정확도 전송 중지
+        stopAccuracyUpdate();
       };
     }
-  }, [isGameStarted, turn]); // ✅ 정확도 전송을 의존성에서 분리
+  }, [accuracy, isGameStarted, stompClient, isConnected]); // ✅ 정확도가 변경될 때마다 실행
+  
 
   return (
     <div className="singlegameplay-container">
@@ -626,7 +619,7 @@ const SingleGamePlay = () => {
             </div>
             <div className="single-exercise-example">
               <img
-                src={squatGif}
+                src={exerciseGif}
                 alt="스쿼트 예시"
                 className="single-exercise-example-img"
               />
@@ -738,7 +731,9 @@ const SingleGamePlay = () => {
           {!success && !fail && (
             <div className="single-exercise-stat">
               <p className="single-exercise-stat-p">
-                푸쉬업 <span className="single-exercise-stat-span">{exerciseCount}/10회</span>
+                {/* 개수 count 로직 완성 후 주석 해제 */}
+                {/* {exerciseGuide.title} <span className="single-exercise-stat-span">{repCount}/10회</span> */}
+                팔굽혀 펴기 <span className="single-exercise-stat-span">{repCount}/10회</span>
               </p>
               <p className="single-exercise-stat-p">
                 운동 정확도 <span className="single-exercise-stat-span">{accuracy}%</span>

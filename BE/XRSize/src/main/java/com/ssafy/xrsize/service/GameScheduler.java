@@ -187,7 +187,7 @@ public class GameScheduler {
 
         // 게임 상태를 다시 "INGAME"으로 변경
         roomStatus.setStatus("INGAME");
-        roomStatus.setActionTime(5);
+        roomStatus.setActionTime(30);
 
         // 모든 플레이어의 정확도 정보 초기화
         for (Player player : roomStatus.getPlayers().values()) {
