@@ -22,6 +22,7 @@ public class GameScheduler {
     private final ScheduledExecutorService scheduledExecutorService = Executors.newScheduledThreadPool(10);
 
     private final static int CHALLENGE_LIMIT = 300;
+    private int remainingTime;
 
     // ✅ 게임 시작 시 특정 roomId에 대한 스케줄 실행
     public void startGameScheduler(String roomId) {
@@ -85,7 +86,7 @@ public class GameScheduler {
         
         // 챌린지 모드인 경우 남은 시간 추가
         if (roomStatus.getDifficulty() == 4) {
-            int remainingTime = CHALLENGE_LIMIT - roomStatus.getSpendTime();
+            remainingTime = CHALLENGE_LIMIT - roomStatus.getSpendTime();
             response.put("remainingTime", remainingTime);
         }
 
@@ -128,6 +129,11 @@ public class GameScheduler {
             // 턴이 끝났으므로 액션 타임을 다시 초기화 (30초)
             roomStatus.setActionTime(5);
             roomStatus.setSpendTime(roomStatus.getSpendTime() + 1); // 전체 소요 시간 증가
+            // 챌린지 모드인 경우 남은 시간 추가
+            if (roomStatus.getDifficulty() == 4) {
+                remainingTime = remainingTime + 1;
+                response.put("remainingTime", remainingTime);
+            }
             if (roomStatus.getDifficulty() != 4) {
                 gameService.ChangePlayerType(roomId);
             }
