@@ -1,3 +1,6 @@
+# 웹캠 통한 운동 개수 카운트 체크 할 코드
+# 명령어 : cd/ml/src 후 uvicorn ref_0213_1_countRepsWithSocket:app --host 0.0.0.0 --port 8000 --reload
+# 동시에 프론트 : cd fe/exercise-analysis 이동 후 npm i, npm run dev
 import os
 import cv2
 import mediapipe as mp
@@ -27,6 +30,7 @@ KEYPOINT_DICT = {
 
 # ------------------------------------------------------------
 # 2) 10가지 운동 * 5단계 별 목표각도(진리값) 정의 (예시)
+#    - 실제로는 논문/자료 기반으로 수정 권장
 # ------------------------------------------------------------
 EXERCISE_ANGLE_REF = {
     "BURPEE": {
@@ -71,6 +75,7 @@ EXERCISE_ANGLE_REF = {
         4: {"hip_angle": 140, "knee_angle": 140, "ankle_angle": 90},
         5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90}
     },
+    # 플랭크: 5단계를 동일하게 처리 (정확도만 송출)
     "PLANK": {
         1: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90},
         2: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90},
@@ -121,7 +126,9 @@ class ExercisePhaseAnalyzer:
             min_tracking_confidence=0.5
         )
         cv2.setNumThreads(4)
-        self.exercise_type = exercise_type.upper()  # 현재 운동 종류
+
+        # 현재 운동 종류 (대문자로 통일)
+        self.exercise_type = exercise_type.upper()
         self.current_stage = 1
         self.rep_count = 0
         self.global_accuracy_sum = 0.0
@@ -141,9 +148,11 @@ class ExercisePhaseAnalyzer:
         p1_idx = KEYPOINT_DICT[p1_name]
         p2_idx = KEYPOINT_DICT[p2_name]
         p3_idx = KEYPOINT_DICT[p3_name]
+
         p1 = np.array([landmarks[p1_idx].x, landmarks[p1_idx].y])
         p2 = np.array([landmarks[p2_idx].x, landmarks[p2_idx].y])
         p3 = np.array([landmarks[p3_idx].x, landmarks[p3_idx].y])
+        
         v1 = p1 - p2
         v2 = p3 - p2
         dot = np.dot(v1, v2)
@@ -151,7 +160,7 @@ class ExercisePhaseAnalyzer:
         cosine_angle = dot / norm
         angle = np.arccos(np.clip(cosine_angle, -1.0, 1.0))
         return np.degrees(angle)
-
+    
     def analyze_frame(self, frame):
         if self.start_time is None:
             self.start_timer()  # 첫 프레임 도착 시 타이머 시작
@@ -201,6 +210,8 @@ class ExercisePhaseAnalyzer:
         if self.global_accuracy_count > 0:
             overall_accuracy = self.global_accuracy_sum / self.global_accuracy_count
 
+            overall_accuracy = int(self.global_accuracy_sum / self.global_accuracy_count)
+
         return {
             "timestamp": datetime.now().isoformat(),
             "stage": self.current_stage,
@@ -221,7 +232,7 @@ class ExercisePhaseAnalyzer:
         diff_knee = abs(current_angles["knee_angle"] - target_angles["knee_angle"])
         diff_ankle = abs(current_angles["ankle_angle"] - target_angles["ankle_angle"])
         mean_diff = (diff_hip + diff_knee + diff_ankle) / 3.0
-        accuracy = max(0, 100 - (mean_diff * 2))
+        accuracy = int(max(0, 100 - (mean_diff * 2)))
         return accuracy
 
 # ------------------------------------------------------------

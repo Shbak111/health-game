@@ -31,7 +31,7 @@ public class Player {
     // 현재 운동 고유 id
     private ActionEntity action;
     private int calorie;
-
+    // 운동횟수
     private int count = 0;
     // WAIT, UNREADY, READY, INGAME, RESULT
     private String status = "WAIT";
@@ -46,6 +46,7 @@ public class Player {
     private String roomId;
     // 승/패 여부
     private String winLose;
+    private int combo = 0;  // 콤보 카운트 추가
 
     @Override
     public String toString() {
@@ -72,6 +73,7 @@ public class Player {
                 ", damage=" + damage +
                 ", roomId='" + roomId + '\'' +
                 ", winLose='" + winLose + '\'' +
+                ", combo=" + combo +
                 '}';
     }
 }

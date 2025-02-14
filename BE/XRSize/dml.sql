@@ -49,14 +49,14 @@ INSERT INTO monsters (name, hp, damage, standing_img, attack_img, attack_ani) VA
 ('guildmonster', 5000, 500, '/monsters/guildmonster.png', '/monsters/guildmonster.png', null);
 
 -- 운동 유형 테이블 데이터
-INSERT INTO actions (type, path, calorie) VALUES
-('Push-up', '/actions/push_up.gif', 10),
-('Squat', '/actions/squat.gif', 15),
-('Jumping Jack', '/actions/jumping_jack.gif', 8),
-('Lunges', '/actions/lunges.gif', 12),
-('Plank', '/actions/plank.gif', 5),
-('Burpees', '/actions/burpees.gif', 18),
-('Mountain Climber', '/actions/mountain_climber.gif', 14),
-('Sit-up', '/actions/sit_up.gif', 10),
-('High Knees', '/actions/high_knees.gif', 16),
-('Leg Raises', '/actions/leg_raises.gif', 9);
+INSERT INTO actions (type, path, easy_count, normal_count, hard_count, calorie) VALUES
+('Push-up', '/actions/push_up.gif', 6, 8, 10, 10),
+('Squat', '/actions/squat.gif', 12, 15, 18, 15),
+('Jumping Jack', '/actions/jumping_jack.gif', 8, 10, 12,8),
+('Lunges', '/actions/lunges.gif', 4, 5, 6, 12),
+('Plank', '/actions/plank.gif', 1, 1, 1, 5),
+('Burpees', '/actions/burpees.gif', 4, 5, 6, 18),
+('Mountain Climber', '/actions/mountain_climber.gif', 18, 20, 22, 14),
+('Knee-up', '/actions/knee_up.gif', 12, 15, 18, 10),
+('Dead-Lift', '/actions/deadlift.gif', 8, 10, 12, 16),
+('Jump-Squat', '/actions/jump_squat.gif', 8, 10, 12, 12);
