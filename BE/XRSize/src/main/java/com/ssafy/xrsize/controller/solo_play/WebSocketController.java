@@ -208,7 +208,8 @@ public class WebSocketController {
 
         simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", "game start");
     }
-
+    
+    // 멀티 플레이의 경우 인게임 페이지로 진입하는 것을 알려줘야 함. 그러기 위한 메서드
     @MessageMapping("/game/solo/flag")
     public void listenStartFlag(Map<String, Object> request) {
         String roomId = (String) request.get("roomid");
@@ -234,6 +235,18 @@ public class WebSocketController {
             player.setAccuracy((player.getAccSum() / player.getAccCount()));
             player.setCount(10);  // 운동 횟수 업데이트
         }
+    }
+
+    // 멀티 플레이 빠른 입장
+    @MessageMapping("/game/solo/quick-match")
+    public void quickMatch(Map<String, Object> request) {
+        String nickname = (String) request.get("nickname");
+        String roomId = gameService.quickMatch();
+
+        // 결과 roomId를 리턴 (null or String)
+        Map<String, Object> response = new HashMap<>();
+        response.put("roomid", roomId);
+        simpMessagingTemplate.convertAndSend("/topic/" + nickname + "/matching", response);
     }
 
     // 게임 일시정지 신호 수신

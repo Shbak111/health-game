@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import axios from "axios";
 import BackButton from "../../../commons/button/BackButton";
 import { getStompClient } from "../../../middleware/websocketMiddleware";  // getStompClient import 추가
+import { api } from "../../../commons/api/api.js"
 
 const SinglePlayMode = () => {
   const navigate = useNavigate();
@@ -14,6 +15,7 @@ const SinglePlayMode = () => {
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 확인
   const stompClient = getStompClient();  // useSelector 대신 getStompClient() 사용
   const user = useSelector((state) => state.auth.user);  // user 정보 가져오기
+
 
   // ✅ 페이지 마운트 시 `generateRoomId()` 실행
   useEffect(() => {
@@ -25,7 +27,8 @@ const SinglePlayMode = () => {
   // ✅ 방 ID 생성 함수
   const generateRoomId = async () => {
     try {
-      const res = await axios.get("http://localhost:8080/room/generate");
+      const res = await api.get("/room/generate");
+      // const res = await axios.get("http://localhost:8080/room/generate");
       setRoomId(res.data.roomId);
       console.log("Generated Room ID:", res.data.roomId);
     } catch (error) {
