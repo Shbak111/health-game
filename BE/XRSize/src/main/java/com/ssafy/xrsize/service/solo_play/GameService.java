@@ -615,9 +615,9 @@ public class GameService {
         System.out.println("멀티 결과 저장");
         for(Player player : room.getPlayers().values()) {
             if ("WIN".equals(player.getWinLose())){
-                userService.updateWin(player.getUserId(), (float) player.getAccSum() / player.getAccCount());
+                userService.updateWin(player.getUserId(), (float) player.getAccSum() / (player.getAccCount()+1));
             } else if ("LOSE".equals(player.getWinLose())){
-                userService.updateLose(player.getUserId(), (float) player.getAccSum() / player.getAccCount());
+                userService.updateLose(player.getUserId(), (float) player.getAccSum() / (player.getAccCount()+1));
             }
         }
     }
