@@ -88,7 +88,7 @@ const MultiPlayPage = () => {
         body: JSON.stringify({
           roomid: roomId,
           nickname: user.nickname,
-          userid: user.id,
+          userid: user.userId,
           difficulty: 1,
           type: 'MULTI',
           title: roomTitle || '제목 없음',
@@ -116,7 +116,7 @@ const MultiPlayPage = () => {
         body: JSON.stringify({
           roomid: roomId,
           nickname: user.nickname,
-          userid: user.id,
+          userid: user.userId,
           type: 'MULTI',
         })
       });
@@ -131,6 +131,15 @@ const MultiPlayPage = () => {
       console.error('Error joining room:', error);
     }
   };
+
+  useEffect(() => {
+    stompClient.publish({
+      destination: '/game/solo/remove',
+      body: JSON.stringify({
+        nickname: user.nickname,
+      })
+    });
+  }, [])
 
   // 페이지 변경 처리
   const handlePageChange = (direction) => {
@@ -169,49 +178,56 @@ const MultiPlayPage = () => {
         </div>
         <div className="multiplay-right-content">
           <div className="multiplay-room-buttons">
-            <div className="multiplay-room-button" onClick={() => setShowCreateModal(true)}>
-              <img src={roomButton1} alt="create room" />
+            <div className="multiplay-room-button" onClick={() => joinRoom(rooms[0]?.roomId)}>
+              <img src={roomButton1} alt="quick join" />
               <span>빠른입장</span>
             </div>
-            <div className="multiplay-room-button" onClick={() => handleQuickJoin()}>
-              <img src={roomButton2} alt="quick join" />
+            <div className="multiplay-room-button" onClick={() => setShowCreateModal(true)}>
+              <img src={roomButton2} alt="create room" />
               <span>방만들기</span>
             </div>
-            <div className="multiplay-room-button" onClick={() => handleRoomEnter()}>
+            <div className="multiplay-room-button" onClick={() => setShowCreateModal(true)}>
               <img src={roomButton3} alt="enter room" />
               <span>방 입장</span>
             </div>
           </div>
 
           <div className="multiplay-room-list-container">
-            {currentRooms.map((room) => (
-              <div key={room.roomId} className="multiplay-room-list-item">
-                <div>{room.roomId.slice(0, 8)}...</div>
-                <div>{room.title || '제목 없음'}</div>
-                <div>{room.status === 'WAIT' ? '대기중' : '게임중'}</div>
-                <div className="multiplay-room-players">
-                  {Object.keys(room.players || {}).map(nickname => (
-                    <span key={nickname} className="multiplay-player-nickname">
-                      {nickname}
-                      {room.players[nickname].grant === 'MANAGER' && ' (방장)'}
+            <div className="multiplay-room-list">
+              {currentRooms.map((room, index) => (
+                <div 
+                  key={room.roomId} 
+                  className="multiplay-room-list-item clickable"
+                  onClick={() => {
+                    if (room.status === 'WAIT' && Object.keys(room.players || {}).length < 2) {
+                      joinRoom(room.roomId);
+                    }
+                  }}
+                >
+                  <div className="room-number">{(currentPage - 1) * roomsPerPage + index + 1}</div>
+                  <div>{room.title || '제목 없음'}</div>
+                  
+                  <div className="multiplay-room-players">
+                    <span className="multiplay-player-count">
+                      ({Object.keys(room.players || {}).length}/2)
                     </span>
-                  ))}
-                  <span className="multiplay-player-count">
-                    ({Object.keys(room.players || {}).length}/2)
-                  </span>
+                    <div className="players-hover-info">
+                      {Object.keys(room.players || {}).map(nickname => (
+                        <div key={nickname} className="player-info">
+                          {nickname}
+                          {room.players[nickname].grant === 'MANAGER' && ' (방장)'}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    {room.status !== 'WAIT' ? '게임중' : 
+                     Object.keys(room.players || {}).length >= 2 ? '가득참' : '대기중'}
+                  </div>
                 </div>
-                <div>
-                  {room.status !== 'WAIT' || Object.keys(room.players || {}).length >= 2 ? (
-                    <button className="multiplay-join-button" disabled>입장불가</button>
-                  ) : (
-                    <button className="multiplay-join-button" onClick={() => joinRoom(room.roomId)}>
-                      참가하기
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-
+              ))}
+            </div>
+            
             <div className="multiplay-pagination">
               <img 
                 src={leftCursor} 
@@ -241,17 +257,17 @@ const MultiPlayPage = () => {
       {showCreateModal && (
         <div className="multiplay-modal-overlay">
           <div className="multiplay-modal-content">
-            <h2>방 만들기</h2>
+            <h2 className="multiplay-modal-title">방 만들기</h2>
             <input
               type="text"
               value={roomTitle}
               onChange={(e) => setRoomTitle(e.target.value)}
               placeholder="방 제목을 입력하세요"
-              className="room-title-input"
+              className="multiplay-room-title-input"
             />
             <div className="multiplay-modal-buttons">
-              <button onClick={createRoom}>생성</button>
-              <button onClick={() => {
+              <button className="multiplay-modal-button" onClick={createRoom}>생성</button>
+              <button className="multiplay-modal-button" onClick={() => {
                 setShowCreateModal(false);
                 setRoomTitle('');
               }}>취소</button>

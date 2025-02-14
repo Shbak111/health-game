@@ -132,13 +132,7 @@ public class GameService {
             System.out.println("유저가 존재하지 않는 방이므로 방 삭제!");
             // 방이 삭제 되었음으로 방 재조회 결과 반환
             selectRoomList(room.getType());
-        } else {
-            Map<String, Object> response = new HashMap<>();
-            response.put("status", room);
-            simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
         }
-
-        
         System.out.println("삭제 후 rooms: " + rooms);
     }
 
@@ -163,16 +157,29 @@ public class GameService {
         if (room.getPlayers().isEmpty()) {
             System.out.println("유저가 존재하지 않는 방이므로 방 삭제!");
             rooms.remove(roomId);
+            selectRoomList("MULTI");
+        } else {
+            selectRoomStatus(roomId);
         }
     }
 
+    public void removePlayerFromAllrooms(String nickname) {
+        System.out.println("멀티 로비 진입으로 인해 모든 방에서 플레이어 제거 시도");
+        for(RoomStatus room : rooms.values()) {
+            exitRoom(room.getRoomId(), nickname);
+        }
+        System.out.println("플레이어가 참가된 모든 방에서 제거 후: " + rooms.values());
+
+        selectRoomList("MULTI");
+    }
+
     // 방 생성
-    public void generateRoom(String roomId, String type, int difficulty) {
-        // 1.스테이지 모드 방 생성
-        // 추후에 이거 생성할 때, 난이도 받아야 함.
+    public void generateRoom(String roomId, String type, int difficulty, String title) {
+        // 1.방 생성
         RoomStatus room = rooms.computeIfAbsent(roomId, id ->
                 RoomStatus.builder()
                         .roomId(id)
+                        .title(title)
                         .actionTime(5)
                         .status("WAIT")
                         .type(type)
@@ -207,12 +214,34 @@ public class GameService {
         player.setStatus("UNREADY");
 
         room.getPlayers().put(player.getNickname(), player);
+        setFirstType(roomId);
 
         System.out.println(roomId + " 방에 유저 참가: " + player);
     }
 
+    // 레디, 레디 풀기
+    public void readyGame(String roomId, String nickname) {
+        RoomStatus room = findRoom(roomId);
+
+        Player player = room.getPlayers().get(nickname);
+
+        if("UNREADY".equals(player.getStatus())) {
+            player.setStatus("READY");
+        } else if("READY".equals(player.getStatus())){
+            player.setStatus("UNREADY");
+        }
+    }
+
+    public void selectRoomStatus(String roomId) {
+        Map<String, Object> response = new HashMap<>();
+        RoomStatus room = findRoom(roomId);
+        response.put("status", room);
+        // 클라이언트로 메시지 전송
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
+    }
+
     // 게임 시작 전 초기 세팅
-    public void SetFirstType(String roomId) {
+    public void setFirstType(String roomId) {
         RoomStatus room = findRoom(roomId);
         Map<String, Player> players = room.getPlayers();
         List<Monster> monsters = room.getMonster();
@@ -237,7 +266,7 @@ public class GameService {
                     player.setStatus("INGAME");
                     player.setHp(1000);
                     player.setType("ATTACK");
-                    this.setRandomAction(player);
+                    setRandomAction(player);
                 }
             } else {
                 int baseId = (room.getDifficulty() - 1) * 3 + 1;
@@ -492,6 +521,7 @@ public class GameService {
          */
     }
 
+    // 결과 전송
     public void sendResult(String roomId) {
         RoomStatus roomStatus = findRoom(roomId);
         if (roomStatus == null) {
@@ -500,7 +530,7 @@ public class GameService {
         }
 
         Map<String, Object> response = new HashMap<>();
-        List<StageResult> resultList = new ArrayList<>();
+        Map<String, StageResult> resultList = new HashMap<>();
         System.out.println("sendResult 호출, roomId: " + roomId);
 
         try {
@@ -524,7 +554,7 @@ public class GameService {
                 result.setNickname(player.getNickname());
                 result.setCalorie(player.getCalorie());
                 result.setWinLose(player.getWinLose());
-                resultList.add(result);
+                resultList.put(player.getNickname(), result);
             }
 
             response.put("result", resultList);
