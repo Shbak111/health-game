@@ -26,15 +26,15 @@ const EXERCISE_GUIDES = {
 const MultiInGamePlay = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const roomId = location.state?.roomId || null; // ✅ `stageMode.jsx`에서 전달된 roomId
+  const roomId = location.state?.roomId || null;
   const user = useSelector((state) => state.auth.user);
   const mynickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기 // ✅ 현재 플레이어 닉네임 (임시 값)
 
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 가져오기
   const stompClient = getStompClient(); // ✅ Redux에서 WebSocket 클라이언트 가져오기
 
-  const [player, setPlayer] = useState(null);
-  const [enemy, setEnemy] = useState(null);
+  const [player, setPlayer] = useState(false);
+  const [enemy, setEnemy] = useState(false);
 
   const [enemyNickname, setEnemyNickname] = useState(null);
 
@@ -51,7 +51,7 @@ const MultiInGamePlay = () => {
   const [exerciseFrame, setExerciseFrame] = useState(null); // 웹캠 분석 이미지
   const [turn, setTurn] = useState(1);
   const [turnType, setTurnType] = useState(null);
-  const [nextExercise, setNextExercise] = useState("");
+  const [nextExercise, setNextExercise] = useState("스쿼트");
   const [exerciseCount, setExerciseCount] = useState(0); // 수행한 운동 횟수
   const [showResult, setShowResult] = useState(false); // 결과 모달 상태
   const [timeLeft, setTimeLeft] = useState(5); // ✅ 운동 제한시간 30초
@@ -123,6 +123,8 @@ const MultiInGamePlay = () => {
 
     let count = 3;
 
+    setCountdown(`다음 운동: ${nextExercise}`);
+
     const interval = setInterval(() => {
       setCountdown((prev) => {
         if (prev === 1) {
@@ -144,6 +146,27 @@ const MultiInGamePlay = () => {
 
     setCountdown(count); // ✅ 초기 카운트다운 값 설정
   };
+
+  // ✅ 플레이어 둘이 입장하면 `startCountdown()` 실행
+    useEffect(() => {
+      if (player && enemy) {
+        console.log("👥 두 플레이어 입장 완료! 카운트다운 시작!");
+        setTimeout(() => {
+          startCountdown();
+        }, 1000);
+      }
+    }, [player, enemy]);
+
+    // ✅ 턴이 바뀔 때마다 `startCountdown()` 실행
+    useEffect(() => {
+      if (turn > 1) {
+        console.log(`🔄 턴 변경됨 → 새로운 턴 ${turn}, 카운트다운 시작!`);
+        setTimeout(() => {
+          startCountdown();
+        }, 3000);
+      }
+    }, [turn]);
+
 
   // ✅ FastAPI WebSocket을 통해 운동 데이터 수신
   useEffect(() => {
@@ -197,8 +220,13 @@ const MultiInGamePlay = () => {
 
   // ✅ 게임 WebSocket 메시지 수신
   useEffect(() => {
+    console.log('a', stompClient)
+    console.log('b', isConnected)
+    console.log('c', roomId)
     if (stompClient && isConnected && roomId) {
       console.log(`🔗 게임 WebSocket 구독 시작: /topic/${roomId}/status`);
+      setPlayer(true)
+      setEnemy(true)
 
       // ✅ 게임 종료 WebSocket 구독 추가
       const resultSubscription = stompClient.subscribe(
@@ -211,9 +239,9 @@ const MultiInGamePlay = () => {
             console.log("🏁 게임 종료 결과: ", resultData);
             stopAccuracyUpdate();
             setShowResult(true); // ✅ 결과 모달 표시
-            setavgAcc(resultData.result[0].avgAcc);
-            setcalorie(resultData.result[0].calorie);
-            setwinorlose(resultData.result[0].winLose);
+            setavgAcc(resultData.result[mynickname].avgAcc);
+            setcalorie(resultData.result[mynickname].calorie);
+            setwinorlose(resultData.result[mynickname].winLose);
           }
         }
       );
@@ -222,59 +250,71 @@ const MultiInGamePlay = () => {
         `/topic/${roomId}/status`,
         (message) => {
           const data = JSON.parse(message.body);
-          // console.log("📩 받은 메시지:", data);
+          console.log("📩 받은 메시지:", data);
+          console.log("좀ㅈ돼라ㅗ괴롬ㄹㄴ히ㅓㅏㅚㅏ;ㅓㅇㄹㄴ뮤ㅗ", data.status)
 
-          if (data.status) {
-            const players = data.players;
-            setEnemyNickname(
-              Object.keys(players).find((nickname) => nickname !== mynickname)
-            );
-            const myData = data.status.players?.[mynickname];
-            const enemyData = data.status.players?.[enemyNickname];
+          const players = data.status.players;
+          console.log(players)
+          
+          setEnemyNickname(
+            Object.keys(players).find((nickname) => nickname !== mynickname)
+          );
+          const myData = data.status.players?.[mynickname];
+          const enemyData = data.status.players?.[enemyNickname];
+          console.log("ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ", enemyData)
 
-            setTimeLeft(data.status.actionTime); // ✅ 백엔드에서 받은 제한 시간 반영
+          
 
-            // ✅ 조건문 없이 그대로 반영
-            setTimeSpend(data.status.spendTime);
-            setTurn(data.status.turn);
-
-            setExerciseCount(data.status.players?.[mynickname]?.count || 0);
-
-            setTurnType(data.status.players?.[mynickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반영
-
-            setPlayerCharacter(
-              `http://localhost:8080${data?.status.players?.[mynickname]?.standingImg}`
-            ); // ✅ 백엔드에서 받은 내 캐릭터 반영
-
-            setEnemyCharacter(
-              `http://localhost:8080${data?.status.players?.[enemyNickname]?.standingImg}`
-            ); // ✅ 백엔드에서 받은 상대방 캐릭터 반영
-
-            if (myData) {
-              // ✅ 첫 번째 턴이라면 maxPlayerHP를 설정
-              console.log("턴정보", data.status.turn);
-              setPlayerHP(myData.hp);
-            }
-
-            // ✅ 몬스터 체력 업데이트
-            if (enemyData) {
-              setEnemyHP(enemyData.hp);
-            }
-
-            console.log("🔄 백에서 받은 데이터: ", data.status);
+          // ✅ 첫 턴이면 MANAGER가 공격, PARTICIPANT가 방어
+          if (data.status.turn === 1) {
+            setTurnType(myData.grant === "MANAGER" ? "ATTACK" : "DEFENSE");
+          } else {
+            setTurnType(myData.type);
           }
 
-          // ✅ 턴이 바뀌면 일시정지 요청 및 모달 열기
-          if (
-            data.status.actionTime === 5 &&
-            data.status.turn !== turn &&
-            data.status.turn <= 6 &&
-            data.status.status !== "RESULT"
-          ) {
-            stopAccuracyUpdate();
-            sendPauseRequest();
+          setTimeLeft(data.status.actionTime); // ✅ 백엔드에서 받은 제한 시간 반영
+
+          // ✅ 조건문 없이 그대로 반영
+          setTimeSpend(data.status.spendTime);
+          setTurn(data.status.turn);
+
+          setExerciseCount(data.status.players?.[mynickname]?.count || 0);
+
+          setTurnType(data.status.players?.[mynickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반영
+
+          setPlayerCharacter(
+            `http://localhost:8080${data?.status.players?.[mynickname]?.standingImg}`
+          ); // ✅ 백엔드에서 받은 내 캐릭터 반영
+
+          setEnemyCharacter(
+            `http://localhost:8080${data?.status.players?.[enemyNickname]?.standingImg}`
+          ); // ✅ 백엔드에서 받은 상대방 캐릭터 반영
+
+          if (myData) {
+            // ✅ 첫 번째 턴이라면 maxPlayerHP를 설정
+            console.log("턴정보", data.status.turn);
+            setPlayerHP(myData.hp);
           }
+
+          // ✅ 몬스터 체력 업데이트
+          if (enemyData) {
+            setEnemyHP(enemyData.hp);
+          }
+
+          console.log("🔄 백에서 받은 데이터: ", data.status);
+        
+
+        // ✅ 턴이 바뀌면 일시정지 요청
+        if (
+          data.status.actionTime === 5 &&
+          data.status.turn !== turn &&
+          data.status.turn <= 6 &&
+          data.status.status !== "RESULT"
+        ) {
+          stopAccuracyUpdate();
+          sendPauseRequest();
         }
+      }
       );
       if (stompClient && isConnected && roomId) {
         console.log(`🔗 웹소켓 구독 추가: /topic/${roomId}/calculateTime`);
@@ -520,6 +560,10 @@ const MultiInGamePlay = () => {
         <h2>현재 턴: {turn}/6</h2>
       </div>
 
+      <button className="exit-button" onClick={() => navigate("/main")}>
+        게임 나가기
+      </button>
+
       {/* 체력 바 & 타이머 */}
       <div className="single-game-status">
         <div className="single-hp-bar-container">
@@ -546,7 +590,7 @@ const MultiInGamePlay = () => {
         </div>
       </div>
 
-      {/* 캐릭터와 몬스터 */}
+      {/* 나와 상대 플레이어어 */}
       <div className="battle-scene">
         <img
           src={playerCharacter}

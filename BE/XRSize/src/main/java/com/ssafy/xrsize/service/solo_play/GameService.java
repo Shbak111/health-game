@@ -283,7 +283,7 @@ public class GameService {
         } else if ("MULTI".equals(room.getType())) {
             // 일반 모드에서는 공수교대를 설정
             for (Player player : players.values()) {
-                player.setHp(100);
+                player.setHp(1000);
                 player.setType("MANAGER".equals(player.getGrant()) ? "ATTACK" : "DEFENSE");
                 setRandomAction(player);
             }
@@ -615,9 +615,9 @@ public class GameService {
         System.out.println("멀티 결과 저장");
         for(Player player : room.getPlayers().values()) {
             if ("WIN".equals(player.getWinLose())){
-                userService.updateWin(player.getUserId(), (float) player.getAccSum() / player.getAccCount());
+                userService.updateWin(player.getUserId(), (float) player.getAccSum() / (player.getAccCount()+1));
             } else if ("LOSE".equals(player.getWinLose())){
-                userService.updateLose(player.getUserId(), (float) player.getAccSum() / player.getAccCount());
+                userService.updateLose(player.getUserId(), (float) player.getAccSum() / (player.getAccCount()+1));
             }
         }
     }
