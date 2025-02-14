@@ -125,29 +125,10 @@ public class GameScheduler {
                 player.setCount(0);
             }
 
-            // 챌린지 모드일 경우 3초의 준비 시간 부여
-            if (roomStatus.getDifficulty() == 4) {
-                roomStatus.setStatus("PREPARE");  // 준비 상태로 변경
-                roomStatus.setActionTime(3);  // 3초의 준비 시간
-                
-                // 새로운 액션 할당
-                for (Player player : roomStatus.getPlayers().values()) {
-                    gameService.setRandomAction(player);
-                }
-
-                // 준비 시간 상태 전송
-                Map<String, Object> prepareResponse = new HashMap<>();
-                prepareResponse.put("status", "PREPARE");
-                prepareResponse.put("nextAction", roomStatus.getPlayers().values().iterator().next().getAction());
-                simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/prepare", prepareResponse);
-            } else {
-                // 턴이 끝났으므로 액션 타임을 다시 초기화 (30초)
+            // 턴이 끝났으므로 액션 타임을 다시 초기화 (30초)
             roomStatus.setActionTime(5);
             roomStatus.setSpendTime(roomStatus.getSpendTime() + 1); // 전체 소요 시간 증가
-                gameService.ChangePlayerType(roomId);
-            }
-            
-            roomStatus.setSpendTime(roomStatus.getSpendTime() + 1);
+            gameService.ChangePlayerType(roomId);
         } else {
             // 1초마다 실행되는 로직
             roomStatus.setActionTime(roomStatus.getActionTime() - 1);
