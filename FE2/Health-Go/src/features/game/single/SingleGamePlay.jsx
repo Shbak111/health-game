@@ -4,7 +4,6 @@ import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 import SingleGameResult from "./SingleGameResult";
 import { getStompClient } from "../../../middleware/websocketMiddleware"; // ✅ WebSocket 가져오기
-import squatGif from "../../../assets/workout/squat_10.gif"; // ✅ GIF 파일 추가
 import { useNavigate } from "react-router-dom";
 import SUCCESS from "../../../assets/images/SUCCESS.png";
 import FAIL from "../../../assets/images/FAIL.png";
@@ -28,7 +27,6 @@ const SingleGamePlay = () => {
   const [turn, setTurn] = useState(1);
   const [face, setFace] = useState(0); // 필요없으면 지워도 됨
   const [turnType, setTurnType] = useState("ATTACK"); // ✅ 기본값: ATTACK
-  const [exerciseCount, setExerciseCount] = useState(0); // 수행한 운동 횟수
   const [showResult, setShowResult] = useState(false); // 결과 모달 상태
   const [showExerciseModal, setShowExerciseModal] = useState(true); // 운동 가이드 모달 상태
   const [timeLeft, setTimeLeft] = useState(30); // ✅ 운동 제한시간 30초
@@ -51,6 +49,7 @@ const SingleGamePlay = () => {
   // const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
   const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
   const [repCount, setRepCount] = useState(0);  // 운동 개수 count
+  const [exerciseGif, setExerciseGif] = useState(null); // 운동 GIF 설정
 
   const [playerHP, setPlayerHP] = useState(null); // 플레이어 체력
   const [enemyHP, setEnemyHP] = useState(null); // 몬스터 체력
@@ -250,7 +249,8 @@ const SingleGamePlay = () => {
             setTimeSpend(data.status.spendTime);
             setTurn(data.status.turn);
             setFace(data.status.face);
-            setExerciseCount(data.status.players?.[nickname]?.count || 0);
+            setExerciseGif(`http://localhost:8080${data?.status.players?.[nickname]?.action?.path}`);
+            console.log("gif 주소 : http://localhost:8080" + data?.status.players?.[nickname]?.action?.path)
             if (data.status.turn !== 1) {
               // setTimeout(() => {
               setTurnType(data.status.players?.[nickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반영
@@ -619,7 +619,7 @@ const SingleGamePlay = () => {
             </div>
             <div className="single-exercise-example">
               <img
-                src={squatGif}
+                src={exerciseGif}
                 alt="스쿼트 예시"
                 className="single-exercise-example-img"
               />
