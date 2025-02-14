@@ -496,13 +496,39 @@ public class GameService {
     public void increaseTurn(String roomId) {
         RoomStatus room = findRoom(roomId);
         room.setTurn(room.getTurn() + 1);
-        
+
         // 한계 턴 수인 10턴을 넘어가면 게임 종료
         // 챌린지에서는 턴 수 제한이 필요없어서 제외(민우)
-        if(room.getDifficulty() != 4 && room.getTurn() > 6) {
-            for(Player player : room.getPlayers().values()) {
-                player.setWinLose("LOSE");
+        if (room.getDifficulty() != 4 && room.getTurn() > 6) {
+            if ("MULTI".equals(room.getType())) {
+                Player winner = null;
+                int maxHp = -1;
+
+                // 가장 높은 HP를 가진 플레이어 찾기
+                for (Player player : room.getPlayers().values()) {
+                    if (player.getHp() > maxHp) {
+                        maxHp = player.getHp();
+                        winner = player;
+                    } else if (player.getHp() == maxHp && "DEFENSE".equals(player.getType())) {
+                        // 동일한 HP라면 DEFENSE 타입이 우선 승리
+                        winner = player;
+                    }
+                }
+
+                // 승자가 결정되면 나머지 플레이어는 패배 처리
+                for (Player player : room.getPlayers().values()) {
+                    if (player == winner) {
+                        player.setWinLose("WIN");
+                    } else {
+                        player.setWinLose("LOSE");
+                    }
+                }
+            } else {
+                for (Player player : room.getPlayers().values()) {
+                    player.setWinLose("LOSE");
+                }
             }
+
             endGame(roomId);
         }
     }
