@@ -263,7 +263,6 @@ public class GameService {
             if (room.getDifficulty() == 4) {
                 monsters.add(monsterService.generateMonster(10));
                 for (Player player : players.values()) {
-                    player.setStatus("INGAME");
                     player.setHp(1000);
                     player.setType("ATTACK");
                     setRandomAction(player);
@@ -275,7 +274,6 @@ public class GameService {
                 }
                 // 일반 모드에서는 공수교대를 설정
                 for (Player player : players.values()) {
-                    player.setStatus("INGAME");
                     player.setHp(1000);
                     player.setType("MANAGER".equals(player.getGrant()) ? "ATTACK" : "DEFENSE");
                     setRandomAction(player);
@@ -283,19 +281,20 @@ public class GameService {
             }
         // 방 타입이 MULTI인 경우
         } else if ("MULTI".equals(room.getType())) {
-            // 게임을 시작하고자 하는데, 방의 참가자가 다 차지 않은 경우 게임 실행 불가.
-            if(players.size() < 2) throw new XRSizeCustomException(XRSizeErrorCode.NOT_FULL);
-
             // 일반 모드에서는 공수교대를 설정
             for (Player player : players.values()) {
-                player.setStatus("INGAME");
                 player.setHp(100);
                 player.setType("MANAGER".equals(player.getGrant()) ? "ATTACK" : "DEFENSE");
                 setRandomAction(player);
             }
         }
+    }
 
-        // 방 인게임 설정
+    public void changePlayerAndRoomToIngame(String roomId) {
+        RoomStatus room = findRoom(roomId);
+        for (Player player : players.values()) {
+            player.setStatus("INGAME");
+        }
         room.setStatus("INGAME");
     }
 
