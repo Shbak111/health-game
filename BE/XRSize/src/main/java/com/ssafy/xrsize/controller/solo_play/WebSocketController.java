@@ -28,7 +28,6 @@ import java.util.Map;
 @Controller
 @EnableScheduling
 @RequiredArgsConstructor
-@RequestMapping("/api")
 public class WebSocketController {
 
     private final SimpMessagingTemplate simpMessagingTemplate;

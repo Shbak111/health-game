@@ -18,7 +18,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         // STOMP 환경 상에서 * 특수 문자로 설정이 불가능
-        registry.addEndpoint("/ws").setAllowedOrigins("*");
+        registry.addEndpoint("/api/ws").setAllowedOrigins("https://i12e202.p.ssafy.io", "http://localhost:8080");
     }
 
     @Override
