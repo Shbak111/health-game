@@ -117,37 +117,41 @@ const MultiInGamePlay = () => {
   }, [enemyHP]);
 
   // ✅ 카운트다운 시작 함수
+  // ✅ 카운트다운 시작 함수
   const startCountdown = () => {
     console.log(`🕒 카운트다운 시작 → 현재 턴: ${turn}`);
 
     setIsGameStarted(false); // ✅ 카운트다운 시작 전에 false로 초기화
     setShowCountdown(true);
 
-    let count = 3;
-
+    // 1. 다음 운동 안내 표시 (1초 동안)
     setCountdown(`다음 운동: ${nextExercise}`);
+    
+    setTimeout(() => {
+      let count = 3;
+      setCountdown(count);
 
-    const interval = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev === 1) {
-          clearInterval(interval);
-          setCountdown("Game Start");
+      const interval = setInterval(() => {
+        setCountdown((prev) => {
+          if (prev === 1) {
+            clearInterval(interval);
+            setCountdown("Game Start");
 
-          setTimeout(() => {
-            setShowCountdown(false);
-            setCountdown(null);
-            setIsGameStarted(true); // ✅ 게임이 시작됨을 기록하여 중복 실행 방지
-            onGameStart(); // ✅ 게임 시작 함수 호출
-          }, 1000);
+            setTimeout(() => {
+              setShowCountdown(false);
+              setCountdown(null);
+              setIsGameStarted(true); // ✅ 게임이 시작됨을 기록하여 중복 실행 방지
+              onGameStart(); // ✅ 게임 시작 함수 호출
+            }, 1000);
 
-          return null; // ✅ 상태를 null로 변경하여 카운트다운 종료
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    setCountdown(count); // ✅ 초기 카운트다운 값 설정
+            return null; // ✅ 상태를 null로 변경하여 카운트다운 종료
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }, 2000); // ✅ "다음 운동" 텍스트가 1초 동안 표시된 후 카운트다운 시작
   };
+
 
   // ✅ 플레이어 둘이 입장하면 `startCountdown()` 실행
   useEffect(() => {
