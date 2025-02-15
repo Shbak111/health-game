@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @RestController
+@RequestMapping("/api")
 public class GameController {
 
     private static final Logger logger = LoggerFactory.getLogger(GameController.class);
