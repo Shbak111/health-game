@@ -9,7 +9,8 @@ import SUCCESS from "../../../assets/images/SUCCESS.png";
 import FAIL from "../../../assets/images/FAIL.png";
 import ExerciseStatus from "../single/ExerciseStatus";
 import SingleGameResult from "../single/SingleGameResult";
-import "./MultiIngamePlay.css"
+import "./MultiIngamePlay.css";
+import { configureStore } from "@reduxjs/toolkit";
 
 // ✅ 운동 가이드 데이터
 const EXERCISE_GUIDES = {
@@ -55,7 +56,7 @@ const MultiInGamePlay = () => {
   const [nextExercise, setNextExercise] = useState("스쿼트");
   const [exerciseCount, setExerciseCount] = useState(0); // 수행한 운동 횟수
   const [showResult, setShowResult] = useState(false); // 결과 모달 상태
-  const [timeLeft, setTimeLeft] = useState(5); // ✅ 운동 제한시간 30초
+  const [timeLeft, setTimeLeft] = useState(30); // ✅ 운동 제한시간 30초
   const [timeSpend, setTimeSpend] = useState(0); // 운동 진행시간(tts 때문에 만듦)
   const accuracyIntervalRef = useRef(null); // ✅ 정확도 전송을 관리할 Ref
   const [playerAttack, setPlayerAttack] = useState(null); // 몬스터 공격 이미지 상태 추가
@@ -149,25 +150,24 @@ const MultiInGamePlay = () => {
   };
 
   // ✅ 플레이어 둘이 입장하면 `startCountdown()` 실행
-    useEffect(() => {
-      if (player && enemy) {
-        console.log("👥 두 플레이어 입장 완료! 카운트다운 시작!");
-        setTimeout(() => {
-          startCountdown();
-        }, 1000);
-      }
-    }, [player, enemy]);
+  useEffect(() => {
+    if (player && enemy) {
+      console.log("👥 두 플레이어 입장 완료! 카운트다운 시작!");
+      setTimeout(() => {
+        startCountdown();
+      }, 1000);
+    }
+  }, [player, enemy]);
 
-    // ✅ 턴이 바뀔 때마다 `startCountdown()` 실행
-    useEffect(() => {
-      if (turn > 1) {
-        console.log(`🔄 턴 변경됨 → 새로운 턴 ${turn}, 카운트다운 시작!`);
-        setTimeout(() => {
-          startCountdown();
-        }, 3000);
-      }
-    }, [turn]);
-
+  // ✅ 턴이 바뀔 때마다 `startCountdown()` 실행
+  useEffect(() => {
+    if (turn > 1) {
+      console.log(`🔄 턴 변경됨 → 새로운 턴 ${turn}, 카운트다운 시작!`);
+      setTimeout(() => {
+        startCountdown();
+      }, 3000);
+    }
+  }, [turn]);
 
   // ✅ FastAPI WebSocket을 통해 운동 데이터 수신
   useEffect(() => {
@@ -221,13 +221,13 @@ const MultiInGamePlay = () => {
 
   // ✅ 게임 WebSocket 메시지 수신
   useEffect(() => {
-    console.log('a', stompClient)
-    console.log('b', isConnected)
-    console.log('c', roomId)
+    console.log("a", stompClient);
+    console.log("b", isConnected);
+    console.log("c", roomId);
     if (stompClient && isConnected && roomId) {
       console.log(`🔗 게임 WebSocket 구독 시작: /topic/${roomId}/status`);
-      setPlayer(true)
-      setEnemy(true)
+      setPlayer(true);
+      setEnemy(true);
 
       // ✅ 게임 종료 WebSocket 구독 추가
       const resultSubscription = stompClient.subscribe(
@@ -252,19 +252,17 @@ const MultiInGamePlay = () => {
         (message) => {
           const data = JSON.parse(message.body);
           console.log("📩 받은 메시지:", data);
-          console.log("좀ㅈ돼라ㅗ괴롬ㄹㄴ히ㅓㅏㅚㅏ;ㅓㅇㄹㄴ뮤ㅗ", data.status)
+          console.log("좀ㅈ돼라ㅗ괴롬ㄹㄴ히ㅓㅏㅚㅏ;ㅓㅇㄹㄴ뮤ㅗ", data.status);
 
           const players = data.status.players;
-          console.log(players)
-          
+          console.log(players);
+
           setEnemyNickname(
             Object.keys(players).find((nickname) => nickname !== mynickname)
           );
           const myData = data.status.players?.[mynickname];
           const enemyData = data.status.players?.[enemyNickname];
-          console.log("ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ", enemyData)
-
-          
+          console.log("ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ", enemyData);
 
           // ✅ 첫 턴이면 MANAGER가 공격, PARTICIPANT가 방어
           if (data.status.turn === 1) {
@@ -303,19 +301,20 @@ const MultiInGamePlay = () => {
           }
 
           console.log("🔄 백에서 받은 데이터: ", data.status);
-        
 
-        // ✅ 턴이 바뀌면 일시정지 요청
-        if (
-          data.status.actionTime === 5 &&
-          data.status.turn !== turn &&
-          data.status.turn <= 6 &&
-          data.status.status !== "RESULT"
-        ) {
-          stopAccuracyUpdate();
-          sendPauseRequest();
+          // ✅ 턴이 바뀌면 일시정지 요청
+          if (
+            data.status.actionTime === 30 &&
+            data.status.turn !== turn &&
+            data.status.turn <= 6 &&
+            data.status.status !== "RESULT"
+          ) {
+            stopAccuracyUpdate();
+            console.log('1', data.status.turn)
+            console.log('2', turn)
+            sendPauseRequest();
+          }
         }
-      }
       );
       if (stompClient && isConnected && roomId) {
         console.log(`🔗 웹소켓 구독 추가: /topic/${roomId}/calculateTime`);

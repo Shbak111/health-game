@@ -1,0 +1,20 @@
+.challenge-damage-container {
+  display: flex;
+  justify-content: center; /* 가로 중앙 정렬 */
+  align-items: center; /* 세로 중앙 정렬 */
+  font-size: 3rem; /* 글씨 크기 */
+  font-weight: bold; /* 볼드 처리 */
+  text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5); /* 약간의 그림자 효과 */
+  margin-bottom: 30px;
+}
+
+.challenge-damage-label {
+  color: white; /* "누적 데미지" 부분은 흰색 */
+  margin-right: 10px; /* 숫자와 간격 */
+}
+
+.challenge-damage-value {
+  color: yellow; /* 숫자는 붉은색 */
+  font-size: 3.5rem; /* 숫자만 약간 더 크게 */
+  font-weight: 900; /* 더 두껍게 */
+}

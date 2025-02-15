@@ -8,6 +8,7 @@ import SUCCESS from "../../../assets/images/SUCCESS.png";
 import FAIL from "../../../assets/images/FAIL.png";
 import ExerciseStatus from "../single/ExerciseStatus";
 import SingleGameResult from "../single/SingleGameResult";
+import "./ChallengeMode.css"
 
 
 // ✅ 운동 가이드 데이터
@@ -47,7 +48,7 @@ const ChallengeMode = () => {
   const [nextExercise, setNextExercise] = useState("스쿼트");
   const [exerciseCount, setExerciseCount] = useState(0); // 수행한 운동 횟수
   const [showResult, setShowResult] = useState(false); // 결과 모달 상태
-  const [timeLeft, setTimeLeft] = useState(5); // ✅ 운동 제한시간 30초
+  const [timeLeft, setTimeLeft] = useState(30); // ✅ 운동 제한시간 30초
   const [timeSpend, setTimeSpend] = useState(0); // 운동 진행시간(tts 때문에 만듦)
   const accuracyIntervalRef = useRef(null); // ✅ 정확도 전송을 관리할 Ref
   const [playerAttack, setPlayerAttack] = useState(null); // 몬스터 공격 이미지 상태 추가
@@ -59,6 +60,8 @@ const ChallengeMode = () => {
   const [countdown, setCountdown] = useState(null); // ✅ 카운트다운 상태 추가
   const [showCountdown, setShowCountdown] = useState(false); // ✅ 카운트다운 표시 여부
   const [isGameStarted, setIsGameStarted] = useState(false); // ✅ 게임 시작 여부 상태 추가
+
+  const [accDamage, setAccDamage] = useState(0) // 누적 데미지 계산산
 
   const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
   const exerciseGuide = EXERCISE_GUIDES[currentExercise];
@@ -73,8 +76,7 @@ const ChallengeMode = () => {
 
   const [success, setSuccess] = useState(false);
   const [fail, setFail] = useState(false);
-
-
+  
   // ✅ 카운트다운 시작 함수
   const startCountdown = () => {
     console.log(`🕒 카운트다운 시작 → 현재 턴: ${turn}`);
@@ -121,6 +123,9 @@ const ChallengeMode = () => {
     // ✅ 턴이 바뀔 때마다 `startCountdown()` 실행
     useEffect(() => {
       if (turn > 1) {
+          stopAccuracyUpdate();
+          console.log('2', turn)
+          sendPauseRequest();
         console.log(`🔄 턴 변경됨 → 새로운 턴 ${turn}, 카운트다운 시작!`);
         setTimeout(() => {
           startCountdown();
@@ -179,6 +184,10 @@ const ChallengeMode = () => {
     }
   };
 
+  useEffect(() => {
+    console.log("🎯 업데이트된 데미지 텍스트:", damageText);
+  }, [damageText]);
+
   // ✅ 게임 WebSocket 메시지 수신
   useEffect(() => {
     console.log('a', stompClient)
@@ -214,7 +223,9 @@ const ChallengeMode = () => {
 
           setTimeLeft(data.status.actionTime); // ✅ 백엔드에서 받은 제한 시간 반영
           setTimeSpend(data.status.spendTime); 
+
           setTurn(data.status.turn);
+
           setRemainingTime(data.remainingTime)
 
           setExerciseCount(data.status.players?.[mynickname]?.count || 0);
@@ -231,15 +242,18 @@ const ChallengeMode = () => {
           console.log("🔄 백에서 받은 데이터: ", data.status);
         
 
-        // ✅ 턴이 바뀌면 일시정지 요청
-        if (
-          data.status.actionTime === 5 &&
-          data.status.turn !== turn &&
-          data.status.status !== "RESULT"
-        ) {
-          stopAccuracyUpdate();
-          sendPauseRequest();
-        }
+        // // ✅ 턴이 바뀌면 일시정지 요청
+        // if (
+        //   data.status.spendTime % 31 === 0 &&
+        //   data.status.spendTime !== 0 &&
+        //   data.status.actionTime === 30 &&
+        //   data.status.status !== "RESULT" 
+        // ) {
+        //   stopAccuracyUpdate();
+        //   console.log('1', data.status.turn)
+        //   console.log('2', turn)
+        //   sendPauseRequest();
+        // }
       }
       );
       if (stompClient && isConnected && roomId) {
@@ -277,9 +291,10 @@ const ChallengeMode = () => {
                 setSuccess(true);
                 setAttackSuccess("user-attack-success");
                 setDamageText(
-                  `-${data?.calculateTime?.players?.[mynickname]?.damage}`
+                  data?.calculateTime?.players?.[mynickname]?.damage
                 );
                 setDamagePosition({ top: "30%", left: "80%" });
+                setAccDamage(prevDamage => prevDamage + data?.calculateTime?.players?.[mynickname]?.damage);
               } else {
                 // 공격 실패 시 애니메이션 설정
                 setFail(true);
@@ -359,8 +374,6 @@ const ChallengeMode = () => {
     } else if (turn > 1) {
       // ✅ 이후 턴에서는 게임 재개 요청만 실행
       console.log(`▶️ 게임 재개 요청 → 방 ID: ${roomId}, 현재 턴: ${turn}`);
-
-      // 모달 닫을 때 재개 요청
       stompClient.publish({
         destination: `/game/solo/${roomId}/turn`,
       });
@@ -416,13 +429,15 @@ const ChallengeMode = () => {
 
       {/* 중앙에 운동 제한 시간 및 남은 턴 표시 */}
       <div className="single-game-timer">
-        <h2>남은 시간: {remainingTime}</h2>
+        <h2>현재 턴: {turn}/10</h2>
         <h2>제한 시간: {timeLeft}s</h2>
       </div>
 
-      <button className="multi-exit-button" onClick={onExitRoom}>
-        게임 나가기
-      </button>
+      <div className="challenge-damage-container">
+        <span className="challenge-damage-label">누적 데미지</span>
+        <span className="challenge-damage-value">{accDamage}</span>
+      </div>
+
 
       {/* 나와 상대 플레이어어 */}
       <div className="battle-scene">
