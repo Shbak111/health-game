@@ -259,6 +259,17 @@ const SingleGamePlay = () => {
             } else {
               setTurnType(data.status.players?.[nickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반
             }
+
+            if (difficulty === 1) {
+              setMaxCount(data?.status.players?.[nickname]?.action?.easyCount);
+            }
+            if (difficulty === 2) {
+              setMaxCount(data?.status.players?.[nickname]?.action?.normalCount);
+            }
+            if (difficulty === 3) {
+              setMaxCount(data?.status.players?.[nickname]?.action?.hardCount);
+            }
+
             setPlayerCharacter(
               `http://localhost:8080${data?.status.players?.[nickname]?.standingImg}`
             ); // ✅ 백엔드에서 받은 캐릭터 반영
@@ -735,7 +746,9 @@ const SingleGamePlay = () => {
             <div className="single-exercise-stat">
               <p className="single-exercise-stat-p">
                 {/* 개수 count 로직 완성 후 주석 해제 */}
-                {exerciseGuide.title} <span className="single-exercise-stat-span">{repCount}/10회</span>
+                {exerciseGuide.title}
+                {exerciseGuide.eng !== "PLANK" && <span className="single-exercise-stat-span">{repCount}/{maxCount}회</span>}
+                {exerciseGuide.eng === "PLANK" && <span className="single-exercise-stat-span">{timeLeft}초</span>}
                 {/* 팔굽혀 펴기 <span className="single-exercise-stat-span">{repCount}/10회</span> */}
               </p>
               <p className="single-exercise-stat-p">
