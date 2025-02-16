@@ -9,7 +9,7 @@ import SUCCESS from "../../../assets/images/SUCCESS.png";
 import FAIL from "../../../assets/images/FAIL.png";
 import ExerciseStatus from "./ExerciseStatus";
 import ExerciseGuide from "../ExerciseGuide";
-import { FASTAPI_WS_URL, createFastApiWebSocket } from "../../commons/api/api.js"; // FastAPI 관련 export 코드 import (새로 추가)
+import { FASTAPI_WS_URL, createFastApiWebSocket } from "../../../commons/api/api.js"; // FastAPI 관련 export 코드 import (새로 추가)
 
 
 const SingleGamePlay = () => {
