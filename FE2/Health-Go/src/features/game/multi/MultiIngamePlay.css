@@ -444,6 +444,7 @@ body {
   cursor: pointer;
   font-size: 1rem;
   font-family: "BinggraeBold";
+  z-index: 1000;
 }
 
 /* 유저 사망 애니메이션 */
