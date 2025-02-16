@@ -2,6 +2,7 @@
 import "../app/App.css"; // 전역 스타일
 // import Signup from "../features/auth/signup/Signup";
 import StartPage from "../features/start/StartPage";
+import { Outlet } from 'react-router-dom';
 function App() {
   return (
     <div className="app-container">
@@ -9,6 +10,7 @@ function App() {
       {/* <Login /> */}
       {/* <Signup /> */}
       <StartPage />
+      <Outlet />
     </div>
   );
 }
