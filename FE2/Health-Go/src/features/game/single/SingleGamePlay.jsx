@@ -9,6 +9,7 @@ import SUCCESS from "../../../assets/images/SUCCESS.png";
 import FAIL from "../../../assets/images/FAIL.png";
 import ExerciseStatus from "./ExerciseStatus";
 import ExerciseGuide from "../ExerciseGuide";
+import { FASTAPI_WS_URL, createFastApiWebSocket } from "../../commons/api/api.js"; // FastAPI 관련 export 코드 import (새로 추가)
 
 
 const SingleGamePlay = () => {
@@ -149,7 +150,7 @@ const SingleGamePlay = () => {
 
   // ✅ FastAPI WebSocket을 통해 운동 데이터 수신
   useEffect(() => {
-    const ws = new WebSocket("ws://localhost:8000/ws");
+    const ws = createFastApiWebSocket();
 
     ws.onopen = () => {
       console.log("Exercise WebSocket Connected");

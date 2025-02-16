@@ -13,7 +13,6 @@ export const api = axios.create({
   withCredentials: true,
 });
 
-
 // 요청 인터셉터: 요청 전에 토큰을 헤더에 추가
 api.interceptors.request.use(
   (config) => {
@@ -82,7 +81,6 @@ export const checkDuplicateId = async (loginId) => {
   console.log("🔥 중복 확인 결과:", response.data); // ✅ 중복 확인 결과 확인
   return response.data;
 };
-
 
 // ✅ 닉네임 중복 체크
 export const checkDuplicateNickname = async (nickname) => {
@@ -167,5 +165,16 @@ export const getDamageRanking = async () => {
   }
 };
 
-
 export default api;
+
+// --------------------------------------------------
+// FastAPI 관련 추가 코드 (새로 추가하는 부분)
+// --------------------------------------------------
+
+// FastAPI WebSocket URL export - Production uses wss, development uses ws
+export const FASTAPI_WS_URL = import.meta.env.PROD
+  ? 'wss://i12e202.p.ssafy.io/ws' // Production FastAPI WebSocket URL
+  : 'ws://localhost:8000/ws';       // Development FastAPI WebSocket URL
+
+// FastAPI WebSocket connection factory export - returns a new WebSocket instance for FastAPI
+export const createFastApiWebSocket = () => new WebSocket(FASTAPI_WS_URL); // Creates and returns FastAPI WebSocket connection
