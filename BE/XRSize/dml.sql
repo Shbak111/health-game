@@ -45,18 +45,18 @@ INSERT INTO monsters (name, hp, damage, standing_img, attack_img, attack_ani) VA
 ('hard1', 2500, 250, '/monsters/hard1_standing.png', '/monsters/hard1_attack.png', '/monsters/hard1_attack_animation.png'),
 ('hard2', 3000, 300, '/monsters/hard2_standing.png', '/monsters/hard2_attack.png', '/monsters/hard2_attack_animation.png'),
 ('hard3', 3500, 350, '/monsters/hard3_standing.png', '/monsters/hard3_attack.png', '/monsters/hard3_attack_animation.png'),
-('challenge', 4000, 400, '/monsters/challangemonster.png', '/monsters/challangemonster.png', null),
-('guildmonster', 5000, 500, '/monsters/guildmonster.png', '/monsters/guildmonster.png', null);
+('challenge', 90000000, 400, '/monsters/challangemonster.png', '/monsters/challangemonster.png', null),
+('guildmonster', 500000, 500, '/monsters/guildmonster.png', '/monsters/guildmonster.png', null);
 
 -- 운동 유형 테이블 데이터
 INSERT INTO actions (type, path, easy_count, normal_count, hard_count, calorie) VALUES
-('Push-up', '/actions/push_up.gif', 6, 8, 10, 10),
-('Squat', '/actions/squat.gif', 12, 15, 18, 15),
+('Burpees', '/actions/burpees.gif', 4, 5, 6, 18),
+('Jump-Squat', '/actions/jump_squat.gif', 8, 10, 12, 12),
 ('Jumping Jack', '/actions/jumping_jack.gif', 8, 10, 12,8),
+('Push-up', '/actions/push_up.gif', 6, 8, 10, 10),
+('Dead-Lift', '/actions/deadlift.gif', 8, 10, 12, 16),
 ('Lunges', '/actions/lunges.gif', 4, 5, 6, 12),
 ('Plank', '/actions/plank.gif', 1, 1, 1, 5),
-('Burpees', '/actions/burpees.gif', 4, 5, 6, 18),
-('Mountain Climber', '/actions/mountain_climber.gif', 18, 20, 22, 14),
+('Squat', '/actions/squat.gif', 12, 15, 18, 15),
 ('Knee-up', '/actions/knee_up.gif', 12, 15, 18, 10),
-('Dead-Lift', '/actions/deadlift.gif', 8, 10, 12, 16),
-('Jump-Squat', '/actions/jump_squat.gif', 8, 10, 12, 12);
+('Mountain Climber', '/actions/mountain_climber.gif', 18, 20, 22, 14);

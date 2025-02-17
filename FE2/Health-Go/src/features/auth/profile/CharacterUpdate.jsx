@@ -4,10 +4,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { updateUserInfoSlice } from "../../auth/authSlice";
 import "../signup/CharacterSelect.css";
 import BackButton from "../../../commons/button/BackButton";
+import { getStompClient } from "../../../middleware/websocketMiddleware";
 
 const CharacterUpdate = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const stompClient = getStompClient();
   
   const { loginId, user } = useSelector((state) => state.auth)
 
@@ -45,6 +47,15 @@ const CharacterUpdate = () => {
 
     try {
       dispatch(updateUserInfoSlice({loginId, userData:characterUpdateData}))
+      stompClient.publish({
+        destination: "/game/solo/hello",
+        body: JSON.stringify({
+          nickname: user.nickname,
+          userid: user.userId,
+          character: characterUpdateData.characterImg,
+        }),
+      });
+      
       navigate("/profile");
     } catch (error) {
       console.error(error)
