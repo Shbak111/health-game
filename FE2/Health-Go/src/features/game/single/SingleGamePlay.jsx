@@ -11,6 +11,9 @@ import ExerciseStatus from "./ExerciseStatus";
 import ExerciseGuide from "../ExerciseGuide";
 import { useWebcam } from '../../../commons/webcam/hooks/useWebcam';
 
+//사진 import를 위해 환경변수를 이용한 경로 지정
+const API_URL = import.meta.env.VITE_API_URL;
+
 const SingleGamePlay = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -222,7 +225,7 @@ const SingleGamePlay = () => {
             setTimeSpend(data.status.spendTime);
             setTurn(data.status.turn);
             setFace(data.status.face);
-            setExerciseGif(`http://localhost:8080${data?.status.players?.[nickname]?.action?.path}`);
+            setExerciseGif(`${API_URL}${data?.status.players?.[nickname]?.action?.path}`);
             if (data.status.turn !== 1) {
               // setTimeout(() => {
               setTurnType(data.status.players?.[nickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반영
@@ -245,19 +248,19 @@ const SingleGamePlay = () => {
             }
 
             setPlayerCharacter(
-              `http://localhost:8080${data?.status.players?.[nickname]?.standingImg}`
+              `${API_URL}${data?.status.players?.[nickname]?.standingImg}`
             ); // ✅ 백엔드에서 받은 캐릭터 반영
             if (currentMonsterFace !== data.status.face) {
               setTimeout(() => {
                 setMonsterCharacter(
-                  `http://localhost:8080${
+                  `${API_URL}${
                     data?.status.monster?.[data.status.face]?.standingImg
                   }`
                 ); // ✅ 백엔드에서 받은 몬스터 캐릭터 반영
               }, 3000);
             } else {
               setMonsterCharacter(
-                `http://localhost:8080${
+                `${API_URL}${
                   data?.status.monster?.[data.status.face]?.standingImg
                 }`
               ); // ✅ 백엔드에서 받은 몬스터 캐릭터 반영
@@ -333,8 +336,8 @@ const SingleGamePlay = () => {
             // 받은 데이터 활용 (예: HP 업데이트, 애니메이션 실행 등)
             if (data.calculateTime) {
               console.log("🎯 새로운 턴이 시작됩니다!", data.calculateTime);
-              setPlayerAttack(`http://localhost:8080${data?.calculateTime.players?.[nickname]?.attackAni}`)
-              setMonsterAttack(`http://localhost:8080${data?.calculateTime.monster?.[data.calculateTime.face]?.attackAni}`)
+              setPlayerAttack(`${API_URL}${data?.calculateTime.players?.[nickname]?.attackAni}`)
+              setMonsterAttack(`${API_URL}${data?.calculateTime.monster?.[data.calculateTime.face]?.attackAni}`)
               
               // 추가적으로 데미지 관련 UI 업데이트 등 가능
               setTimeLeft(data.calculateTime.actionTime);
@@ -345,7 +348,7 @@ const SingleGamePlay = () => {
               console.log("공격 애니메이션 들어간다잉!");
               setAttackAnimation(true);
               setPlayerCharacter(
-                `http://localhost:8080${data?.calculateTime.players?.[nickname]?.attackImg}`
+                `${API_URL}${data?.calculateTime.players?.[nickname]?.attackImg}`
               ); // ✅ 백엔드에서 받은 캐릭터 반영
 
               // 공격 성공 시 애니메이션 설정
@@ -383,7 +386,7 @@ const SingleGamePlay = () => {
                 setAttackAnimation(false);
                 setPrevTurnType(turnType);
                 setPlayerCharacter(
-                  `http://localhost:8080${data?.calculateTime.players?.[nickname]?.standingImg}`
+                  `${API_URL}${data?.calculateTime.players?.[nickname]?.standingImg}`
                 ); // ✅ 백엔드에서 받은 캐릭터 반영
               }, 1000);
             }
@@ -396,7 +399,7 @@ const SingleGamePlay = () => {
               console.log("방어 애니메이션 들어간다잉!");
               setDefenseAnimation(true);
               setMonsterCharacter(
-                `http://localhost:8080${data?.calculateTime.monster?.[face]?.attackImg}`
+                `${API_URL}${data?.calculateTime.monster?.[face]?.attackImg}`
               );
               
 
@@ -408,7 +411,7 @@ const SingleGamePlay = () => {
                 setDefenseSuccess("user-defense-success");
                 setDamageText("방어 성공!");
                 setDamagePosition({ top: "30%", left: "30%" });
-                setShield(`http://localhost:8080${data?.calculateTime.players?.[nickname]?.defenseAni}`)
+                setShield(`${API_URL}${data?.calculateTime.players?.[nickname]?.defenseAni}`)
               } else {
                 // 방어 실패 시 애니메이션 설정
                 setFail(true);
@@ -435,7 +438,7 @@ const SingleGamePlay = () => {
                 setDefenseAnimation(false);
                 setPrevTurnType(turnType);
                 setMonsterCharacter(
-                  `http://localhost:8080${data?.calculateTime.monster?.[face]?.standingImg}`
+                  `${API_URL}${data?.calculateTime.monster?.[face]?.standingImg}`
                 );
                 setShield(null)
               }, 1000);

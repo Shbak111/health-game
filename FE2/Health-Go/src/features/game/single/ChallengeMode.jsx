@@ -24,6 +24,9 @@ import { useWebcam } from '../../../commons/webcam/hooks/useWebcam';
 //   },
 // };
 
+//사진 import를 위해 환경변수를 이용한 경로 지정
+const API_URL = import.meta.env.VITE_API_URL;
+
 const ChallengeMode = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -244,11 +247,11 @@ const ChallengeMode = () => {
           setExerciseCount(data.status.players?.[mynickname]?.count || 0);
 
           setPlayerCharacter(
-            `http://localhost:8080${data?.status.players?.[mynickname]?.standingImg}`
+            `${API_URL}${data?.status.players?.[mynickname]?.standingImg}`
           ); // ✅ 백엔드에서 받은 내 캐릭터 반영
 
           setEnemyCharacter(
-            `http://localhost:8080${data?.status.monster[0]?.standingImg}`
+            `${API_URL}${data?.status.monster[0]?.standingImg}`
           ); // ✅ 백엔드에서 받은 상대방 캐릭터 반영
 
           setExerciseCount(data.status.players?.[mynickname]?.count || 0);
@@ -278,7 +281,7 @@ const ChallengeMode = () => {
             if (data.calculateTime) {
               console.log("🎯 새로운 턴이 시작됩니다!", data.calculateTime);
               setPlayerAttack(
-                `http://localhost:8080${data?.calculateTime.players?.[mynickname]?.attackAni}`
+                `${API_URL}${data?.calculateTime.players?.[mynickname]?.attackAni}`
               );
 
               // 추가적으로 데미지 관련 UI 업데이트 등 가능
@@ -290,7 +293,7 @@ const ChallengeMode = () => {
               console.log("공격 애니메이션 들어간다잉!");
               setAttackAnimation(true);
               setPlayerCharacter(
-                `http://localhost:8080${data?.calculateTime.players?.[mynickname]?.attackImg}`
+                `${API_URL}${data?.calculateTime.players?.[mynickname]?.attackImg}`
               ); // ✅ 백엔드에서 받은 캐릭터 반영
 
               // 공격 성공 시 애니메이션 설정
@@ -323,7 +326,7 @@ const ChallengeMode = () => {
                 setDamageText("");
                 setAttackAnimation(false);
                 setPlayerCharacter(
-                  `http://localhost:8080${data?.calculateTime.players?.[mynickname]?.standingImg}`
+                  `${API_URL}${data?.calculateTime.players?.[mynickname]?.standingImg}`
                 ); // ✅ 백엔드에서 받은 캐릭터 반영
               }, 1000);
             }

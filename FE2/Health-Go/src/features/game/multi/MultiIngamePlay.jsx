@@ -27,6 +27,9 @@ import { useWebcam } from '../../../commons/webcam/hooks/useWebcam';
 //   },
 // };
 
+//사진 import를 위해 환경변수를 이용한 경로 지정
+const API_URL = import.meta.env.VITE_API_URL;
+
 const MultiInGamePlay = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -309,11 +312,11 @@ const MultiInGamePlay = () => {
           setTurnType(data.status.players?.[mynickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반영
 
           setPlayerCharacter(
-            `http://localhost:8080${data?.status.players?.[mynickname]?.standingImg}`
+            `${API_URL}${data?.status.players?.[mynickname]?.standingImg}`
           ); // ✅ 백엔드에서 받은 내 캐릭터 반영
 
           setEnemyCharacter(
-            `http://localhost:8080${data?.status.players?.[enemyNickname]?.standingImg}`
+            `${API_URL}${data?.status.players?.[enemyNickname]?.standingImg}`
           ); // ✅ 백엔드에서 받은 상대방 캐릭터 반영
 
           if (myData) {
@@ -356,10 +359,10 @@ const MultiInGamePlay = () => {
             if (data.calculateTime) {
               console.log("🎯 새로운 턴이 시작됩니다!", data.calculateTime);
               setPlayerAttack(
-                `http://localhost:8080${data?.calculateTime.players?.[mynickname]?.attackAni}`
+                `${API_URL}${data?.calculateTime.players?.[mynickname]?.attackAni}`
               );
               setEnemyAttack(
-                `http://localhost:8080${data?.calculateTime.players?.[enemyNickname]?.attackAni}`
+                `${API_URL}${data?.calculateTime.players?.[enemyNickname]?.attackAni}`
               );
 
               // 추가적으로 데미지 관련 UI 업데이트 등 가능
@@ -371,7 +374,7 @@ const MultiInGamePlay = () => {
               console.log("공격 애니메이션 들어간다잉!");
               setAttackAnimation(true);
               setPlayerCharacter(
-                `http://localhost:8080${data?.calculateTime.players?.[mynickname]?.attackImg}`
+                `${API_URL}${data?.calculateTime.players?.[mynickname]?.attackImg}`
               ); // ✅ 백엔드에서 받은 캐릭터 반영
 
               // 공격 성공 시 애니메이션 설정
@@ -408,7 +411,7 @@ const MultiInGamePlay = () => {
                 setAttackAnimation(false);
                 setPrevTurnType(turnType);
                 setPlayerCharacter(
-                  `http://localhost:8080${data?.calculateTime.players?.[mynickname]?.standingImg}`
+                  `${API_URL}${data?.calculateTime.players?.[mynickname]?.standingImg}`
                 ); // ✅ 백엔드에서 받은 캐릭터 반영
               }, 1000);
             }
@@ -421,7 +424,7 @@ const MultiInGamePlay = () => {
               console.log("방어 애니메이션 들어간다잉!");
               setDefenseAnimation(true);
               setEnemyCharacter(
-                `http://localhost:8080${data?.calculateTime.players?.[enemyNickname]?.attackImg}`
+                `${API_URL}${data?.calculateTime.players?.[enemyNickname]?.attackImg}`
               );
 
               // 방어 성공 시 애니메이션 설정
@@ -433,7 +436,7 @@ const MultiInGamePlay = () => {
                 setDamageText("방어 성공!");
                 setDamagePosition({ top: "30%", left: "30%" });
                 setShield(
-                  `http://localhost:8080${data?.calculateTime.players?.[mynickname]?.defenseAni}`
+                  `${API_URL}${data?.calculateTime.players?.[mynickname]?.defenseAni}`
                 );
               } else {
                 // 방어 실패 시 애니메이션 설정
@@ -461,7 +464,7 @@ const MultiInGamePlay = () => {
                 setDefenseAnimation(false);
                 setPrevTurnType(turnType);
                 setEnemyCharacter(
-                  `http://localhost:8080${data?.calculateTime.players?.[enemyNickname]?.standingImg}`
+                  `${API_URL}${data?.calculateTime.players?.[enemyNickname]?.standingImg}`
                 );
                 setShield(null);
               }, 1000);
