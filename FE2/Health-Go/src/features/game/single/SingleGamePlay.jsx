@@ -165,6 +165,11 @@ const SingleGamePlay = () => {
         setExerciseFrame(`data:image/jpeg;base64,${data.image}`); // 분석된 웹캠 이미지 업데이트
       } catch (error) {
         console.error("Error parsing exercise data:", error);
+        console.error("WebSocket error details:", {
+          error,
+          readyState: ws.readyState,
+          url: ws.url
+        });
       }
     };
 

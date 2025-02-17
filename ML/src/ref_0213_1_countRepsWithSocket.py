@@ -244,7 +244,7 @@ class ExercisePhaseAnalyzer:
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=["http://localhost:3000","https://i12e202.p.ssafy.io"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

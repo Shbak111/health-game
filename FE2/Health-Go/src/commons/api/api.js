@@ -177,4 +177,27 @@ export const FASTAPI_WS_URL = import.meta.env.PROD
   : 'ws://localhost:8000/ws';       // Development FastAPI WebSocket URL
 
 // FastAPI WebSocket connection factory export - returns a new WebSocket instance for FastAPI
-export const createFastApiWebSocket = () => new WebSocket(FASTAPI_WS_URL); // Creates and returns FastAPI WebSocket connection
+export const createFastApiWebSocket = () => {
+  console.log('Creating FastAPI WebSocket connection to:', FASTAPI_WS_URL);
+  
+  const ws = new WebSocket(FASTAPI_WS_URL);
+  
+  // 디버깅을 위한 기본 이벤트 리스너 추가
+  ws.addEventListener('open', () => {
+    console.log('FastAPI WebSocket connection opened');
+  });
+
+  ws.addEventListener('error', (error) => {
+    console.error('FastAPI WebSocket error:', error);
+  });
+
+  ws.addEventListener('close', (event) => {
+    console.log('FastAPI WebSocket closed:', {
+      code: event.code,
+      reason: event.reason,
+      wasClean: event.wasClean
+    });
+  });
+
+  return ws;
+};
