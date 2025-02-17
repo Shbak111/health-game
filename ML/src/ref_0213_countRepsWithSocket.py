@@ -129,7 +129,7 @@ EXERCISE_ANGLE_REF = {
 # ------------------------------------------------------------
 # 3) 단계 통과 임계 정확도(%)와 1분 타이머 설정 (필요 시 수정 가능)
 # ------------------------------------------------------------
-STAGE_PASS_THRESHOLD = 60   # 단계별 통과를 위한 최소 정확도(%)
+STAGE_PASS_THRESHOLD = 30   # 단계별 통과를 위한 최소 정확도(%)
 TIME_LIMIT_SECONDS = 60     # 운동 시간을 60초로 제한
 
 # ------------------------------------------------------------
@@ -278,7 +278,7 @@ async def websocket_endpoint(websocket: WebSocket):
     analyzer = ExercisePhaseAnalyzer(exercise_type="SQUAT")
     
     # GIF 파일 경로 (로컬 경로)
-    gif_path = r"C:\Users\gmltj\Desktop\S12P11E202\ML\data\gifs\refactored\squat_10.gif"
+    gif_path = r"C:\Users\SSAFY\Desktop\e202\ML\data\gifs\refactored\squat_3.gif"
     # 웹캠 대신 GifCapture 객체를 생성하여 사용합니다.
     cap = GifCapture(gif_path)
 
