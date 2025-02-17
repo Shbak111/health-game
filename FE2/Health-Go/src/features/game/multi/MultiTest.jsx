@@ -3,6 +3,7 @@ import { Client } from "@stomp/stompjs";
 import axios from "axios";
 import "./MultiTest.css"; // CSS 파일 추가
 import { useSelector } from "react-redux";
+import {api} from "../../../commons/api/api.js"
 
 const MultiTest = () => {
   const stompClientRef = useRef(null);
@@ -77,7 +78,8 @@ const MultiTest = () => {
 
     const generateRoom = async () => {
       try {
-        const res = await axios.get("http://localhost:8080/room/generate");
+        const res = await api.get("/room/generate");
+        // const res = await axios.get("http://localhost:8080/room/generate");
         setRoomId(res.data.roomId);
         stompClientRef.current.publish({
           destination: "/game/solo/generate",

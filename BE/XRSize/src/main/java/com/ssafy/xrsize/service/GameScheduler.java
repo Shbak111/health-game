@@ -122,7 +122,7 @@ public class GameScheduler {
             }
 
             // 턴이 끝났으므로 액션 타임을 다시 초기화 (30초)
-            roomStatus.setActionTime(5);
+            roomStatus.setActionTime(30);
             roomStatus.setSpendTime(roomStatus.getSpendTime() + 1); // 전체 소요 시간 증가
 
             if (roomStatus.getDifficulty() != 4) {

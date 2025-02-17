@@ -5,6 +5,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { getInfoUser } from '../../auth/authSlice';
 import axios from 'axios';
+import {api} from "../../../commons/api/api.js"
 
 import { getStompClient } from '../../../middleware/websocketMiddleware';
 
@@ -60,12 +61,20 @@ const MultiPlayPage = () => {
       }
     });
 
+    const matchingSub = stompClient.subscribe(`/topic/${user.nickname}/matching`, (message) => {
+      const data = JSON.parse(message.body);
+      console.log('Matching Received room id:', data);
+    });
+
     stompClient.publish({
       destination: '/game/list',
       body: JSON.stringify({ type: 'MULTI' }),
     });
 
-    return () => listSubscription.unsubscribe();
+    return () => {
+      listSubscription.unsubscribe();
+      matchingSub.unsubscribe();
+    }
   }, [user?.nickname, stompClient]);
 
   // 유저 정보 로딩
@@ -80,7 +89,8 @@ const MultiPlayPage = () => {
     if (!stompClient) return console.log('WebSocket not connected');
 
     try {
-      const { data } = await axios.get('http://localhost:8080/room/generate');
+      const {data} = await api.get("/room/generate");
+      // const { data } = await axios.get('http://localhost:8080/room/generate');
       const roomId = data.roomId;
       
       stompClient.publish({
@@ -141,6 +151,15 @@ const MultiPlayPage = () => {
     });
   }, [])
 
+  const onQuickMatching = () => {
+    stompClient.publish({
+      destination: '/game/solo/quick-match',
+      body: JSON.stringify({
+        nickname: user.nickname,
+      })
+    });
+  }
+
   // 페이지 변경 처리
   const handlePageChange = (direction) => {
     setCurrentPage((prev) =>
@@ -158,7 +177,9 @@ const MultiPlayPage = () => {
 
   return (
     <div className="multiplay-page">
-      <BackButton onClick={() => navigate(-1)} />
+      <BackButton 
+        locate="main"
+      />
       
       <div className="multiplay-content-wrapper">
         <div className="multiplay-character-panel">
@@ -178,7 +199,7 @@ const MultiPlayPage = () => {
         </div>
         <div className="multiplay-right-content">
           <div className="multiplay-room-buttons">
-            <div className="multiplay-room-button" onClick={() => joinRoom(rooms[0]?.roomId)}>
+            <div className="multiplay-room-button" onClick={() => onQuickMatching()}>
               <img src={roomButton1} alt="quick join" />
               <span>빠른입장</span>
             </div>
