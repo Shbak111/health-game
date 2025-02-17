@@ -119,9 +119,8 @@ public class GameScheduler {
                 gameService.ChangePlayerType(roomId);
             }
 
-            else if (roomStatus.getDifficulty() == 4 && turn == 10) {
+            else if (roomStatus.getDifficulty() == 4 && turn == 2) {
                 gameService.endGame(roomId);
-                stopGameScheduler(roomId, roomStatus);
                 return; // 추가 연산 중단
             }
         } else {
