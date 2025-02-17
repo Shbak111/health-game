@@ -9,19 +9,20 @@ import FAIL from "../../../assets/images/FAIL.png";
 import ExerciseStatus from "../single/ExerciseStatus";
 import SingleGameResult from "../single/SingleGameResult";
 import "./ChallengeMode.css";
+import ExerciseGuide from "../ExerciseGuide";
 
-// ✅ 운동 가이드 데이터
-const EXERCISE_GUIDES = {
-  스쿼트: {
-    title: "스쿼트",
-    description: [
-      "어깨너비보다 약간 넓게 다리를 벌립니다.",
-      "무릎이 발끝을 넘지 않도록 주의합니다.",
-      "허리를 곧게 펴고, 엉덩이를 뒤로 빼며 내려갑니다.",
-      "허벅지가 바닥과 수평이 될 때까지 내려갔다가 일어납니다.",
-    ],
-  },
-};
+// // ✅ 운동 가이드 데이터
+// const EXERCISE_GUIDES = {
+//   스쿼트: {
+//     title: "스쿼트",
+//     description: [
+//       "어깨너비보다 약간 넓게 다리를 벌립니다.",
+//       "무릎이 발끝을 넘지 않도록 주의합니다.",
+//       "허리를 곧게 펴고, 엉덩이를 뒤로 빼며 내려갑니다.",
+//       "허벅지가 바닥과 수평이 될 때까지 내려갔다가 일어납니다.",
+//     ],
+//   },
+// };
 
 const ChallengeMode = () => {
   const navigate = useNavigate();
@@ -63,7 +64,7 @@ const ChallengeMode = () => {
   const [accDamage, setAccDamage] = useState(0); // 누적 데미지 계산산
 
   const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
-  const exerciseGuide = EXERCISE_GUIDES[currentExercise];
+  // const exerciseGuide = EXERCISE_GUIDES[currentExercise];
 
   const [attackAnimation, setAttackAnimation] = useState(false); // 공격 애니메이션 발동
   const [damageText, setDamageText] = useState(""); // 데미지 텍스트
@@ -76,6 +77,11 @@ const ChallengeMode = () => {
   const [success, setSuccess] = useState(false);
   const [fail, setFail] = useState(false);
 
+  // 운동 종류에 따른 state 세팅
+  const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
+  const [repCount, setRepCount] = useState(0);  // 운동 개수 count
+  const [maxCount, setMaxCount] = useState(null); // 목표 운동 개수
+
   // ✅ 카운트다운 시작 함수
   const startCountdown = () => {
     console.log(`🕒 카운트다운 시작 → 현재 턴: ${turn}`);
@@ -84,7 +90,7 @@ const ChallengeMode = () => {
     setShowCountdown(true);
 
     // 1. 다음 운동 안내 표시 (1초 동안)
-    setCountdown(`다음 운동: ${nextExercise}`);
+    setCountdown(`다음 운동: ${exerciseGuide.title}`);
 
     setTimeout(() => {
       let count = 3;
@@ -145,7 +151,8 @@ const ChallengeMode = () => {
     ws.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        setAccuracy(data.angle_accuracy.toFixed(2)); // 정확도 수치 업데이트
+        setRepCount(data.rep_count || 0); // 운동 개수 업데이트
+        setAccuracy(data.overall_accuracy || 0); // 정확도 수치 업데이트
         setExerciseFrame(`data:image/jpeg;base64,${data.image}`); // 분석된 웹캠 이미지 업데이트
       } catch (error) {
         console.error("Error parsing exercise data:", error);
@@ -238,22 +245,20 @@ const ChallengeMode = () => {
             `http://localhost:8080${data?.status.monster[0]?.standingImg}`
           ); // ✅ 백엔드에서 받은 상대방 캐릭터 반영
 
-          console.log("🔄 백에서 받은 데이터: ", data.status);
+          setExerciseCount(data.status.players?.[mynickname]?.count || 0);
+          setMaxCount(data.status.players?.[mynickname]?.action?.easyCount || 10);
 
-          // // ✅ 턴이 바뀌면 일시정지 요청
-          // if (
-          //   data.status.spendTime % 31 === 0 &&
-          //   data.status.spendTime !== 0 &&
-          //   data.status.actionTime === 30 &&
-          //   data.status.status !== "RESULT"
-          // ) {
-          //   stopAccuracyUpdate();
-          //   console.log('1', data.status.turn)
-          //   console.log('2', turn)
-          //   sendPauseRequest();
-          // }
+          // 변경된 운동 종류 ML 서버에 반영
+          const newExercise = data?.status.players?.[mynickname]?.action?.actionId;
+          setExerciseGuide(ExerciseGuide[newExercise]);
+          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+            wsRef.current.send(JSON.stringify({exerciseType: exerciseGuide.eng}))
+          }
+
+          console.log("🔄 백에서 받은 데이터: ", data.status);
         }
       );
+
       if (stompClient && isConnected && roomId) {
         console.log(`🔗 웹소켓 구독 추가: /topic/${roomId}/calculateTime`);
 
@@ -389,24 +394,20 @@ const ChallengeMode = () => {
     if (isGameStarted && stompClient && isConnected) {
       console.log(`✅ 정확도 전송 시작!`);
 
-      // 기존 interval이 존재하면 정리
-      if (accuracyIntervalRef.current) {
-        clearInterval(accuracyIntervalRef.current);
-      }
+      console.log(`📡 정확도 업데이트: ${accuracy}%`);
 
-      accuracyIntervalRef.current = setInterval(() => {
-        setAccuracy((prevAccuracy) => {
-          console.log(`📡 정확도 업데이트: ${prevAccuracy}%`);
-          stompClient.publish({
-            destination: `/game/solo/${roomId}/acc`,
-            body: JSON.stringify({
-              nickname: mynickname,
-              accuracy: parseInt(prevAccuracy, 10),
-            }),
-          });
-          return prevAccuracy;
-        });
-      }, 1000);
+      console.log("전송 정확도 :", accuracy)
+      console.log("전송 개수 :", repCount)
+
+      // 정확도가 변경될 때마다 서버로 전송
+      stompClient.publish({
+        destination: `/game/solo/${roomId}/acc`,
+        body: JSON.stringify({
+          nickname: mynickname,
+          accuracy: parseInt(accuracy, 10),
+          count: parseInt(repCount, 10),
+        }),
+      });
 
       return () => {
         stopAccuracyUpdate(); // ✅ 게임이 멈추거나 언마운트될 때 정확도 전송 중지
@@ -491,10 +492,11 @@ const ChallengeMode = () => {
           {!success && !fail && (
             <div className="single-exercise-stat">
               <p className="single-exercise-stat-p">
-                푸쉬업{" "}
-                <span className="single-exercise-stat-span">
-                  {exerciseCount}/10회
-                </span>
+                {exerciseGuide.title}{" "}
+                {exerciseGuide.eng !== "PLANK" && <span className="single-exercise-stat-span">
+                  {repCount}/{maxCount}회
+                </span>}
+                {exerciseGuide.eng === "PLANK" && <span className="single-exercise-stat-span">{timeLeft}초</span>}
               </p>
               <p className="single-exercise-stat-p">
                 운동 정확도{" "}
