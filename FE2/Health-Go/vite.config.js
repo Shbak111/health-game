@@ -29,7 +29,7 @@ export default defineConfig(({ mode }) => ({
     minify: 'terser',
     terserOptions: {
       compress: {
-        drop_console: true,  // 배포 시 console.log 제거
+        // drop_console: true,  // 배포 시 console.log 제거
       },
     },
   }
