@@ -129,6 +129,7 @@ const MultiInGamePlay = () => {
 
     setIsGameStarted(false); // ✅ 카운트다운 시작 전에 false로 초기화
     setShowCountdown(true);
+    setRepCount(0);
 
     // 1. 다음 운동 안내 표시 (1초 동안)
     setCountdown(`다음 운동: ${exerciseGuide.title}`);
