@@ -6,6 +6,7 @@ import { getStompClient } from "../../../middleware/websocketMiddleware";
 import ExerciseStatus from "./ExerciseStatus";
 import SUCCESS from "../../../assets/images/SUCCESS.png";
 import FAIL from "../../../assets/images/FAIL.png";
+import { useWebcam } from '../../../commons/webcam/hooks/useWebcam';
 
 // 캐릭터 이미지 import
 import man1 from '../../../assets/images/character/man1.png';
@@ -32,12 +33,10 @@ const ChallengeMode = () => {
   const [turnTimeLeft, setTurnTimeLeft] = useState(5); // 턴 시간
   const [exerciseCount, setExerciseCount] = useState(0);
   const [requiredCount, setRequiredCount] = useState(0);
-  const [accuracy, setAccuracy] = useState(0);
   const [combo, setCombo] = useState(0);
   const [damage, setDamage] = useState(0);
   const [monsterHP, setMonsterHP] = useState(1000);
   const [maxMonsterHP, setMaxMonsterHP] = useState(1000);
-  const [exerciseFrame, setExerciseFrame] = useState(null);
   const [currentAction, setCurrentAction] = useState(null);
   const [totalDamage, setTotalDamage] = useState(0); // 누적 데미지 추가
   
@@ -52,8 +51,8 @@ const ChallengeMode = () => {
   const [playerCharacter, setPlayerCharacter] = useState(null);
   const [monsterCharacter, setMonsterCharacter] = useState(null);
 
-  // 웹캠 연결 상태 추가
-  const [isWebcamConnected, setIsWebcamConnected] = useState(false);
+  // useWebcam 훅 사용
+  const { exerciseFrame, accuracy, repCount, videoRef, canvasRef } = useWebcam(currentAction?.type);
 
   // 캐릭터 이미지 매핑
   const characterImages = {
@@ -91,38 +90,6 @@ const ChallengeMode = () => {
   useEffect(() => {
     console.log("User data:", user);
   }, [user]);
-
-  // ✅ FastAPI 웹캠 연결
-  useEffect(() => {
-    if (!isGameStarted) return; // 게임 시작 시에만 웹캠 연결
-
-    const ws = new WebSocket("ws://localhost:8000/ws");
-
-    ws.onopen = () => {
-      console.log("✅ ChallengeMode - 웹캠 WebSocket 연결 성공");
-    };
-
-    ws.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        setExerciseFrame(`data:image/jpeg;base64,${data.image}`);
-        if (!isWebcamConnected) setIsWebcamConnected(true);
-      } catch (error) {
-        console.error("❌ ChallengeMode - 웹캠 데이터 처리 중 에러:", error);
-      }
-    };
-
-    ws.onerror = (error) => {
-      console.error("❌ ChallengeMode - 웹캠 WebSocket 오류:", error);
-    };
-
-    return () => {
-      if (ws) {
-        ws.close();
-        console.log("❌ ChallengeMode - 웹캠 연결 해제");
-      }
-    };
-  }, [isGameStarted]);
 
   // ✅ 게임 시작 함수 수정
   const onGameStart = () => {
@@ -336,8 +303,8 @@ const ChallengeMode = () => {
 
           <div className="challenge-exercise-container">
             <div className="challenge-webcam-view">
-              {isWebcamConnected ? (
-                exerciseFrame ? <img src={exerciseFrame} alt="Exercise Analysis" /> : <div>프레임 수신 대기중...</div>
+              {exerciseFrame ? (
+                <img src={exerciseFrame} alt="Exercise Analysis" />
               ) : (
                 <div>웹캠 연결 중...</div>
               )}
@@ -370,6 +337,10 @@ const ChallengeMode = () => {
           {showFail && <img className="challenge-result-icon" src={FAIL} alt="Fail" />}
         </>
       )}
+
+      {/* 웹캠 관련 hidden elements */}
+      <video ref={videoRef} style={{ display: "none" }} />
+      <canvas ref={canvasRef} style={{ display: "none" }} />
     </div>
   );
 };

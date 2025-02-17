@@ -278,7 +278,7 @@ async def websocket_endpoint(websocket: WebSocket):
     analyzer = ExercisePhaseAnalyzer(exercise_type="SQUAT")
     
     # GIF 파일 경로 (로컬 경로)
-    gif_path = r"C:\Users\SSAFY\Desktop\e202\ML\data\gifs\refactored\squat_3.gif"
+    gif_path = r"C:\Users\SSAFY\Desktop\e202\ML\data\gifs\refactored\jumping_jack_4.gif"
     # 웹캠 대신 GifCapture 객체를 생성하여 사용합니다.
     cap = GifCapture(gif_path)
 
