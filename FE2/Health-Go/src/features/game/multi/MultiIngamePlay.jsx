@@ -11,19 +11,20 @@ import ExerciseStatus from "../single/ExerciseStatus";
 import SingleGameResult from "../single/SingleGameResult";
 import "./MultiIngamePlay.css";
 import { configureStore } from "@reduxjs/toolkit";
+import ExerciseGuide from "../ExerciseGuide";
 
-// ✅ 운동 가이드 데이터
-const EXERCISE_GUIDES = {
-  스쿼트: {
-    title: "스쿼트",
-    description: [
-      "어깨너비보다 약간 넓게 다리를 벌립니다.",
-      "무릎이 발끝을 넘지 않도록 주의합니다.",
-      "허리를 곧게 펴고, 엉덩이를 뒤로 빼며 내려갑니다.",
-      "허벅지가 바닥과 수평이 될 때까지 내려갔다가 일어납니다.",
-    ],
-  },
-};
+// // ✅ 운동 가이드 데이터
+// const EXERCISE_GUIDES = {
+//   스쿼트: {
+//     title: "스쿼트",
+//     description: [
+//       "어깨너비보다 약간 넓게 다리를 벌립니다.",
+//       "무릎이 발끝을 넘지 않도록 주의합니다.",
+//       "허리를 곧게 펴고, 엉덩이를 뒤로 빼며 내려갑니다.",
+//       "허벅지가 바닥과 수평이 될 때까지 내려갔다가 일어납니다.",
+//     ],
+//   },
+// };
 
 const MultiInGamePlay = () => {
   const navigate = useNavigate();
@@ -72,7 +73,7 @@ const MultiInGamePlay = () => {
   const [isGameStarted, setIsGameStarted] = useState(false); // ✅ 게임 시작 여부 상태 추가
 
   const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
-  const exerciseGuide = EXERCISE_GUIDES[currentExercise];
+  
 
   const [prevTurnType, setPrevTurnType] = useState("ATTACK"); // 이전 턴 타입 저장
   const [attackAnimation, setAttackAnimation] = useState(false); // 공격 애니메이션 발동
@@ -94,6 +95,11 @@ const MultiInGamePlay = () => {
 
   const [success, setSuccess] = useState(false);
   const [fail, setFail] = useState(false);
+
+  // 운동 종류에 따른 state 세팅
+  const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
+  const [repCount, setRepCount] = useState(0);  // 운동 개수 count
+  const [maxCount, setMaxCount] = useState(null); // 목표 운동 개수
 
   // ✅ 체력 변경 시 체력 바 업데이트
   useEffect(() => {
@@ -123,9 +129,10 @@ const MultiInGamePlay = () => {
 
     setIsGameStarted(false); // ✅ 카운트다운 시작 전에 false로 초기화
     setShowCountdown(true);
+    setRepCount(0);
 
     // 1. 다음 운동 안내 표시 (1초 동안)
-    setCountdown(`다음 운동: ${nextExercise}`);
+    setCountdown(`다음 운동: ${exerciseGuide.title}`);
     
     setTimeout(() => {
       let count = 3;
@@ -173,6 +180,8 @@ const MultiInGamePlay = () => {
     }
   }, [turn]);
 
+  const wsRef = useRef(null);
+
   // ✅ FastAPI WebSocket을 통해 운동 데이터 수신
   useEffect(() => {
     const ws = new WebSocket("ws://localhost:8000/ws");
@@ -184,7 +193,8 @@ const MultiInGamePlay = () => {
     ws.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        setAccuracy(data.angle_accuracy.toFixed(2)); // 정확도 수치 업데이트
+        setRepCount(data.rep_count || 0); // 운동 개수 업데이트
+        setAccuracy(data.overall_accuracy || 0); // 정확도 수치 업데이트
         setExerciseFrame(`data:image/jpeg;base64,${data.image}`); // 분석된 웹캠 이미지 업데이트
       } catch (error) {
         console.error("Error parsing exercise data:", error);
@@ -220,6 +230,7 @@ const MultiInGamePlay = () => {
         }),
       });
       console.log(`🚪 플레이어 ${mynickname}가 방 ${roomId}에서 퇴장`);
+      navigate("main")
     }
   };
 
@@ -282,6 +293,14 @@ const MultiInGamePlay = () => {
           setTurn(data.status.turn);
 
           setExerciseCount(data.status.players?.[mynickname]?.count || 0);
+          setMaxCount(data.status.players?.[mynickname]?.action?.easyCount || 10);
+
+          // 변경된 운동 종류 ML 서버에 반영
+          const newExercise = data?.status.players?.[mynickname]?.action?.actionId;
+          setExerciseGuide(ExerciseGuide[newExercise]);
+          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+            wsRef.current.send(JSON.stringify({exerciseType: exerciseGuide.eng}))
+          }
 
           setTurnType(data.status.players?.[mynickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반영
 
@@ -518,24 +537,30 @@ const MultiInGamePlay = () => {
     if (isGameStarted && stompClient && isConnected) {
       console.log(`✅ 정확도 전송 시작!`);
 
-      // 기존 interval이 존재하면 정리
-      if (accuracyIntervalRef.current) {
-        clearInterval(accuracyIntervalRef.current);
-      }
+      // // 기존 interval이 존재하면 정리
+      // if (accuracyIntervalRef.current) {
+      //   clearInterval(accuracyIntervalRef.current);
+      // }
 
-      accuracyIntervalRef.current = setInterval(() => {
-        setAccuracy((prevAccuracy) => {
-          console.log(`📡 정확도 업데이트: ${prevAccuracy}%`);
+      // accuracyIntervalRef.current = setInterval(() => {
+      //   setAccuracy((prevAccuracy) => {
+          console.log(`📡 정확도 업데이트: ${accuracy}%`);
+
+          console.log("전송 정확도 :", accuracy)
+          console.log("전송 개수 :", repCount)
+
+          // 정확도가 변경될 때마다 서버로 전송
           stompClient.publish({
             destination: `/game/solo/${roomId}/acc`,
             body: JSON.stringify({
               nickname: mynickname,
-              accuracy: parseInt(prevAccuracy, 10),
+              accuracy: parseInt(accuracy, 10),
+              count: parseInt(repCount, 10),
             }),
           });
-          return prevAccuracy;
-        });
-      }, 1000);
+          // return prevAccuracy;
+      //   });
+      // }, 1000);
 
       return () => {
         stopAccuracyUpdate(); // ✅ 게임이 멈추거나 언마운트될 때 정확도 전송 중지
@@ -674,10 +699,11 @@ const MultiInGamePlay = () => {
           {!success && !fail && (
             <div className="single-exercise-stat">
               <p className="single-exercise-stat-p">
-                푸쉬업{" "}
-                <span className="single-exercise-stat-span">
-                  {exerciseCount}/10회
-                </span>
+                {exerciseGuide.title}{" "}
+                {exerciseGuide.eng !== "PLANK" && <span className="single-exercise-stat-span">
+                  {repCount}/{maxCount}회
+                </span>}
+                {exerciseGuide.eng === "PLANK" && <span className="single-exercise-stat-span">{timeLeft}초</span>}
               </p>
               <p className="single-exercise-stat-p">
                 운동 정확도{" "}
