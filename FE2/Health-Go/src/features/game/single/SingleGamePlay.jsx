@@ -31,7 +31,7 @@ const SingleGamePlay = () => {
   const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
 
   //모듈화 해둔 부분 추가!!!
-  const { exerciseFrame, accuracy, repCount, videoRef, canvasRef } = useWebcam(exerciseGuide.eng);
+  const { exerciseFrame, accuracy, repCount, setRepCount, videoRef, canvasRef } = useWebcam(exerciseGuide.eng);
 
   const [turn, setTurn] = useState(1);
   const [face, setFace] = useState(0); // 필요없으면 지워도 됨
@@ -54,7 +54,6 @@ const SingleGamePlay = () => {
   const [countdown, setCountdown] = useState(null); // ✅ 카운트다운 상태 추가
   const [showCountdown, setShowCountdown] = useState(false); // ✅ 카운트다운 표시 여부
   const [isGameStarted, setIsGameStarted] = useState(false); // ✅ 게임 시작 여부 상태 추가
-
   
   
   const [exerciseGif, setExerciseGif] = useState(null); // 운동 GIF 설정
