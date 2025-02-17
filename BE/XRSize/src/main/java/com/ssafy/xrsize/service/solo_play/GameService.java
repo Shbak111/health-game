@@ -49,6 +49,11 @@ public class GameService {
         this.rooms = gameRepository.getRooms();
     }
 
+    public void setRequiredCount(String roomId) {
+        Player player = players.get(roomId);
+        player.setRequiredCount(player.getAction().getNormalCount());
+    }
+
     public ConcurrentHashMap<String, Player> getPlayers() {
         return gameRepository.getPlayers();
     }
@@ -346,7 +351,24 @@ public class GameService {
         // 액션 랜덤 생성
         int actionId = this.randomActionId(player.getType());
         ActionEntity actionEntity = actionService.selectAction(actionId);
+        RoomStatus roomStatus = findRoom(player.getRoomId());
+        int requiredCount;
+        // 난이도별 필요 운동 횟수 설정
+        switch(roomStatus.getDifficulty()) {
+            case 1: // EASY
+                requiredCount = actionEntity.getEasyCount();
+                break;
+            case 2: // NORMAL
+                requiredCount = actionEntity.getNormalCount();
+                break;
+            case 3: // HARD
+                requiredCount = actionEntity.getHardCount();
+                break;
+            default:
+                requiredCount = actionEntity.getNormalCount();
+        }
         player.setAction(actionEntity);
+        player.setRequiredCount(requiredCount);
     }
 
     // 데미지 계산
@@ -360,8 +382,7 @@ public class GameService {
             if (roomStatus.getDifficulty() == 4) {
                 for (Player player : roomStatus.getPlayers().values()) {
                     int acc = player.getAccuracy();
-                    ActionEntity action = player.getAction();
-                    int requiredCount = action.getNormalCount();
+                    int requiredCount = player.getRequiredCount();
 
                     List<Monster> monster = roomStatus.getMonster();
                     Monster currentMonster = monster.get(0);
@@ -396,23 +417,7 @@ public class GameService {
             } else {
                 for (Player player : roomStatus.getPlayers().values()) {
                     int acc = player.getAccuracy();
-                    ActionEntity action = player.getAction();
-                    int requiredCount;
-                    
-                    // 난이도별 필요 운동 횟수 설정
-                    switch(roomStatus.getDifficulty()) {
-                        case 1: // EASY
-                            requiredCount = action.getEasyCount();
-                            break;
-                        case 2: // NORMAL
-                            requiredCount = action.getNormalCount();
-                            break;
-                        case 3: // HARD
-                            requiredCount = action.getHardCount();
-                            break;
-                        default:
-                            requiredCount = action.getNormalCount();
-                    }
+                    int requiredCount = player.getRequiredCount();
 
                     List<Monster> monster = roomStatus.getMonster();
                     Monster currentMonster = monster.get(face);
@@ -475,7 +480,7 @@ public class GameService {
                     loser = player;
                 }
             }
-
+ 
             // 승자/패자 처리
             if (winner != null && loser != null) {
                 winner.setSuccess("TRUE");

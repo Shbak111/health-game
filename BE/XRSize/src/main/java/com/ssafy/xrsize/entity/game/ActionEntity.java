@@ -32,6 +32,9 @@ public class ActionEntity {
     @Column(name = "hard_count", nullable = false)
     private Integer hardCount;
 
+    @Column(name = "required_count")
+    private Integer requiredCount;
+
     @Column(name = "calorie", nullable = false)
     private Integer calorie;
 
@@ -44,6 +47,7 @@ public class ActionEntity {
                 ", easyCount=" + easyCount +
                 ", normalCount=" + normalCount +
                 ", hardCount=" + hardCount +
+                ", requiredCount=" + requiredCount +
                 ", calorie=" + calorie +
                 '}';
     }
