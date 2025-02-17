@@ -594,7 +594,7 @@ const SingleGamePlay = () => {
               <button className="resume-button" onClick={handleResume}>
                 게임 재개
               </button>
-              <button className="exit-button" onClick={() => navigate("/main")}>
+              <button className="exit-button" onClick={() => navigate("/main", {replace: true})}>
                 게임 나가기
               </button>
             </div>

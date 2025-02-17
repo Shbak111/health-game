@@ -47,7 +47,8 @@ const WaitingRoom = () => {
           state: {
             roomId: roomId,
             firstExercise: newExercise,
-          }
+          },
+          replace: true
         });
       }
     });
