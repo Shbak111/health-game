@@ -9,10 +9,7 @@ import SUCCESS from "../../../assets/images/SUCCESS.png";
 import FAIL from "../../../assets/images/FAIL.png";
 import ExerciseStatus from "./ExerciseStatus";
 import ExerciseGuide from "../ExerciseGuide";
-import { FASTAPI_WS_URL, createFastApiWebSocket } from "../../../commons/api/api.js"; // FastAPI 관련 export 코드 import (새로 추가)
-import { useWebcam } from '../../../commons/webcam/hooks/useWebcam';
-import WebcamView from '../../../commons/webcam/components/WebcamView';
-
+import { useWebcam } from '@/commons/webcam/hooks/useWebcam';
 const SingleGamePlay = () => {
   const navigate = useNavigate();
   const location = useLocation();
