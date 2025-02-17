@@ -157,9 +157,6 @@ const MultiPlayPage = () => {
   const onQuickMatching = () => {
     stompClient.publish({
       destination: '/game/solo/quick-match',
-      body: JSON.stringify({
-        nickname: user.nickname,
-      })
     });
   }
 
