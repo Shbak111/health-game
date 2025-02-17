@@ -10,7 +10,8 @@ import FAIL from "../../../assets/images/FAIL.png";
 import ExerciseStatus from "./ExerciseStatus";
 import ExerciseGuide from "../ExerciseGuide";
 import { FASTAPI_WS_URL, createFastApiWebSocket } from "../../../commons/api/api.js"; // FastAPI 관련 export 코드 import (새로 추가)
-
+import { useWebcam } from '../../../commons/webcam/hooks/useWebcam';
+import WebcamView from '../../../commons/webcam/components/WebcamView';
 
 const SingleGamePlay = () => {
   const navigate = useNavigate();
@@ -23,8 +24,14 @@ const SingleGamePlay = () => {
   const stompClient = getStompClient(); // ✅ Redux에서 WebSocket 클라이언트 가져오기
 
   // ✅ 운동 정확도 관련 상태
-  const [accuracy, setAccuracy] = useState(0); // 운동 정확도 상태
-  const [exerciseFrame, setExerciseFrame] = useState(null); // 웹캠 분석 이미지
+  //  !!!모듈화로 아래 3줄 분리
+  // const [accuracy, setAccuracy] = useState(0); // 운동 정확도 상태
+  // const [exerciseFrame, setExerciseFrame] = useState(null); // 웹캠 분석 이미지
+  // const [repCount, setRepCount] = useState(0);  // 운동 개수 count
+
+  //모듈화 해둔 부분 추가!!!
+  const { exerciseFrame, accuracy, repCount, videoRef, canvasRef } = useWebcam(exerciseGuide.eng);
+
   const [turn, setTurn] = useState(1);
   const [face, setFace] = useState(0); // 필요없으면 지워도 됨
   const [turnType, setTurnType] = useState("ATTACK"); // ✅ 기본값: ATTACK
@@ -49,7 +56,7 @@ const SingleGamePlay = () => {
 
   // const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
   const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
-  const [repCount, setRepCount] = useState(0);  // 운동 개수 count
+  
   const [exerciseGif, setExerciseGif] = useState(null); // 운동 GIF 설정
 
   const [playerHP, setPlayerHP] = useState(null); // 플레이어 체력
@@ -149,46 +156,47 @@ const SingleGamePlay = () => {
   const wsRef = useRef(null);
 
   // ✅ FastAPI WebSocket을 통해 운동 데이터 수신
-  useEffect(() => {
-    const ws = createFastApiWebSocket();
+  // 모듈화 하면서 제거!!!
+  // useEffect(() => {
+  //   const ws = createFastApiWebSocket();
 
-    ws.onopen = () => {
-      console.log("Exercise WebSocket Connected");
-      ws.send(JSON.stringify({ exerciseType: exerciseGuide.eng }))
-    };
+  //   ws.onopen = () => {
+  //     console.log("Exercise WebSocket Connected");
+  //     ws.send(JSON.stringify({ exerciseType: exerciseGuide.eng }))
+  //   };
 
-    ws.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        setRepCount(data.rep_count || 0); // 운동 개수 업데이트
-        setAccuracy(data.overall_accuracy ||0 ); // 개수 하나의 정확도 수치 업데이트
-        setExerciseFrame(`data:image/jpeg;base64,${data.image}`); // 분석된 웹캠 이미지 업데이트
-      } catch (error) {
-        console.error("Error parsing exercise data:", error);
-        console.error("WebSocket error details:", {
-          error,
-          readyState: ws.readyState,
-          url: ws.url
-        });
-      }
-    };
+  //   ws.onmessage = (event) => {
+  //     try {
+  //       const data = JSON.parse(event.data);
+  //       setRepCount(data.rep_count || 0);
+  //       setAccuracy(data.overall_accuracy || 0);
+  //       setExerciseFrame(`data:image/jpeg;base64,${data.image}`);
+  //     } catch (error) {
+  //       console.error("Error parsing exercise data:", error);
+  //       console.error("WebSocket error details:", {
+  //         error,
+  //         readyState: ws.readyState,
+  //         url: ws.url
+  //       });
+  //     }
+  //   };
 
-    ws.onerror = (error) => {
-      console.error("Exercise WebSocket error:", error);
-    };
+  //   ws.onerror = (error) => {
+  //     console.error("Exercise WebSocket error:", error);
+  //   };
 
-    ws.onclose = () => {
-      console.log("Exercise WebSocket disconnected");
-    };
+  //   ws.onclose = () => {
+  //     console.log("Exercise WebSocket disconnected");
+  //   };
 
-    return () => {
-      if (ws) {
-        ws.close();
-        console.log("❌ SingleGamePlay 언마운트 → onExitRoom 실행");
-        onExitRoom();
-      }
-    };
-  }, []);
+  //   return () => {
+  //     if (ws) {
+  //       ws.close();
+  //       console.log("❌ SingleGamePlay 언마운트 → onExitRoom 실행");
+  //       onExitRoom();
+  //     }
+  //   };
+  // }, []);
 
 
   // ✅ 방 나가기 함수
@@ -767,6 +775,9 @@ const SingleGamePlay = () => {
           calories={calorie}
         />
       )}
+
+      <video ref={videoRef} style={{ display: "none" }} />
+      <canvas ref={canvasRef} style={{ display: "none" }} />
     </div>
   );
 };
