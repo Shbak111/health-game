@@ -34,6 +34,7 @@ const SingleGamePlay = () => {
   const { exerciseFrame, accuracy, repCount, setRepCount, videoRef, canvasRef } = useWebcam(exerciseGuide.eng);
 
   const [turn, setTurn] = useState(1);
+  const [maxTurn, setMaxTurn] = useState(10);
   const [face, setFace] = useState(0); // 필요없으면 지워도 됨
   const [turnType, setTurnType] = useState("ATTACK"); // ✅ 기본값: ATTACK
   const [showResult, setShowResult] = useState(false); // 결과 모달 상태
@@ -54,8 +55,8 @@ const SingleGamePlay = () => {
   const [countdown, setCountdown] = useState(null); // ✅ 카운트다운 상태 추가
   const [showCountdown, setShowCountdown] = useState(false); // ✅ 카운트다운 표시 여부
   const [isGameStarted, setIsGameStarted] = useState(false); // ✅ 게임 시작 여부 상태 추가
-  
-  
+
+
   const [exerciseGif, setExerciseGif] = useState(null); // 운동 GIF 설정
   const [maxCount, setMaxCount] = useState(null); // 목표 운동 개수
 
@@ -231,12 +232,15 @@ const SingleGamePlay = () => {
 
             if (difficulty === 1) {
               setMaxCount(data?.status.players?.[nickname]?.action?.easyCount);
+              setMaxTurn(10);
             }
             if (difficulty === 2) {
               setMaxCount(data?.status.players?.[nickname]?.action?.normalCount);
+              setMaxTurn(13);
             }
             if (difficulty === 3) {
               setMaxCount(data?.status.players?.[nickname]?.action?.hardCount);
+              setMaxTurn(15);
             }
 
             setPlayerCharacter(
@@ -304,7 +308,7 @@ const SingleGamePlay = () => {
           if (
             data.status.actionTime === 30 &&
             data.status.turn !== turn &&
-            data.status.turn <= 10 &&
+            data.status.turn <= maxTurn &&
             data.status.status !== "RESULT"
           ) {
             stopAccuracyUpdate();
@@ -563,7 +567,7 @@ const SingleGamePlay = () => {
               <button className="resume-button" onClick={handleResume}>
                 게임 재개
               </button>
-              <button className="exit-button" onClick={() => navigate("/main")}>
+              <button className="exit-button" onClick={() => navigate("/main", {replace: true})}>
                 게임 나가기
               </button>
             </div>
@@ -574,7 +578,7 @@ const SingleGamePlay = () => {
       {/* 중앙에 운동 제한 시간 및 남은 턴 표시 */}
       <div className="single-game-timer">
         <h2>제한 시간: {timeLeft}s</h2>
-        <h2>현재 턴: {turn}/10</h2>
+        <h2>현재 턴: {turn}/{maxTurn}</h2>
       </div>
 
       {/* ✅ 운동 가이드 모달 */}

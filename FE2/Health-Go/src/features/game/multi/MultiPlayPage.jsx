@@ -102,7 +102,7 @@ const MultiPlayPage = () => {
           roomid: roomId,
           nickname: user.nickname,
           userid: user.userId,
-          difficulty: 1,
+          difficulty: 2,
           type: 'MULTI',
           title: roomTitle || '제목 없음',
         })
