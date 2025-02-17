@@ -22,8 +22,8 @@ public class GameScheduler {
     private final ScheduledExecutorService scheduledExecutorService = Executors.newScheduledThreadPool(10);
 
     private final static int CHALLENGE_LIMIT = 300;
-    private int remainingTime;
 
+    private int remaining_time;
     // ✅ 게임 시작 시 특정 roomId에 대한 스케줄 실행
     public void startGameScheduler(String roomId) {
         RoomStatus roomStatus = gameService.findRoom(roomId);
@@ -68,27 +68,13 @@ public class GameScheduler {
     }
 
     public void updateStatus(String roomId, RoomStatus roomStatus) {
-        if (roomStatus == null) return; // 방이 없으면 실행하지 않음
+        int turn = roomStatus.getTurn();
 
-        // 챌린지 모드의 경우 정해진 limit을 넘으면 게임 종료 후 return
-        if (roomStatus.getDifficulty() == 4 && roomStatus.getSpendTime() >= CHALLENGE_LIMIT) {
-            for (Player player : roomStatus.getPlayers().values()) {
-                player.setWinLose("LOSE");
-            }
-            gameService.endGame(roomId);
-            stopGameScheduler(roomId, roomStatus);
-            return; // 추가 연산 중단
-        }
+        if (roomStatus == null) return; // 방이 없으면 실행하지 않음
 
         // 게임 상태 전송을 위한 response 객체
         Map<String, Object> response = new HashMap<>();
         response.put("status", roomStatus);
-        
-        // 챌린지 모드인 경우 남은 시간 추가
-        if (roomStatus.getDifficulty() == 4) {
-            remainingTime = CHALLENGE_LIMIT - roomStatus.getSpendTime();
-            response.put("remainingTime", remainingTime);
-        }
 
         // 멀티인데, 방에 유저가 적어졌다? 그럼 게임 종료.
         if ("MULTI".equals(roomStatus.getType()) && roomStatus.getPlayers().size() < 2) {
@@ -129,12 +115,17 @@ public class GameScheduler {
             // 턴이 끝났으므로 액션 타임을 다시 초기화 (30초)
             roomStatus.setActionTime(30);
             roomStatus.setSpendTime(roomStatus.getSpendTime() + 1); // 전체 소요 시간 증가
-            // 챌린지 모드인 경우 남은 시간 추가
+
+            // 챌린지 모드(difficulty == 4)일 때도 새로운 운동 할당
             if (roomStatus.getDifficulty() == 4) {
-                remainingTime = remainingTime + 1;
-                response.put("remainingTime", remainingTime);
-            }
-            if (roomStatus.getDifficulty() != 4) {
+                for (Player player : roomStatus.getPlayers().values()) {
+                    gameService.setRandomAction(player);
+                }
+                if (turn == 2) {
+                    gameService.endGame(roomId);
+                    return;
+                }
+            } else {
                 gameService.ChangePlayerType(roomId);
             }
         } else {

@@ -374,6 +374,7 @@ public class GameService {
                         
                         player.setDamage((int) finalDamage);
                         currentMonster.setHp(currentMonster.getHp() - player.getDamage());
+                        player.setAccCount(0);
 
                         // 몬스터 처치 시 승리 처리
                         if (currentMonster.getHp() <= 0) {

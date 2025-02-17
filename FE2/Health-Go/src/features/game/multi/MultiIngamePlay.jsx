@@ -30,6 +30,7 @@ const MultiInGamePlay = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const roomId = location.state?.roomId || null;
+  const firstExercise = location.state?.firstExercise || 3;
   const user = useSelector((state) => state.auth.user);
   const mynickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기 // ✅ 현재 플레이어 닉네임 (임시 값)
 
@@ -97,7 +98,7 @@ const MultiInGamePlay = () => {
   const [fail, setFail] = useState(false);
 
   // 운동 종류에 따른 state 세팅
-  const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
+  const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[firstExercise]);
   const [repCount, setRepCount] = useState(0);  // 운동 개수 count
   const [maxCount, setMaxCount] = useState(null); // 목표 운동 개수
 
@@ -230,7 +231,7 @@ const MultiInGamePlay = () => {
         }),
       });
       console.log(`🚪 플레이어 ${mynickname}가 방 ${roomId}에서 퇴장`);
-      navigate("main")
+      navigate("/main", { replace: true });
     }
   };
 
@@ -267,7 +268,6 @@ const MultiInGamePlay = () => {
         (message) => {
           const data = JSON.parse(message.body);
           console.log("📩 받은 메시지:", data);
-          console.log("좀ㅈ돼라ㅗ괴롬ㄹㄴ히ㅓㅏㅚㅏ;ㅓㅇㄹㄴ뮤ㅗ", data.status);
 
           const players = data.status.players;
           console.log(players);
@@ -277,7 +277,6 @@ const MultiInGamePlay = () => {
           );
           const myData = data.status.players?.[mynickname];
           const enemyData = data.status.players?.[enemyNickname];
-          console.log("ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ", enemyData);
 
           // ✅ 첫 턴이면 MANAGER가 공격, PARTICIPANT가 방어
           if (data.status.turn === 1) {
@@ -537,30 +536,20 @@ const MultiInGamePlay = () => {
     if (isGameStarted && stompClient && isConnected) {
       console.log(`✅ 정확도 전송 시작!`);
 
-      // // 기존 interval이 존재하면 정리
-      // if (accuracyIntervalRef.current) {
-      //   clearInterval(accuracyIntervalRef.current);
-      // }
+      console.log(`📡 정확도 업데이트: ${accuracy}%`);
 
-      // accuracyIntervalRef.current = setInterval(() => {
-      //   setAccuracy((prevAccuracy) => {
-          console.log(`📡 정확도 업데이트: ${accuracy}%`);
+      console.log("전송 정확도 :", accuracy)
+      console.log("전송 개수 :", repCount)
 
-          console.log("전송 정확도 :", accuracy)
-          console.log("전송 개수 :", repCount)
-
-          // 정확도가 변경될 때마다 서버로 전송
-          stompClient.publish({
-            destination: `/game/solo/${roomId}/acc`,
-            body: JSON.stringify({
-              nickname: mynickname,
-              accuracy: parseInt(accuracy, 10),
-              count: parseInt(repCount, 10),
-            }),
-          });
-          // return prevAccuracy;
-      //   });
-      // }, 1000);
+      // 정확도가 변경될 때마다 서버로 전송
+      stompClient.publish({
+        destination: `/game/solo/${roomId}/acc`,
+        body: JSON.stringify({
+          nickname: mynickname,
+          accuracy: parseInt(accuracy, 10),
+          count: parseInt(repCount, 10),
+        }),
+      });
 
       return () => {
         stopAccuracyUpdate(); // ✅ 게임이 멈추거나 언마운트될 때 정확도 전송 중지

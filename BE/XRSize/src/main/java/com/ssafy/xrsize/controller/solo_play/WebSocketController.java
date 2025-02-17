@@ -232,7 +232,7 @@ public class WebSocketController {
         String sessionId = headerAccessor.getSessionId();
         String nickname = gameService.sessionIdToNickname(sessionId);
         int acc = (int) request.get("accuracy");
-//        int count = (int) request.get("count");  // 운동 횟수도 함께 받음
+        int count = (int) request.get("count");  // 운동 횟수도 함께 받음
 
         RoomStatus roomStatus = gameService.findRoom(roomId);
         if(!"PAUSED".equals(roomStatus.getStatus())) {
@@ -240,7 +240,7 @@ public class WebSocketController {
             player.setAccSum(player.getAccSum() + acc);
             player.setAccCount(player.getAccCount() + 1);
             player.setAccuracy((player.getAccSum() / player.getAccCount()));
-            player.setCount(10);  // 운동 횟수 업데이트
+            player.setCount(count);  // 운동 횟수 업데이트
         }
     }
 
