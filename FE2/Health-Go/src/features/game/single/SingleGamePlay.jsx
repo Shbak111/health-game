@@ -751,6 +751,8 @@ const SingleGamePlay = () => {
           calories={calorie}
         />
       )}
+      <video ref={videoRef} style={{ display: "none" }} />
+      <canvas ref={canvasRef} style={{ display: "none" }} />
     </div>
   );
 };
