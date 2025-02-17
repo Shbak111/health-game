@@ -45,8 +45,8 @@ INSERT INTO monsters (name, hp, damage, standing_img, attack_img, attack_ani) VA
 ('hard1', 2500, 250, '/monsters/hard1_standing.png', '/monsters/hard1_attack.png', '/monsters/hard1_attack_animation.png'),
 ('hard2', 3000, 300, '/monsters/hard2_standing.png', '/monsters/hard2_attack.png', '/monsters/hard2_attack_animation.png'),
 ('hard3', 3500, 350, '/monsters/hard3_standing.png', '/monsters/hard3_attack.png', '/monsters/hard3_attack_animation.png'),
-('challenge', 4000, 400, '/monsters/challangemonster.png', '/monsters/challangemonster.png', null),
-('guildmonster', 5000, 500, '/monsters/guildmonster.png', '/monsters/guildmonster.png', null);
+('challenge', 90000000, 400, '/monsters/challangemonster.png', '/monsters/challangemonster.png', null),
+('guildmonster', 500000, 500, '/monsters/guildmonster.png', '/monsters/guildmonster.png', null);
 
 -- 운동 유형 테이블 데이터
 INSERT INTO actions (type, path, easy_count, normal_count, hard_count, calorie) VALUES
