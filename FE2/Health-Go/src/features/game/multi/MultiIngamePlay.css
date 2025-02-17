@@ -328,7 +328,7 @@ body {
 
 /* ✅ Game Start 애니메이션 */
 .game-start-text {
-  font-size: 6rem;
+  font-size: 3rem;
   color: #ffcc00;
   animation: fadeInOut 1s ease-in-out;
 }
@@ -436,6 +436,8 @@ body {
 }
 
 .multi-exit-button {
+  position: absolute;
+  top: 45%;
   background-color: #dc3545;
   color: white;
   padding: 0.8rem 1.5rem;
@@ -444,6 +446,7 @@ body {
   cursor: pointer;
   font-size: 1rem;
   font-family: "BinggraeBold";
+  z-index: 1;
 }
 
 /* 유저 사망 애니메이션 */

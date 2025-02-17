@@ -10,6 +10,7 @@
   align-items: center;
   justify-content: center;
   font-family: "BinggraeBold";
+  z-index: 10;
 }
 
 /* 모달창 컨텐츠 스타일 */
