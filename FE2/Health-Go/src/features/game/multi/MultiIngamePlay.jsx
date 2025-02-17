@@ -12,7 +12,7 @@ import SingleGameResult from "../single/SingleGameResult";
 import "./MultiIngamePlay.css";
 import { configureStore } from "@reduxjs/toolkit";
 import ExerciseGuide from "../ExerciseGuide";
-
+import { useWebcam } from '../../../commons/webcam/hooks/useWebcam';
 // // ✅ 운동 가이드 데이터
 // const EXERCISE_GUIDES = {
 //   스쿼트: {
@@ -32,7 +32,7 @@ const MultiInGamePlay = () => {
   const roomId = location.state?.roomId || null;
   const firstExercise = location.state?.firstExercise || 3;
   const user = useSelector((state) => state.auth.user);
-  const mynickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기 // ✅ 현재 플레이어 닉네임 (임시 값)
+  const mynickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기
 
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 가져오기
   const stompClient = getStompClient(); // ✅ Redux에서 WebSocket 클라이언트 가져오기
@@ -51,8 +51,9 @@ const MultiInGamePlay = () => {
   const [enemyCharacter, setEnemyCharacter] = useState(null);
 
   // ✅ 운동 정확도 관련 상태
-  const [accuracy, setAccuracy] = useState(0); // 운동 정확도 상태
-  const [exerciseFrame, setExerciseFrame] = useState(null); // 웹캠 분석 이미지
+  // 기존 로컬 상태는 사용하지 않고 useWebcam 훅으로 대체합니다.
+  // const [accuracy, setAccuracy] = useState(0); // 운동 정확도 상태
+  // const [exerciseFrame, setExerciseFrame] = useState(null); // 웹캠 분석 이미지
   const [turn, setTurn] = useState(1);
   const [turnType, setTurnType] = useState(null);
   const [nextExercise, setNextExercise] = useState("스쿼트");
@@ -75,7 +76,6 @@ const MultiInGamePlay = () => {
 
   const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
   
-
   const [prevTurnType, setPrevTurnType] = useState("ATTACK"); // 이전 턴 타입 저장
   const [attackAnimation, setAttackAnimation] = useState(false); // 공격 애니메이션 발동
   const [defenseAnimation, setDefenseAnimation] = useState(false); // 방어 애니메이션 발동
@@ -85,8 +85,7 @@ const MultiInGamePlay = () => {
   const [damagePosition, setDamagePosition] = useState({
     top: "30%",
     left: "80%",
-  });
-  // 데미지 텍스트 기본 위치
+  }); // 데미지 텍스트 기본 위치
   const [userDead, setUserDead] = useState(null);
   const [enemyDead, setEnemyDead] = useState(null);
 
@@ -99,8 +98,13 @@ const MultiInGamePlay = () => {
 
   // 운동 종류에 따른 state 세팅
   const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[firstExercise]);
-  const [repCount, setRepCount] = useState(0);  // 운동 개수 count
+  // 기존 로컬 repCount 상태는 제거하고 useWebcam 훅에서 관리합니다.
+  // const [repCount, setRepCount] = useState(0);  // 운동 개수 count
   const [maxCount, setMaxCount] = useState(null); // 목표 운동 개수
+  
+  // useWebcam 훅 사용 (반환값에서 exerciseFrame, accuracy, repCount, setRepCount, videoRef, canvasRef를 관리)
+  const { exerciseFrame, accuracy, repCount, setRepCount, videoRef, canvasRef } =
+    useWebcam(exerciseGuide.eng);
 
   // ✅ 체력 변경 시 체력 바 업데이트
   useEffect(() => {
@@ -721,6 +725,8 @@ const MultiInGamePlay = () => {
           calories={calorie}
         />
       )}
+      <video ref={videoRef} style={{ display: "none" }} />
+      <canvas ref={canvasRef} style={{ display: "none" }} />
     </div>
   );
 };
