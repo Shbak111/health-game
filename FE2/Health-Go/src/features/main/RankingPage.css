@@ -42,13 +42,13 @@ body {
 .ranking-tables {
   display: flex;
   justify-content: space-around;
-  width: 90%;
+  width: 80%;
   margin-top: 20px;
 }
 
 /* 챌린지 모드 및 멀티 플레이 섹션 */
 .ranking-section {
-  width: 45%;
+  width: 43%;
   background: rgba(255, 255, 255, 0.9);
   border-radius: 10px;
   padding: 20px;
@@ -109,5 +109,93 @@ th {
 
 .pagination span {
   font-size: 1.2rem;
+  font-weight: bold;
+}
+
+/* 시상대 스타일 */
+.podium-container {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 160px;
+  margin: 20px 0;
+  padding: 10px;
+  gap: 25px; /* 막대 사이 간격도 약간 증가 */
+}
+
+.podium-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+
+.podium-bar {
+  width: 120px; /* 너비 증가 */
+  border-radius: 12px 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding: 5px;
+  text-align: center;
+  box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+  backdrop-filter: blur(5px);
+}
+
+.podium-bar:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* 순위별 스타일 */
+.podium-2nd {
+  height: 100px;
+  background: linear-gradient(135deg, #e3e3e3 0%, #c8c8c8 50%, #e3e3e3 100%);
+  border: 2px solid #c0c0c0;
+}
+
+.podium-1st {
+  height: 130px;
+  background: linear-gradient(135deg, #ffd700 0%, #ffb900 50%, #ffd700 100%);
+  border: 2px solid #ffd700;
+}
+
+.podium-3rd {
+  height: 70px;
+  background: linear-gradient(135deg, #cd7f32 0%, #a0522d 50%, #cd7f32 100%);
+  border: 2px solid #cd7f32;
+}
+
+.podium-rank {
+  font-size: 1.2rem;
+  font-weight: bold;
+  position: absolute;
+  top: 5px;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+  color: #333;
+}
+
+.podium-name {
+  font-size: 1.1rem;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 110px; /* 내부 여백 고려 */
+  padding: 0 5px;
+  font-weight: bold;
+  color: #333;
+  font-family: "BinggraeBold";
+  white-space: nowrap; /* 한 줄로 표시 */
+  overflow: hidden; /* 넘치는 텍스트 숨김 */
+  text-overflow: ellipsis; /* 넘치는 텍스트는 ...으로 표시 */
+}
+
+.podium-score {
+  font-size: 0.8rem;
+  position: absolute;
+  bottom: 5px;
+  color: #333;
   font-weight: bold;
 }
