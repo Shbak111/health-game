@@ -1,5 +1,6 @@
 package com.ssafy.xrsize.service.solo_play;
 
+import com.ssafy.xrsize.controller.GameController;
 import com.ssafy.xrsize.dto.solo_play.*;
 import com.ssafy.xrsize.entity.game.ActionEntity;
 import com.ssafy.xrsize.entity.game.StageLogEntity;
@@ -9,6 +10,8 @@ import com.ssafy.xrsize.repository.GameRepository;
 import com.ssafy.xrsize.service.user.UserService;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
@@ -28,6 +31,7 @@ public class GameService {
     private final SimpMessagingTemplate simpMessagingTemplate;
     private static final SecureRandom secureRandom = new SecureRandom();
 
+    private static final Logger logger = LoggerFactory.getLogger(GameService.class);
     // 지금 이 부분을 생성자 주입으로 바꿔야 할지 고민 중.
     private final GameRepository gameRepository;
 
@@ -369,6 +373,7 @@ public class GameService {
         }
         player.setAction(actionEntity);
         player.setRequiredCount(requiredCount);
+        logger.info("setRandomAction 실행됨 {} 의 운동: {}", player.getNickname(), player.getAction().getType());
     }
 
     // 데미지 계산
