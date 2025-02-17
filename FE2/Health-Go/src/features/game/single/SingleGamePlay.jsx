@@ -156,50 +156,6 @@ const SingleGamePlay = () => {
 
   const wsRef = useRef(null);
 
-  // ✅ FastAPI WebSocket을 통해 운동 데이터 수신
-  // 모듈화 하면서 제거!!!
-  // useEffect(() => {
-  //   const ws = createFastApiWebSocket();
-
-  //   ws.onopen = () => {
-  //     console.log("Exercise WebSocket Connected");
-  //     ws.send(JSON.stringify({ exerciseType: exerciseGuide.eng }))
-  //   };
-
-  //   ws.onmessage = (event) => {
-  //     try {
-  //       const data = JSON.parse(event.data);
-  //       setRepCount(data.rep_count || 0);
-  //       setAccuracy(data.overall_accuracy || 0);
-  //       setExerciseFrame(`data:image/jpeg;base64,${data.image}`);
-  //     } catch (error) {
-  //       console.error("Error parsing exercise data:", error);
-  //       console.error("WebSocket error details:", {
-  //         error,
-  //         readyState: ws.readyState,
-  //         url: ws.url
-  //       });
-  //     }
-  //   };
-
-  //   ws.onerror = (error) => {
-  //     console.error("Exercise WebSocket error:", error);
-  //   };
-
-  //   ws.onclose = () => {
-  //     console.log("Exercise WebSocket disconnected");
-  //   };
-
-  //   return () => {
-  //     if (ws) {
-  //       ws.close();
-  //       console.log("❌ SingleGamePlay 언마운트 → onExitRoom 실행");
-  //       onExitRoom();
-  //     }
-  //   };
-  // }, []);
-
-
   // ✅ 방 나가기 함수
   const onExitRoom = () => {
     console.log("스톰프", stompClient, "연결", isConnected);
