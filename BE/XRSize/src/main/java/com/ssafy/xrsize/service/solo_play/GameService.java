@@ -35,6 +35,13 @@ public class GameService {
     private ConcurrentHashMap<String, String> nicknameToSession;
     private ConcurrentHashMap<String, RoomStatus> rooms;
 
+    // 난이도별 종료 턴 설정
+    private static final Map<Integer, Integer> TURN_LIMITS = Map.of(
+            1, 10,
+            2, 13,
+            3, 15
+    );
+
     @PostConstruct
     private void init() {
         this.players = gameRepository.getPlayers();
@@ -509,7 +516,7 @@ public class GameService {
 
         // 한계 턴 수인 10턴을 넘어가면 게임 종료
         // 챌린지에서는 턴 수 제한이 필요없어서 제외(민우)
-        if (room.getDifficulty() != 4 && room.getTurn() > 6) {
+        if (room.getDifficulty() != 4 && room.getTurn() > TURN_LIMITS.getOrDefault(room.getDifficulty(), 6)) {
             if ("MULTI".equals(room.getType())) {
                 Player winner = null;
                 int maxHp = -1;
@@ -527,11 +534,7 @@ public class GameService {
 
                 // 승자가 결정되면 나머지 플레이어는 패배 처리
                 for (Player player : room.getPlayers().values()) {
-                    if (player == winner) {
-                        player.setWinLose("WIN");
-                    } else {
-                        player.setWinLose("LOSE");
-                    }
+                    player.setWinLose(player == winner ? "WIN" : "LOSE");
                 }
             } else {
                 for (Player player : room.getPlayers().values()) {

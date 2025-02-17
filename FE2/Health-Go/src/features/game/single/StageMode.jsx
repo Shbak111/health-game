@@ -83,14 +83,12 @@ const StageMode = () => {
             onJoinClick(1);
           }}
         >
-          <h2>Easy</h2>
-          <p>아래 목록 중 랜덤으로 운동을 수행하게 됩니다.</p>
+          <h2>Easy</h2> 
           <ul>
-            <li>스쿼트 10회</li>
-            <li>플랭크 30초</li>
-            <li>푸쉬업 5회</li>
-            <li>런지 15회</li>
-            <li>버피 테스트 10회</li>
+            <li>횟수,적 체력 배수 1.0배</li>
+            <li>쉬운 몬스터 3마리 등장</li>
+            <li>버피,스쿼트,점핑 잭,푸쉬 업 등 10가지 운동 등장</li>
+            <li>제한 턴 수 10</li>
           </ul>
           <span className="stage-play-button">Play!</span>
         </div>
@@ -107,13 +105,11 @@ const StageMode = () => {
           }}
         >
           <h2>Normal</h2>
-          <p>아래 목록 중 랜덤으로 운동을 수행하게 됩니다.</p>
           <ul>
-            <li>스쿼트 20회</li>
-            <li>플랭크 1분</li>
-            <li>푸쉬업 10회</li>
-            <li>런지 20회</li>
-            <li>버피 테스트 15회</li>
+            <li>횟수,적 체력 배수 1.2배</li>
+            <li>적당한 몬스터 3마리 등장</li>
+            <li>버피,스쿼트,점핑 잭,푸쉬 업 등 10가지 운동 등장</li>
+            <li>제한 턴 수 13</li>
           </ul>
           <span className="stage-play-button">Play!</span>
           {!isEasyCleared && (
@@ -132,13 +128,11 @@ const StageMode = () => {
           onClick={() => isNormalCleared && onJoinClick(3)}
         >
           <h2>Hard</h2>
-          <p>아래 목록 중 랜덤으로 운동을 수행하게 됩니다.</p>
           <ul>
-            <li>스쿼트 30회</li>
-            <li>플랭크 1분 20초</li>
-            <li>푸쉬업 20회</li>
-            <li>런지 30회</li>
-            <li>버피 테스트 20회</li>
+            <li>횟수,적 체력 배수 1.4배</li>
+            <li>강력한 몬스터 3마리 등장!</li>
+            <li>버피,스쿼트,점핑잭,푸쉬업 등 10가지 운동 등장</li>
+            <li>제한 턴 수 15</li>
           </ul>
           <span className="stage-play-button">Play!</span>
           {!isNormalCleared && (
