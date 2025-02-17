@@ -72,16 +72,6 @@ public class GameScheduler {
 
         if (roomStatus == null) return; // 방이 없으면 실행하지 않음
 
-        // 챌린지 모드의 경우 정해진 limit을 넘으면 게임 종료 후 return (11턴이 넘어간다면면)
-        if (roomStatus.getDifficulty() == 4 && turn >= 11) {
-            for (Player player : roomStatus.getPlayers().values()) {
-                player.setWinLose("LOSE");
-            }
-            gameService.endGame(roomId);
-            stopGameScheduler(roomId, roomStatus);
-            return; // 추가 연산 중단
-        }
-
         // 게임 상태 전송을 위한 response 객체
         Map<String, Object> response = new HashMap<>();
         response.put("status", roomStatus);
@@ -128,6 +118,12 @@ public class GameScheduler {
 
             if (roomStatus.getDifficulty() != 4) {
                 gameService.ChangePlayerType(roomId);
+            }
+
+            else if (roomStatus.getDifficulty() == 4 && turn == 10) {
+                gameService.endGame(roomId);
+                stopGameScheduler(roomId, roomStatus);
+                return; // 추가 연산 중단
             }
         } else {
             // 1초마다 실행되는 로직
