@@ -18,6 +18,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.socket.messaging.SessionConnectedEvent;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 import java.util.HashMap;
@@ -38,6 +39,7 @@ public class WebSocketController {
     public void handleWebSocketDisconnect(SessionDisconnectEvent event) {
         StompHeaderAccessor headerAccessor = StompHeaderAccessor.wrap(event.getMessage());
         String sessionId = headerAccessor.getSessionId();
+        String nickname = gameService.sessionIdToNickname(sessionId);
 
         System.out.println("WebSocket disconnected: sessionId = " + sessionId);
 
@@ -45,7 +47,7 @@ public class WebSocketController {
         // 근데 지금은 단순하게 player가 빠진 rooomStatus 데이터를 제공하기만 함
         // 그래서 이런 경우에 즉, INGAME인 상태에 players의 size가 2이하가 되면 남아 있는 플레이어에게 승리 저장,
         // 지금 지워지는 유저에게는 패배를 저장하는 로직을 실행 시키면 될듯?
-        Player player = gameService.getPlayers().get(sessionId);
+        Player player = gameService.getPlayerByNickname(nickname);
 
         if(!"WAIT".equals(player.getStatus())) {
             gameService.sendResult(player.getRoomId());
@@ -89,9 +91,10 @@ public class WebSocketController {
     // 지금 바껴서 이게 그냥 모든 방 생성을 담당하는 컨트롤러가 됨
     // 이유는 type으로  rooms에서 얘가 멀티 방인지 스테이지 방인지 인식 가능하기 때문에.
     @MessageMapping("/game/solo/generate")
-    public ResponseEntity<?> generateGame(Map<String, Object> request) {
+    public ResponseEntity<?> generateGame(Map<String, Object> request, StompHeaderAccessor headerAccessor) {
         String roomId = (String) request.get("roomid");
-        String nickname = (String) request.get("nickname");
+        String sessionId = headerAccessor.getSessionId();
+        String nickname = gameService.sessionIdToNickname(sessionId);
         String title = (String) request.get("title");
         int difficulty = (int) request.get("difficulty");
         String type = (String) request.get("type");
@@ -134,10 +137,10 @@ public class WebSocketController {
     // 특정 게임 방에 참가
     // 모든 케이스의 방 참가에 이 컨트롤러가 쓰임
     @MessageMapping("/game/join")
-    public void joinGame(Map<String, Object> request) {
+    public void joinGame(Map<String, Object> request, StompHeaderAccessor headerAccessor) {
         String roomId = (String) request.get("roomid");
-        String nickname = (String) request.get("nickname");
-        
+        String sessionId = headerAccessor.getSessionId();
+        String nickname = gameService.sessionIdToNickname(sessionId);
         Player player = gameService.getPlayerByNickname(nickname);
         
         // 권한 참가자로 설정
@@ -158,9 +161,10 @@ public class WebSocketController {
 
     // 방 나가기
     @MessageMapping("/game/exit")
-    public void exit(Map<String, Object> request) {
+    public void exit(Map<String, Object> request, StompHeaderAccessor headerAccessor) {
         String roomId = (String) request.get("roomid");
-        String nickname = (String) request.get("nickname");
+        String sessionId = headerAccessor.getSessionId();
+        String nickname = gameService.sessionIdToNickname(sessionId);
 
         gameService.exitRoom(roomId, nickname);
 
@@ -179,17 +183,19 @@ public class WebSocketController {
 
     // 예상치 못한 경우에 대해 유저를 방에서 제거하는 엔드포인트
     @MessageMapping("/game/solo/remove")
-    public void removePlayerFromAllRooms(Map<String, Object> request) {
-        String nickname = (String) request.get("nickname");
+    public void removePlayerFromAllRooms(Map<String, Object> request, StompHeaderAccessor headerAccessor) {
+        String sessionId = headerAccessor.getSessionId();
+        String nickname = gameService.sessionIdToNickname(sessionId);
 
         gameService.removePlayerFromAllrooms(nickname);
     }
 
     // 유저 준비 상태 변경
     @MessageMapping("/game/solo/ready")
-    public void readyGame(Map<String, Object> request) {
+    public void readyGame(Map<String, Object> request, StompHeaderAccessor headerAccessor) {
         String roomId = (String) request.get("roomid");
-        String nickname = (String) request.get("nickname");
+        String sessionId = headerAccessor.getSessionId();
+        String nickname = gameService.sessionIdToNickname(sessionId);
         
         // 준비 상태 변경
         gameService.readyGame(roomId, nickname);
@@ -222,14 +228,15 @@ public class WebSocketController {
 
     // 정확도 수신
     @MessageMapping("/game/solo/{roomId}/acc")
-    public void listenAccuracy(@DestinationVariable String roomId, Map<String, Object> request) {
-        String nickname = (String) request.get("nickname");
+    public void listenAccuracy(@DestinationVariable String roomId, Map<String, Object> request, StompHeaderAccessor headerAccessor) {
+        String sessionId = headerAccessor.getSessionId();
+        String nickname = gameService.sessionIdToNickname(sessionId);
         int acc = (int) request.get("accuracy");
 //        int count = (int) request.get("count");  // 운동 횟수도 함께 받음
 
         RoomStatus roomStatus = gameService.findRoom(roomId);
         if(!"PAUSED".equals(roomStatus.getStatus())) {
-            Player player = roomStatus.getPlayers().get(nickname);
+            Player player = gameService.getPlayerByNickname(nickname);
             player.setAccSum(player.getAccSum() + acc);
             player.setAccCount(player.getAccCount() + 1);
             player.setAccuracy((player.getAccSum() / player.getAccCount()));
@@ -239,10 +246,12 @@ public class WebSocketController {
 
     // 멀티 플레이 빠른 입장
     @MessageMapping("/game/solo/quick-match")
-    public void quickMatch(Map<String, Object> request) {
-        String nickname = (String) request.get("nickname");
+    public void quickMatch(StompHeaderAccessor headerAccessor) {
+        String sessionId = headerAccessor.getSessionId();
+        String nickname = gameService.sessionIdToNickname(sessionId);
+        // 참가할 수 있는 방 아이디 가져오기
         String roomId = gameService.quickMatch();
-
+        System.out.println("퀵매칭 결과: " + roomId);
         // 결과 roomId를 리턴 (null or String)
         Map<String, Object> response = new HashMap<>();
         response.put("roomid", roomId);
