@@ -623,4 +623,20 @@ public class GameService {
         }
     }
 
+    // 멀티 퀵매칭
+    public String quickMatch() {
+        // 전체 방이 비었으면 그냥 null 리턴
+        if(rooms.isEmpty()) {
+            return null;
+        }
+        // 방에 참가 인원이 1이고, 멀티 타입의 방인 경우에만 참가 가능
+        for(RoomStatus room : rooms.values()) {
+            if(room.getPlayers().size() != 1) continue;
+            if(!"MULTI".equals(room.getType())) continue;
+            return room.getRoomId();
+        }
+        // 그냥 끝났다는 말은 결국 방을 못찾았다는 의미이기 때문에 null 리턴
+        return null;
+    }
+
 }
