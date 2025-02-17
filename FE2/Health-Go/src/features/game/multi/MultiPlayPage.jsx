@@ -177,7 +177,9 @@ const MultiPlayPage = () => {
 
   return (
     <div className="multiplay-page">
-      <BackButton onClick={() => navigate(-1)} />
+      <BackButton 
+        locate="main"
+      />
       
       <div className="multiplay-content-wrapper">
         <div className="multiplay-character-panel">

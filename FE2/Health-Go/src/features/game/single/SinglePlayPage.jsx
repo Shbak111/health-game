@@ -127,7 +127,7 @@ const SinglePlayMode = () => {
       {showStageInfo && (
         <div className="stage-info-modal">
           <div className="stage-info-content">
-            <button className="close-button" onClick={() => setShowStageInfo(false)}>✖</button>
+            <button className="stage-close-button" onClick={() => setShowStageInfo(false)}>✖</button>
             <h2>스테이지 모드</h2>
             <p>• 스테이지 모드는 <strong>EASY, NORMAL, HARD</strong> 난이도로 이루어져 있습니다.</p>
             <p>• 난이도 별로 운동의 횟수가 점차 늘어납니다.</p>
@@ -140,7 +140,7 @@ const SinglePlayMode = () => {
       {showChallengeInfo && (
         <div className="stage-info-modal">
           <div className="stage-info-content">
-            <button className="close-button" onClick={() => setShowChallengeInfo(false)}>✖</button>
+            <button className="stage-close-button" onClick={() => setShowChallengeInfo(false)}>✖</button>
             <h2>챌린지 모드</h2>
             <p>• 챌린지 모드는 스스로 하는 운동에 익숙한 분들에게 적합한 모드입니다.</p>
             <p>• 주어진 제한 시간 <strong>10분</strong> 동안 몬스터에게 최대한 많은 피해를 입혀보세요!</p>
