@@ -8,7 +8,7 @@ const SingleGameResult = ({isWin, accuracy, calories}) => {
   const navigate = useNavigate();
 
   const handleToMain = () => {
-    navigate("/main")
+    navigate("/main", { replace: true });
   }
 
   return (
