@@ -141,6 +141,8 @@ const ChallengeMode = () => {
     }
   }, [turn]);
 
+  const wsRef = useRef(null);
+
   // ✅ FastAPI WebSocket을 통해 운동 데이터 수신
   useEffect(() => {
     const ws = new WebSocket("ws://localhost:8000/ws");
