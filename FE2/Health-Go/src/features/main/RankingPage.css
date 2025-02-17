@@ -3,6 +3,7 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  font-family: "BinggraeBold";
 }
 
 html,
@@ -29,7 +30,6 @@ body {
   border: solid black 3px;
   border-radius:1cap;
   background-color: rgba(255, 255, 255, 1);
-  font-family: "BinggraeBold";
   font-size: 2.5rem;
   width: 30%;
   height: 10%;
@@ -49,34 +49,48 @@ body {
 /* 챌린지 모드 및 멀티 플레이 섹션 */
 .ranking-section {
   width: 43%;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 10px;
+  background: linear-gradient(135deg, #6441a5 0%, #4b367c 100%);
+  border-radius: 15px;
   padding: 20px;
   text-align: center;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.25);
+  box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.3);
+  color: white;
 }
 
 .ranking-section h2 {
   font-size: 1.8rem;
   margin-bottom: 10px;
   font-weight: bold;
+  font-family: "BinggraeBold";
 }
 
 /* 테이블 스타일 */
 table {
   width: 100%;
-  border-collapse: collapse;
-}
-
-th, td {
-  border-bottom: 1px solid #ddd;
-  padding: 10px;
-  font-size: 1.2rem;
+  border-collapse: separate;
+  border-spacing: 0 8px;
 }
 
 th {
-  background: #f4f4f4;
+  background: transparent;
+  color: #ffd700;
   font-weight: bold;
+  padding: 15px;
+  font-size: 1.3rem;
+  font-family: "BinggraeBold";
+}
+
+td {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 12px;
+  border: none;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+tr:hover td {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.02);
 }
 
 /* 페이지네이션 스타일 */

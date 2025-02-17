@@ -362,6 +362,8 @@ public class GameService {
         }
         player.setAction(actionEntity);
         player.setRequiredCount(requiredCount);
+        player.setCount(0);
+        player.setAccCount(0);
     }
 
     // 데미지 계산

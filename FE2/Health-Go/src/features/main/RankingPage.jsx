@@ -88,16 +88,16 @@ const RankingPage = () => {
           <h2>챌린지 모드</h2>
           <div className="podium-container">
             {challengeRanking.slice(0, 3).map((player, index) => {
-              // 2등(왼쪽), 1등(가운데), 3등(오른쪽) 순서로 배치
-              const order = [1, 0, 2];
+              const order = [1, 0, 2]; // 2등, 1등, 3등 순서로 배치
               const position = order[index];
-              const rankClass = `podium-${player.rank === 1 ? '1st' : player.rank === 2 ? '2nd' : '3rd'}`;
+              const rankClass = `podium-${position === 1 ? '1st' : position === 0 ? '2nd' : '3rd'}`;
               
               return (
                 <div key={player.rank} className="podium-item" style={{order: position}}>
                   <div className={`podium-bar ${rankClass}`}>
                     <div className="podium-rank">{player.rank}</div>
                     <div className="podium-name">{player.name}</div>
+                    <div className="podium-score">{player.score?.toLocaleString()}</div>
                   </div>
                 </div>
               );
@@ -143,16 +143,16 @@ const RankingPage = () => {
           <h2>멀티 플레이</h2>
           <div className="podium-container">
             {multiplayerRanking.slice(0, 3).map((player, index) => {
-              // 2등(왼쪽), 1등(가운데), 3등(오른쪽) 순서로 배치
               const order = [1, 0, 2];
               const position = order[index];
-              const rankClass = `podium-${player.rank === 1 ? '1st' : player.rank === 2 ? '2nd' : '3rd'}`;
+              const rankClass = `podium-${position === 1 ? '1st' : position === 0 ? '2nd' : '3rd'}`;
               
               return (
                 <div key={player.rank} className="podium-item" style={{order: position}}>
                   <div className={`podium-bar ${rankClass}`}>
                     <div className="podium-rank">{player.rank}</div>
                     <div className="podium-name">{player.name}</div>
+                    <div className="podium-score">{player.wins?.toLocaleString()}</div>
                   </div>
                 </div>
               );
