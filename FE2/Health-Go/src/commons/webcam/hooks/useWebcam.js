@@ -98,6 +98,7 @@ export const useWebcam = (exerciseType) => {
     exerciseFrame,
     accuracy,
     repCount,
+    setRepCount,
     videoRef,
     canvasRef,
     wsRef,
