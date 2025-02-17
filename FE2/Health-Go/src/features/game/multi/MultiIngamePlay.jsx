@@ -13,6 +13,7 @@ import "./MultiIngamePlay.css";
 import { configureStore } from "@reduxjs/toolkit";
 import ExerciseGuide from "../ExerciseGuide";
 import { useWebcam } from '../../../commons/webcam/hooks/useWebcam';
+
 // // ✅ 운동 가이드 데이터
 // const EXERCISE_GUIDES = {
 //   스쿼트: {
