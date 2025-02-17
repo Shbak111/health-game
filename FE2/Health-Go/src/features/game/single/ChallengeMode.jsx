@@ -62,6 +62,7 @@ const ChallengeMode = () => {
   const [isGameStarted, setIsGameStarted] = useState(false); // ✅ 게임 시작 여부 상태 추가
 
   const [accDamage, setAccDamage] = useState(0); // 누적 데미지 계산산
+  const [combo, setCombo] = useState(0); // 콤보 수치
 
   const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
   // const exerciseGuide = EXERCISE_GUIDES[currentExercise];
@@ -293,6 +294,7 @@ const ChallengeMode = () => {
               ) {
                 setSuccess(true);
                 setAttackSuccess("user-attack-success");
+                setCombo(data?.calculateTime?.players?.[mynickname]?.combo);
                 setDamageText(
                   data?.calculateTime?.players?.[mynickname]?.damage
                 );
@@ -461,6 +463,7 @@ const ChallengeMode = () => {
             }`}
             style={{ top: damagePosition.top, left: damagePosition.left }}
           >
+            {combo >= 1 && <span className="combo-text">Combo {combo}!</span>}
             {damageText}
           </span>
         )}
