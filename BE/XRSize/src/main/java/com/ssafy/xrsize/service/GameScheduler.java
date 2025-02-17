@@ -113,14 +113,14 @@ public class GameScheduler {
             }
 
             // 턴이 끝났으므로 액션 타임을 다시 초기화 (30초)
-            roomStatus.setActionTime(30);
+            roomStatus.setActionTime(5);
             roomStatus.setSpendTime(roomStatus.getSpendTime() + 1); // 전체 소요 시간 증가
 
             if (roomStatus.getDifficulty() != 4) {
                 gameService.ChangePlayerType(roomId);
             }
 
-            else if (roomStatus.getDifficulty() == 4 && turn == 2) {
+            else if (roomStatus.getDifficulty() == 4 && turn == 100) {
                 gameService.endGame(roomId);
                 return; // 추가 연산 중단
             }
@@ -180,7 +180,7 @@ public class GameScheduler {
 
         // 게임 상태를 다시 "INGAME"으로 변경
         roomStatus.setStatus("INGAME");
-        roomStatus.setActionTime(30);
+        roomStatus.setActionTime(5);
 
         // 모든 플레이어의 정확도 정보 초기화
         for (Player player : roomStatus.getPlayers().values()) {
