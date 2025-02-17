@@ -7,6 +7,9 @@ import vsImage from "../../../assets/images/multi-room/VS.png";
 import readyImage from "../../../assets/images/multi-room/Ready.png";
 import ExerciseGuide from "../ExerciseGuide";
 
+//배포 환경에서 이미지 출력을 위한 환경변수
+const API_URL = import.meta.env.VITE_API_URL;
+
 const WaitingRoom = () => {
   const stompClient = getStompClient();
   const navigate = useNavigate();
@@ -168,7 +171,7 @@ const WaitingRoom = () => {
             .map((player) => (
               <div key={player.nickname} className="multiplay-player-card">
                 <img
-                  src={`http://localhost:8080${player.standingImg}`}
+                  src={`${API_URL}${player.standingImg}`}
                   alt={`${player.nickname} Character`}
                 />
                 <div className="multiplay-player-info">
@@ -202,7 +205,7 @@ const WaitingRoom = () => {
                   <img src={readyImage} alt="Ready" className="ready-overlay" />
                 )}
                 <img
-                  src={`http://localhost:8080${player.standingImg}`}
+                  src={`${API_URL}${player.standingImg}`}
                   alt={`${player.nickname} Character`}
                 />
                 <div className="multiplay-player-info">

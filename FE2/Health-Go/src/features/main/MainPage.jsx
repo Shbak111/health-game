@@ -91,7 +91,7 @@ const MainPage = () => {
   return (
     <div className="mainpage">
       <img
-        src="{logo}"
+        src={logo}
         alt="logo"
         className="main-logo"
       />

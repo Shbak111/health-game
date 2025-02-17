@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useDispatch, useSelector } from "react-redux";
 import { updateUserInfoSlice, logoutUser } from "../../auth/authSlice";
 import { useNavigate } from 'react-router-dom';
-
+import dumbell from '../../../assets/images/dumbell.png';
 
 const ProfileUpdate = () => {
 
@@ -93,7 +93,7 @@ const ProfileUpdate = () => {
       <div className="profile-update-box">
         <div className="profile-update-header">
           <img
-            src="../../src/assets/images/dumbell.png"
+            src="{dumbell}"
             alt="dumbell"
             className="dumbell-img"
           />
