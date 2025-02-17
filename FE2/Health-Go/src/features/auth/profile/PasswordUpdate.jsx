@@ -93,7 +93,7 @@ const ProfileUpdate = () => {
       <div className="profile-update-box">
         <div className="profile-update-header">
           <img
-            src="{dumbell}"
+            src={dumbell}
             alt="dumbell"
             className="dumbell-img"
           />

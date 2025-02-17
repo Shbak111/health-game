@@ -40,6 +40,10 @@ const WaitingRoom = () => {
         const data = JSON.parse(message.body);
         setRoomInfo(data.status);
         console.log("방 상태 업데이트: ", data);
+        console.log("Player Image URL check:", Object.values(data.status.players).map(player => ({
+          nickname: player.nickname,
+          imageUrl: `${API_URL}${player.standingImg}`
+        })));
         setNewExercise(data?.status.players?.[mynickname]?.action?.actionId);
       }
     );
