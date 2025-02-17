@@ -9,7 +9,8 @@ import SUCCESS from "../../../assets/images/SUCCESS.png";
 import FAIL from "../../../assets/images/FAIL.png";
 import ExerciseStatus from "./ExerciseStatus";
 import ExerciseGuide from "../ExerciseGuide";
-import { useWebcam } from '../../../commons/webcam/hooks/useWebcam';
+
+
 const SingleGamePlay = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -750,9 +751,6 @@ const SingleGamePlay = () => {
           calories={calorie}
         />
       )}
-
-      <video ref={videoRef} style={{ display: "none" }} />
-      <canvas ref={canvasRef} style={{ display: "none" }} />
     </div>
   );
 };
