@@ -5,6 +5,7 @@ import { getStompClient } from '../../../middleware/websocketMiddleware';
 import { useSelector } from 'react-redux';
 import vsImage from '../../../assets/images/multi-room/VS.png';
 import readyImage from '../../../assets/images/multi-room/Ready.png';
+import ExerciseGuide from "../ExerciseGuide";
 
 const WaitingRoom = () => {
   const stompClient = getStompClient();
@@ -16,6 +17,9 @@ const WaitingRoom = () => {
   const roomId = location.state?.roomId;
   const flag = location.state?.flag
 
+  // 시작 운동 종류 설정
+  const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
+
   useEffect(() => {
     if (!roomId || !stompClient) return;
 
@@ -25,6 +29,7 @@ const WaitingRoom = () => {
       const data = JSON.parse(message.body);
       setRoomInfo(data.status);
       console.log("방 상태 업데이트: ", data);
+      setExerciseGuide(data?.status)
     });
 
     stompClient.subscribe(`/topic/${roomId}/flag`, (message) => {
