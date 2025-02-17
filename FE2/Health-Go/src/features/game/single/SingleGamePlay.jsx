@@ -26,6 +26,10 @@ const SingleGamePlay = () => {
   // const [exerciseFrame, setExerciseFrame] = useState(null); // 웹캠 분석 이미지
   // const [repCount, setRepCount] = useState(0);  // 운동 개수 count
 
+  // const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
+  //Cannot access '$' before initialization 에러에 의한 순서 변경
+  const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
+
   //모듈화 해둔 부분 추가!!!
   const { exerciseFrame, accuracy, repCount, videoRef, canvasRef } = useWebcam(exerciseGuide.eng);
 
@@ -51,8 +55,7 @@ const SingleGamePlay = () => {
   const [showCountdown, setShowCountdown] = useState(false); // ✅ 카운트다운 표시 여부
   const [isGameStarted, setIsGameStarted] = useState(false); // ✅ 게임 시작 여부 상태 추가
 
-  // const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
-  const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
+  
   
   const [exerciseGif, setExerciseGif] = useState(null); // 운동 GIF 설정
 
