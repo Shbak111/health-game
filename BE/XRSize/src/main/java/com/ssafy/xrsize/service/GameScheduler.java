@@ -22,7 +22,6 @@ public class GameScheduler {
     private final ScheduledExecutorService scheduledExecutorService = Executors.newScheduledThreadPool(10);
 
     private final static int CHALLENGE_LIMIT = 300;
-    private int remainingTime;
 
     // ✅ 게임 시작 시 특정 roomId에 대한 스케줄 실행
     public void startGameScheduler(String roomId) {
@@ -68,10 +67,12 @@ public class GameScheduler {
     }
 
     public void updateStatus(String roomId, RoomStatus roomStatus) {
+        int turn = roomStatus.getTurn();
+
         if (roomStatus == null) return; // 방이 없으면 실행하지 않음
 
-        // 챌린지 모드의 경우 정해진 limit을 넘으면 게임 종료 후 return
-        if (roomStatus.getDifficulty() == 4 && roomStatus.getSpendTime() >= CHALLENGE_LIMIT) {
+        // 챌린지 모드의 경우 정해진 limit을 넘으면 게임 종료 후 return (11턴이 넘어간다면면)
+        if (roomStatus.getDifficulty() == 4 && turn >= 11) {
             for (Player player : roomStatus.getPlayers().values()) {
                 player.setWinLose("LOSE");
             }
@@ -83,12 +84,6 @@ public class GameScheduler {
         // 게임 상태 전송을 위한 response 객체
         Map<String, Object> response = new HashMap<>();
         response.put("status", roomStatus);
-        
-        // 챌린지 모드인 경우 남은 시간 추가
-        if (roomStatus.getDifficulty() == 4) {
-            remainingTime = CHALLENGE_LIMIT - roomStatus.getSpendTime();
-            response.put("remainingTime", remainingTime);
-        }
 
         // 멀티인데, 방에 유저가 적어졌다? 그럼 게임 종료.
         if ("MULTI".equals(roomStatus.getType()) && roomStatus.getPlayers().size() < 2) {
@@ -129,11 +124,7 @@ public class GameScheduler {
             // 턴이 끝났으므로 액션 타임을 다시 초기화 (30초)
             roomStatus.setActionTime(5);
             roomStatus.setSpendTime(roomStatus.getSpendTime() + 1); // 전체 소요 시간 증가
-            // 챌린지 모드인 경우 남은 시간 추가
-            if (roomStatus.getDifficulty() == 4) {
-                remainingTime = remainingTime + 1;
-                response.put("remainingTime", remainingTime);
-            }
+
             if (roomStatus.getDifficulty() != 4) {
                 gameService.ChangePlayerType(roomId);
             }
