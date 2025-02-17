@@ -64,6 +64,9 @@ const MultiPlayPage = () => {
     const matchingSub = stompClient.subscribe(`/topic/${user.nickname}/matching`, (message) => {
       const data = JSON.parse(message.body);
       console.log('Matching Received room id:', data);
+      if (data.roomid) {
+        joinRoom(data.roomid);
+      }
     });
 
     stompClient.publish({
