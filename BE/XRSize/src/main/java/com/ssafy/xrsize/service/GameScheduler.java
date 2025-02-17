@@ -23,6 +23,7 @@ public class GameScheduler {
 
     private final static int CHALLENGE_LIMIT = 300;
 
+    private int remaining_time;
     // ✅ 게임 시작 시 특정 roomId에 대한 스케줄 실행
     public void startGameScheduler(String roomId) {
         RoomStatus roomStatus = gameService.findRoom(roomId);
@@ -85,8 +86,8 @@ public class GameScheduler {
         
         // 챌린지 모드인 경우 남은 시간 추가
         if (roomStatus.getDifficulty() == 4) {
-            int remainingTime = CHALLENGE_LIMIT - roomStatus.getSpendTime();
-            response.put("remainingTime", remainingTime);
+            remaining_time = CHALLENGE_LIMIT - roomStatus.getSpendTime();
+            response.put("remainingTime", remaining_time);
         }
 
         // 멀티인데, 방에 유저가 적어졌다? 그럼 게임 종료.
@@ -126,8 +127,12 @@ public class GameScheduler {
             }
 
             // 턴이 끝났으므로 액션 타임을 다시 초기화 (30초)
-            roomStatus.setActionTime(5);
+            roomStatus.setActionTime(30);
             roomStatus.setSpendTime(roomStatus.getSpendTime() + 1); // 전체 소요 시간 증가
+            if (roomStatus.getDifficulty() == 4) {
+                remaining_time = remaining_time + 1;
+                response.put("remainingTime", remaining_time);
+            }
             if (roomStatus.getDifficulty() != 4) {
                 gameService.ChangePlayerType(roomId);
             }
