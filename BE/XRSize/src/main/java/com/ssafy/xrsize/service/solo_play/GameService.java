@@ -158,6 +158,8 @@ public class GameService {
             System.out.println("유저가 존재하지 않는 방이므로 방 삭제!");
             rooms.remove(roomId);
             selectRoomList("MULTI");
+        } else if ("INGAME".equals(room.getStatus()) && room.getPlayers().size() < 2) {
+            sendResult(roomId);
         } else {
             selectRoomStatus(roomId);
         }
