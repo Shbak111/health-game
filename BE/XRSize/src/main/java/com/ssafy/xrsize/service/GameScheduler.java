@@ -116,13 +116,17 @@ public class GameScheduler {
             roomStatus.setActionTime(5);
             roomStatus.setSpendTime(roomStatus.getSpendTime() + 1); // 전체 소요 시간 증가
 
-            if (roomStatus.getDifficulty() != 4) {
+            // 챌린지 모드(difficulty == 4)일 때도 새로운 운동 할당
+            if (roomStatus.getDifficulty() == 4) {
+                for (Player player : roomStatus.getPlayers().values()) {
+                    gameService.setRandomAction(player);
+                }
+                if (turn == 2) {
+                    gameService.endGame(roomId);
+                    return;
+                }
+            } else {
                 gameService.ChangePlayerType(roomId);
-            }
-
-            else if (roomStatus.getDifficulty() == 4 && turn == 100) {
-                gameService.endGame(roomId);
-                return; // 추가 연산 중단
             }
         } else {
             // 1초마다 실행되는 로직
