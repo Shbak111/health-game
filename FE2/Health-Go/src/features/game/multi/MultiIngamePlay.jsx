@@ -30,7 +30,7 @@ const MultiInGamePlay = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const roomId = location.state?.roomId || null;
-  const firstExercise = location.state?.firstExerciseGuide || 1;
+  const firstExercise = location.state?.firstExercise || 3;
   const user = useSelector((state) => state.auth.user);
   const mynickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기 // ✅ 현재 플레이어 닉네임 (임시 값)
 
@@ -98,7 +98,7 @@ const MultiInGamePlay = () => {
   const [fail, setFail] = useState(false);
 
   // 운동 종류에 따른 state 세팅
-  const [exerciseGuide, setExerciseGuide] = useState(firstExercise);
+  const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[firstExercise]);
   const [repCount, setRepCount] = useState(0);  // 운동 개수 count
   const [maxCount, setMaxCount] = useState(null); // 목표 운동 개수
 
@@ -231,7 +231,7 @@ const MultiInGamePlay = () => {
         }),
       });
       console.log(`🚪 플레이어 ${mynickname}가 방 ${roomId}에서 퇴장`);
-      navigate("main")
+      navigate("/main", { replace: true });
     }
   };
 

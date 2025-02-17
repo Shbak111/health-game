@@ -18,12 +18,13 @@ const WaitingRoom = () => {
   const flag = location.state?.flag
 
   // 시작 운동 종류 설정
+  const [newExercise, setNewExercise] = useState(null);
   const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
 
   const mynickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기 // ✅ 현재 플레이어 닉네임 (임시 값)
 
   useEffect(() => {
-    console.log("내 운동:", exerciseGuide)
+    console.log("내 운동:", newExercise)
   })
   useEffect(() => {
     if (!roomId || !stompClient) return;
@@ -34,9 +35,7 @@ const WaitingRoom = () => {
       const data = JSON.parse(message.body);
       setRoomInfo(data.status);
       console.log("방 상태 업데이트: ", data);
-      const newExercise = data?.status.players?.[mynickname]?.action?.actionId;
-        setExerciseGuide(ExerciseGuide[newExercise]);
-      // console.log("내 운동 :", exerciseGuide)
+      setNewExercise(data?.status.players?.[mynickname]?.action?.actionId);
     });
 
     stompClient.subscribe(`/topic/${roomId}/flag`, (message) => {
@@ -47,7 +46,7 @@ const WaitingRoom = () => {
         navigate("/multi-ingame", {
           state: {
             roomId: roomId,
-            firstExerciseGuide: exerciseGuide,
+            firstExercise: newExercise,
           }
         });
       }
