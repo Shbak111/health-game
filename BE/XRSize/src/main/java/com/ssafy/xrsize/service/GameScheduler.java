@@ -23,6 +23,7 @@ public class GameScheduler {
 
     private final static int CHALLENGE_LIMIT = 300;
 
+    private int remaining_time;
     // ✅ 게임 시작 시 특정 roomId에 대한 스케줄 실행
     public void startGameScheduler(String roomId) {
         RoomStatus roomStatus = gameService.findRoom(roomId);

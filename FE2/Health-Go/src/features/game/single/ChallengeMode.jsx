@@ -120,7 +120,7 @@ const ChallengeMode = () => {
   // ✅ 플레이어 둘이 입장하면 `startCountdown()` 실행
   useEffect(() => {
     if (player) {
-      console.log("👥 두 플레이어 입장 완료! 카운트다운 시작!");
+      console.log("카운트다운 시작!");
       setTimeout(() => {
         startCountdown();
       }, 1000);
