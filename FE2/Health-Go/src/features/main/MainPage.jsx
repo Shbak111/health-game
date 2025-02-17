@@ -12,7 +12,7 @@ import logoutIcon from '../../assets/images/logouticon.png';
 import muteIcon from '../../assets/images/muteicon.png';
 import loudIcon from '../../assets/images/loudicon.png';
 import { getInfoUser } from "../auth/authSlice";
-
+import logo from '../../assets/images/logo.png';  // logo 이미지 import
 // 더미 데이터 사용법
 // import dummy from '../../assets/data/dummy.json';
 // const users = dummy.users;
@@ -91,7 +91,7 @@ const MainPage = () => {
   return (
     <div className="mainpage">
       <img
-        src="../../src/assets/images/logo.png"
+        src="{logo}"
         alt="logo"
         className="main-logo"
       />

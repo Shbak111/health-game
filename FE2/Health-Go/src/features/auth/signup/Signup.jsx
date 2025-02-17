@@ -5,7 +5,7 @@ import { setSignupData } from "../../auth/authSlice";
 import { useState } from "react";
 import { checkDuplicateId, checkDuplicateNickname } from "../../../commons/api/api";
 import BackButton from "../../../commons/button/BackButton";
-
+import dumbellImg from "../../../assets/images/dumbell.png";
 const Signup = () => {
   const navigate = useNavigate(); 
   const dispatch = useDispatch();
@@ -179,7 +179,7 @@ const Signup = () => {
       <div className="signup-box">
         <div className="signup-header">
           <img
-            src="../../src/assets/images/dumbell.png"
+            src="{dumbellImg}"
             alt="dumbell"
             className="dumbell-img"
           />

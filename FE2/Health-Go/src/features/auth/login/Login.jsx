@@ -5,6 +5,9 @@ import { loginUser } from "../../auth/authSlice";
 import "./Login.css";
 import BackButton from "../../../commons/button/BackButton";
 
+// Login.jsx 파일 위치가 src/features/auth/login 폴더 내에 있다고 가정
+import dumbellImg from "../../../assets/images/dumbell.png";
+
 const Login = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -29,14 +32,13 @@ const Login = () => {
     const response = await dispatch(loginUser(formData));
 
     console.log("🔥 로그인 응답:", response);
-    console.log("🔥 로그인 응답 payload:", response.payload); // ✅ 추가
+    console.log("🔥 로그인 응답 payload:", response.payload);
 
     if (response.meta.requestStatus === "fulfilled") {
       console.log("✅ 로그인 성공! 메인 페이지로 이동");
-      navigate("/main"); // 로그인 성공 시 메인 페이지로 이동
-    }
-    else {
-      alert("로그인 실패: " + response.payload); // ✅ 실패 시 경고창 띄우기
+      navigate("/main");
+    } else {
+      alert("로그인 실패: " + response.payload);
     }
   };
 
@@ -51,7 +53,7 @@ const Login = () => {
       <div className="login-box">
         <div className="login-header">
           <img
-            src="../../src/assets/images/dumbell.png"
+            src={dumbellImg}
             alt="dumbell"
             className="dumbell-img"
           />
