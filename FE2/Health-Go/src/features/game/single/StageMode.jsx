@@ -21,6 +21,7 @@ const StageMode = () => {
   const [isNormalCleared, setIsNormalCleared] = useState(false);
 
   useEffect(() => {
+    console.log(maxDiff)
     if (maxDiff === "NORMAL") {
       setIsEasyCleared(true)
     }
@@ -96,13 +97,8 @@ const StageMode = () => {
         {/* Normal 모드 카드(Easy 모드 클리어 전까지 비활성화) */}
         <div
           className={`stage-mode-card challenge-mode description ${
-            !isEasyCleared ? "disabled" : ""
+            !(maxDiff === "NORMAL" || maxDiff === "HARD") ? "disabled" : ""
           }`}
-          onClick={() => {
-            if (isEasyCleared) {
-              onJoinClick(2);
-            }
-          }}
         >
           <h2>Normal</h2>
           <ul>
@@ -112,7 +108,7 @@ const StageMode = () => {
             <li>제한 턴 수 13</li>
           </ul>
           <span className="stage-play-button">Play!</span>
-          {!isEasyCleared && (
+          { !(maxDiff === "NORMAL" || maxDiff === "HARD") && (
             <span className="stage-lock">
               <img src={lockicon} alt="lock" className="stage-lock-icon" />
             </span>
@@ -123,7 +119,7 @@ const StageMode = () => {
         {/* Hard 모드 카드(Normal 모드 클리어 전까지 비활성화) */}
         <div
           className={`stage-mode-card challenge-mode description ${
-            !isNormalCleared ? "disabled" : ""
+            maxDiff !== "HARD" ? "disabled" : ""
           }`}
           onClick={() => isNormalCleared && onJoinClick(3)}
         >
@@ -135,7 +131,7 @@ const StageMode = () => {
             <li>제한 턴 수 15</li>
           </ul>
           <span className="stage-play-button">Play!</span>
-          {!isNormalCleared && (
+          {maxDiff !== "HARD" && (
             <span className="stage-lock">
               <img src={lockicon} alt="lock" className="stage-lock-icon" />
             </span>

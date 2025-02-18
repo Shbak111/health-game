@@ -130,7 +130,7 @@ const SinglePlayMode = () => {
             <button className="stage-close-button" onClick={() => setShowStageInfo(false)}>✖</button>
             <h2>스테이지 모드</h2>
             <p>• 스테이지 모드는 <strong>EASY, NORMAL, HARD</strong> 난이도로 이루어져 있습니다.</p>
-            <p>• 난이도 별로 운동의 횟수가 점차 늘어납니다.</p>
+            <p>• 난이도 별로 운동의 횟수와 턴이 점차 늘어납니다.</p>
             <p>• 스스로 운동 자세를 교정하기에 적합하며, 처음 게임을 접하시는 분들께 추천합니다.</p>
           </div>
         </div>

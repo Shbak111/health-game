@@ -75,7 +75,6 @@
   
   /* 스탯 정보 */
   .stats {
-    margin-top: 20px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 15px;
