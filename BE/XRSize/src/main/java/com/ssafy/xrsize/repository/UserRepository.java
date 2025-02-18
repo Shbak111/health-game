@@ -52,5 +52,23 @@ public interface UserRepository extends JpaRepository<User, Long> {
             "u.avgAccuracy = ((u.avgAccuracy * NULLIF((u.multiWin + u.multiLose), 0) + :newAccuracy) / NULLIF((u.multiWin + u.multiLose + 1), 0)) " +
             "WHERE u.id = :userId")
     void updateLose(@Param("userId") Integer userId, @Param("newAccuracy") Float newAccuracy);
+
+    @Query(value = """
+        SELECT ranking FROM (
+            SELECT id, RANK() OVER (ORDER BY multi_win DESC) as ranking 
+            FROM users
+        ) ranked 
+        WHERE id = :userId
+        """, nativeQuery = true)
+    Integer findMultiWinRankByUserId(@Param("userId") int userId);
+
+    @Query(value = """
+        SELECT ranking FROM (
+            SELECT id, RANK() OVER (ORDER BY damage_sum DESC) as ranking 
+            FROM users
+        ) ranked 
+        WHERE id = :userId
+        """, nativeQuery = true)
+    Integer findDamageRankByUserId(@Param("userId") int userId);
 }
 

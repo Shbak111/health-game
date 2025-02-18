@@ -1,15 +1,19 @@
-import { useState, useEffect } from "react";
-import { useSelector } from "react-redux";
-import { useLocation } from "react-router-dom";
-import { getStompClient } from "../../../middleware/websocketMiddleware"; // ✅ WebSocket 가져오기
-import { useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import SUCCESS from "../../../assets/images/SUCCESS.png";
-import FAIL from "../../../assets/images/FAIL.png";
-import ExerciseStatus from "../single/ExerciseStatus";
-import SingleGameResult from "../single/SingleGameResult";
-import "./ChallengeMode.css";
-import ExerciseGuide from "../ExerciseGuide";
+import { useState, useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import { useLocation } from 'react-router-dom';
+import { getStompClient } from '../../../middleware/websocketMiddleware'; // ✅ WebSocket 가져오기
+import { useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import SUCCESS from '../../../assets/images/SUCCESS.png';
+import FAIL from '../../../assets/images/FAIL.png';
+import ExerciseStatus from '../single/ExerciseStatus';
+import SingleGameResult from '../single/SingleGameResult';
+import './ChallengeMode.css';
+import countDownSound from '../../../assets/audio/game/countDown.mp3';
+import battleBGM from '../../../assets/audio/game/BattleBGM1.mp3';
+import heavyPunchSound from '../../../assets/audio/attack/heavy_punch3.mp3';
+import attackFailSound from '../../../assets/audio/attack/attack_fail.mp3';
+import ExerciseGuide from '../ExerciseGuide';
 
 // // ✅ 운동 가이드 데이터
 // const EXERCISE_GUIDES = {
@@ -45,7 +49,7 @@ const ChallengeMode = () => {
   const [accuracy, setAccuracy] = useState(0); // 운동 정확도 상태
   const [exerciseFrame, setExerciseFrame] = useState(null); // 웹캠 분석 이미지
   const [turn, setTurn] = useState(1);
-  const [nextExercise, setNextExercise] = useState("스쿼트");
+  const [nextExercise, setNextExercise] = useState('스쿼트');
   const [exerciseCount, setExerciseCount] = useState(0); // 수행한 운동 횟수
   const [showResult, setShowResult] = useState(false); // 결과 모달 상태
   const [timeLeft, setTimeLeft] = useState(30); // ✅ 운동 제한시간 30초
@@ -64,20 +68,23 @@ const ChallengeMode = () => {
   const [accDamage, setAccDamage] = useState(0); // 누적 데미지 계산산
   const [combo, setCombo] = useState(0); // 콤보 수치
 
-  const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
+  const currentExercise = '스쿼트'; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
   // const exerciseGuide = EXERCISE_GUIDES[currentExercise];
 
   const [attackAnimation, setAttackAnimation] = useState(false); // 공격 애니메이션 발동
-  const [damageText, setDamageText] = useState(""); // 데미지 텍스트
+  const [damageText, setDamageText] = useState(''); // 데미지 텍스트
   const [attackSuccess, setAttackSuccess] = useState(null); // 공격 성공 여부
   const [damagePosition, setDamagePosition] = useState({
-    top: "30%",
-    left: "83%",
+    top: '30%',
+    left: '83%',
   });
 
   const [success, setSuccess] = useState(false);
   const [fail, setFail] = useState(false);
 
+  // Audio 객체 생성
+  const [attackSound] = useState(new Audio(heavyPunchSound));
+  const [failSound] = useState(new Audio(attackFailSound));
   // 운동 종류에 따른 state 세팅
   const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
   const [repCount, setRepCount] = useState(0); // 운동 개수 count
@@ -89,7 +96,7 @@ const ChallengeMode = () => {
   const startCountdown = () => {
     console.log(`🕒 카운트다운 시작 → 현재 턴: ${turn}`);
 
-    setIsGameStarted(false); // ✅ 카운트다운 시작 전에 false로 초기화
+    setIsGameStarted(false);
     setShowCountdown(true);
 
     // 1. 다음 운동 안내 표시 (1초 동안)
@@ -99,35 +106,54 @@ const ChallengeMode = () => {
       let count = 3;
       setCountdown(count);
 
+      // 카운트다운 시작할 때 딱 한 번만 효과음 재생
+      const audio = new Audio(countDownSound);
+      audio.play();
+
       const interval = setInterval(() => {
         setCountdown((prev) => {
           if (prev === 1) {
             clearInterval(interval);
-            setCountdown("Game Start");
+            setCountdown('Game Start');
 
             setTimeout(() => {
               setShowCountdown(false);
               setCountdown(null);
-              setIsGameStarted(true); // ✅ 게임이 시작됨을 기록하여 중복 실행 방지
-              onGameStart(); // ✅ 게임 시작 함수 호출
+              setIsGameStarted(true);
+              onGameStart();
+
+              // BGM 재생 시도
+              console.log('게임 시작 - BGM 재생 시도');
+              battleBGM.currentTime = 0;
+              const playPromise = battleBGM.play();
+
+              if (playPromise !== undefined) {
+                playPromise
+                  .then(() => {
+                    console.log('BGM 재생 성공');
+                  })
+                  .catch((error) => {
+                    console.log('BGM 재생 실패:', error);
+                  });
+              }
             }, 1000);
 
-            return null; // ✅ 상태를 null로 변경하여 카운트다운 종료
+            return null;
           }
           return prev - 1;
         });
       }, 1000);
-    }, 2000); // ✅ "다음 운동" 텍스트가 1초 동안 표시된 후 카운트다운 시작
+    }, 2000);
   };
 
   useEffect(() => {
     setCountdown(`다음 운동: ${exerciseGuide.title}`);
-  }, [exerciseGuide])
+  }, [exerciseGuide]);
 
   // ✅ 플레이어 둘이 입장하면 `startCountdown()` 실행
   useEffect(() => {
     if (player) {
-      console.log("카운트다운 시작!");
+      console.log('카운트다운 시작!');
       setTimeout(() => {
         startCountdown();
       }, 1000);
@@ -138,7 +164,7 @@ const ChallengeMode = () => {
   useEffect(() => {
     if (turn > 1) {
       stopAccuracyUpdate();
-      console.log("2", turn);
+      console.log('2', turn);
       sendPauseRequest();
       console.log(`🔄 턴 변경됨 → 새로운 턴 ${turn}, 카운트다운 시작!`);
       setTimeout(() => {
@@ -151,10 +177,10 @@ const ChallengeMode = () => {
 
   // ✅ FastAPI WebSocket을 통해 운동 데이터 수신
   useEffect(() => {
-    const ws = new WebSocket("ws://localhost:8000/ws");
+    const ws = new WebSocket('ws://localhost:8000/ws');
 
     ws.onopen = () => {
-      console.log("Exercise WebSocket Connected");
+      console.log('Exercise WebSocket Connected');
     };
 
     ws.onmessage = (event) => {
@@ -164,22 +190,22 @@ const ChallengeMode = () => {
         setAccuracy(data.overall_accuracy || 0); // 정확도 수치 업데이트
         setExerciseFrame(`data:image/jpeg;base64,${data.image}`); // 분석된 웹캠 이미지 업데이트
       } catch (error) {
-        console.error("Error parsing exercise data:", error);
+        console.error('Error parsing exercise data:', error);
       }
     };
 
     ws.onerror = (error) => {
-      console.error("Exercise WebSocket error:", error);
+      console.error('Exercise WebSocket error:', error);
     };
 
     ws.onclose = () => {
-      console.log("Exercise WebSocket disconnected");
+      console.log('Exercise WebSocket disconnected');
     };
 
     return () => {
       if (ws) {
         ws.close();
-        console.log("❌ SingleGamePlay 언마운트 → onExitRoom 실행");
+        console.log('❌ SingleGamePlay 언마운트 → onExitRoom 실행');
         onExitRoom();
       }
     };
@@ -191,10 +217,10 @@ const ChallengeMode = () => {
   };
 
   const onExitRoom = () => {
-    console.log("스톰프", stompClient, "연결", isConnected);
+    console.log('스톰프', stompClient, '연결', isConnected);
     if (stompClient && isConnected) {
       stompClient.publish({
-        destination: "/game/exit",
+        destination: '/game/exit',
         body: JSON.stringify({
           roomid: roomId,
           nickname: mynickname,
@@ -203,17 +229,17 @@ const ChallengeMode = () => {
       console.log(`🚪 플레이어 ${mynickname}가 방 ${roomId}에서 퇴장`);
       navigate(-1, { replace: true });
     }
-  }
+  };
 
   useEffect(() => {
-    console.log("🎯 업데이트된 데미지 텍스트:", damageText);
+    console.log('🎯 업데이트된 데미지 텍스트:', damageText);
   }, [damageText]);
 
   // ✅ 게임 WebSocket 메시지 수신
   useEffect(() => {
-    console.log("a", stompClient);
-    console.log("b", isConnected);
-    console.log("c", roomId);
+    console.log('a', stompClient);
+    console.log('b', isConnected);
+    console.log('c', roomId);
     if (stompClient && isConnected && roomId) {
       console.log(`🔗 게임 WebSocket 구독 시작: /topic/${roomId}/status`);
       setPlayer(true);
@@ -223,10 +249,10 @@ const ChallengeMode = () => {
         `/topic/${roomId}/result`,
         (message) => {
           const resultData = JSON.parse(message.body);
-          console.log("🎯 게임 종료 결과 수신: ", resultData);
+          console.log('🎯 게임 종료 결과 수신: ', resultData);
 
           if (resultData.result) {
-            console.log("🏁 게임 종료 결과: ", resultData);
+            console.log('🏁 게임 종료 결과: ', resultData);
             stopAccuracyUpdate();
             setShowResult(true); // ✅ 결과 모달 표시
             setavgAcc(resultData.result[mynickname].avgAcc);
@@ -240,7 +266,7 @@ const ChallengeMode = () => {
         `/topic/${roomId}/status`,
         (message) => {
           const data = JSON.parse(message.body);
-          console.log("📩 받은 메시지:", data);
+          console.log('📩 받은 메시지:', data);
 
           setTimeLeft(data.status.actionTime); // ✅ 백엔드에서 받은 제한 시간 반영
           setTimeSpend(data.status.spendTime);
@@ -274,7 +300,7 @@ const ChallengeMode = () => {
             );
           }
 
-          console.log("🔄 백에서 받은 데이터: ", data.status);
+          console.log('🔄 백에서 받은 데이터: ', data.status);
         }
       );
 
@@ -285,11 +311,11 @@ const ChallengeMode = () => {
           `/topic/${roomId}/calculateTime`,
           (message) => {
             const data = JSON.parse(message.body);
-            console.log("⚡ 데미지 계산 및 로그 메시지 수신: ", data);
+            console.log('⚡ 데미지 계산 및 로그 메시지 수신: ', data);
 
             // 받은 데이터 활용 (예: HP 업데이트, 애니메이션 실행 등)
             if (data.calculateTime) {
-              console.log("🎯 새로운 턴이 시작됩니다!", data.calculateTime);
+              console.log('🎯 새로운 턴이 시작됩니다!', data.calculateTime);
               setPlayerAttack(
                 `http://localhost:8080${data?.calculateTime.players?.[mynickname]?.attackAni}`
               );
@@ -299,8 +325,8 @@ const ChallengeMode = () => {
             }
 
             // 공격 턴이 끝났을 때!
-            if (data?.calculateTime?.players?.[mynickname]?.type === "ATTACK") {
-              console.log("공격 애니메이션 들어간다잉!");
+            if (data?.calculateTime?.players?.[mynickname]?.type === 'ATTACK') {
+              console.log('공격 애니메이션 들어간다잉!');
               setAttackAnimation(true);
               setPlayerCharacter(
                 `http://localhost:8080${data?.calculateTime.players?.[mynickname]?.attackImg}`
@@ -308,33 +334,37 @@ const ChallengeMode = () => {
 
               // 공격 성공 시 애니메이션 설정
               if (
-                data?.calculateTime?.players?.[mynickname]?.success === "TRUE"
+                data?.calculateTime?.players?.[mynickname]?.success === 'TRUE'
               ) {
+                attackSound.currentTime = 0; // 사운드 위치 초기화
+                attackSound.play(); // 공격 성공 사운드 재생
                 setSuccess(true);
-                setAttackSuccess("user-attack-success");
+                setAttackSuccess('user-attack-success');
                 setCombo(data?.calculateTime?.players?.[mynickname]?.combo);
                 setDamageText(
                   data?.calculateTime?.players?.[mynickname]?.damage
                 );
-                setDamagePosition({ top: "30%", left: "80%" });
+                setDamagePosition({ top: '30%', left: '80%' });
                 setAccDamage(
                   (prevDamage) =>
                     prevDamage +
                     data?.calculateTime?.players?.[mynickname]?.damage
                 );
               } else {
-                // 공격 실패 시 애니메이션 설정
+                // 공격 실패 시 애니메이션과 사운드 설정
+                failSound.currentTime = 0; // 사운드 위치 초기화
+                failSound.play(); // 공격 실패 사운드 재생
                 setFail(true);
-                setAttackSuccess("user-attack-fail");
-                setDamageText("Miss");
-                setDamagePosition({ top: "30%", left: "80%" });
+                setAttackSuccess('user-attack-fail');
+                setDamageText('Miss');
+                setDamagePosition({ top: '30%', left: '80%' });
               }
 
               setTimeout(() => {
                 setSuccess(false);
                 setFail(false);
                 setAttackSuccess(null);
-                setDamageText("");
+                setDamageText('');
                 setAttackAnimation(false);
                 setPlayerCharacter(
                   `http://localhost:8080${data?.calculateTime.players?.[mynickname]?.standingImg}`
@@ -355,7 +385,7 @@ const ChallengeMode = () => {
   // ✅ 정확도 전송 중지 함수
   const stopAccuracyUpdate = () => {
     if (accuracyIntervalRef.current) {
-      console.log("🛑 정확도 전송 중지!");
+      console.log('🛑 정확도 전송 중지!');
       clearInterval(accuracyIntervalRef.current);
       accuracyIntervalRef.current = null;
     }
@@ -367,7 +397,7 @@ const ChallengeMode = () => {
       stompClient.publish({
         destination: `/game/solo/${roomId}/pause`,
       });
-      console.log("⏸ 게임 일시정지 요청 보냄");
+      console.log('⏸ 게임 일시정지 요청 보냄');
       setIsGameStarted(false);
     }
   };
@@ -378,7 +408,7 @@ const ChallengeMode = () => {
       stompClient.publish({
         destination: `/game/solo/${roomId}/resume`,
       });
-      console.log("게임 재개 요청 보냄");
+      console.log('게임 재개 요청 보냄');
     }
   };
 
@@ -393,7 +423,7 @@ const ChallengeMode = () => {
       console.log(`🎮 첫 번째 턴 시작 → 방 ID: ${roomId}`);
 
       stompClient.publish({
-        destination: "/game/solo/start_game",
+        destination: '/game/solo/start_game',
         body: JSON.stringify({ roomid: roomId }),
       });
 
@@ -416,8 +446,8 @@ const ChallengeMode = () => {
 
       console.log(`📡 정확도 업데이트: ${accuracy}%`);
 
-      console.log("전송 정확도 :", accuracy);
-      console.log("전송 개수 :", repCount);
+      console.log('전송 정확도 :', accuracy);
+      console.log('전송 개수 :', repCount);
 
       // 정확도가 변경될 때마다 서버로 전송
       stompClient.publish({
@@ -442,7 +472,7 @@ const ChallengeMode = () => {
         <div className="countdown-overlay">
           <h1
             className={`countdown-number ${
-              countdown === "Game Start" ? "game-start-text" : ""
+              countdown === 'Game Start' ? 'game-start-text' : ''
             }`}
           >
             {countdown}
@@ -479,9 +509,9 @@ const ChallengeMode = () => {
         {attackSuccess !== null && (
           <span
             className={`damage-text ${
-              attackSuccess === "user-attack-success"
-                ? "damage-success"
-                : "damage-fail"
+              attackSuccess === 'user-attack-success'
+                ? 'damage-success'
+                : 'damage-fail'
             }`}
             style={{ top: damagePosition.top, left: damagePosition.left }}
           >
@@ -491,11 +521,11 @@ const ChallengeMode = () => {
         {attackSuccess !== null && (
           <span
             className={`damage-text ${
-              attackSuccess === "user-attack-success"
-                ? "damage-success"
-                : "damage-fail"
+              attackSuccess === 'user-attack-success'
+                ? 'damage-success'
+                : 'damage-fail'
             }`}
-            style={{ top: "10%", left: "53%" }}
+            style={{ top: '10%', left: '53%' }}
             // style={{ top: damagePosition.top, left: damagePosition.left }}
           >
             {combo >= 1 && <span className="combo-text"> {combo} Combo!</span>}
@@ -506,7 +536,7 @@ const ChallengeMode = () => {
           src={enemyCharacter}
           alt="Enemy"
           className={`character-enemy ${
-            attackSuccess === "user-attack-success" ? "enemy-hit" : ""
+            attackSuccess === 'user-attack-success' ? 'enemy-hit' : ''
           }`}
         />
       </div>
@@ -529,20 +559,20 @@ const ChallengeMode = () => {
           {!success && !fail && (
             <div className="single-exercise-stat">
               <p className="single-exercise-stat-p">
-                {exerciseGuide.title}{" "}
-                {exerciseGuide.eng !== "PLANK" && (
+                {exerciseGuide.title}{' '}
+                {exerciseGuide.eng !== 'PLANK' && (
                   <span className="single-exercise-stat-span">
                     {repCount}/{maxCount}회
                   </span>
                 )}
-                {exerciseGuide.eng === "PLANK" && (
+                {exerciseGuide.eng === 'PLANK' && (
                   <span className="single-exercise-stat-span">
                     {timeLeft}초
                   </span>
                 )}
               </p>
               <p className="single-exercise-stat-p">
-                운동 정확도{" "}
+                운동 정확도{' '}
                 <span className="single-exercise-stat-span">{accuracy}%</span>
               </p>
               <div className="exercise-status-container">
