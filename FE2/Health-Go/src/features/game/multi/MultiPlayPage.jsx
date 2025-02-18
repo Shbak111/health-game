@@ -26,6 +26,8 @@ const MultiPlayPage = () => {
   const [rooms, setRooms] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showMatchingModal, setShowMatchingModal] = useState(false);
+  const [showNullModal, setShowNullModal] = useState(false);
   const [roomTitle, setRoomTitle] = useState('');
   const roomsPerPage = 5;
 
@@ -66,6 +68,9 @@ const MultiPlayPage = () => {
       console.log('Matching Received room id:', data);
       if (data.roomid) {
         joinRoom(data.roomid);
+      } else {
+        setShowNullModal(true);
+        console.log("방 없음 모달 실행")
       }
     });
 
@@ -78,7 +83,7 @@ const MultiPlayPage = () => {
       listSubscription.unsubscribe();
       matchingSub.unsubscribe();
     }
-  }, [user?.nickname, stompClient]);
+  }, [user?.nickname, stompClient, showMatchingModal]);
 
   // 유저 정보 로딩
   useEffect(() => {
@@ -203,12 +208,8 @@ const MultiPlayPage = () => {
               <span>빠른입장</span>
             </div>
             <div className="multiplay-room-button" onClick={() => setShowCreateModal(true)}>
-              <img src={roomButton2} alt="create room" />
-              <span>방만들기</span>
-            </div>
-            <div className="multiplay-room-button" onClick={() => setShowCreateModal(true)}>
               <img src={roomButton3} alt="enter room" />
-              <span>방 입장</span>
+              <span>방 만들기</span>
             </div>
           </div>
 
@@ -289,6 +290,32 @@ const MultiPlayPage = () => {
               <button className="multiplay-modal-button" onClick={createRoom}>생성</button>
               <button className="multiplay-modal-button" onClick={() => {
                 setShowCreateModal(false);
+                setRoomTitle('');
+              }}>취소</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showMatchingModal && (
+        <div className="multiplay-modal-overlay">
+          <div className="multiplay-modal-content">
+            <h2 className="multiplay-modal-title">빠른 입장</h2>
+            <p>입장할 수 있는 방을 찾았습니다!</p>
+            <p>잠시만 기다려 주세요!!</p>
+          </div>
+        </div>
+      )}
+
+      {showNullModal && (
+        <div className="multiplay-modal-overlay">
+          <div className="multiplay-modal-content">
+            <h2 className="multiplay-modal-title">빠른 입장</h2>
+            <p>입장할 수 있는 방이 없습니다...</p>
+            <div className="multiplay-modal-buttons">
+              <button className="multiplay-modal-button" onClick={createRoom}>생성</button>
+              <button className="multiplay-modal-button" onClick={() => {
+                setShowNullModal(false);
                 setRoomTitle('');
               }}>취소</button>
             </div>
