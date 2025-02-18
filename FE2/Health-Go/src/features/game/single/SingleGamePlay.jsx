@@ -572,7 +572,7 @@ const SingleGamePlay = () => {
       .replace("_attack.png", "_attack_animation.png")
       .replace("_standing.png", "_attack_animation.png")
     : null;
-    const monsterAttackAnimationSrc = monsterCharacter
+  const monsterAttackAnimationSrc = monsterCharacter
     ? monsterCharacter.replace("_standing.png", "_attack_animation.png")
     : null;
   return (
