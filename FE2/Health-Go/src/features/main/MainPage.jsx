@@ -46,23 +46,17 @@ const MainPage = () => {
   useEffect(() => {
     const timer = setTimeout(() => {
       dispatch(playBGM());
-    }, 3000);  // 1000ms = 1초
+    }, 1000);  // 1초 후에 재생
 
-    // MainPage 언마운트 시, 다음 페이지가 SinglePlay나 MultiPlay가 아니면 BGM 정지
     return () => {
-      clearTimeout(timer);  // 컴포넌트 언마운트 시 타이머 정리
+      clearTimeout(timer);
       const currentPath = window.location.pathname;
+      // single, multi 페이지에서만 BGM 유지, 그 외에는 정지
       if (!currentPath.includes('/single') && !currentPath.includes('/multi')) {
         dispatch(pauseBGM());
       }
     };
-  }, [dispatch]);
-
-  useEffect(() => {
-    if (!isPlaying) {  // 재생 중이 아닐 때만 재생
-      dispatch(playBGM());
-    }
-  }, [dispatch, isPlaying]);
+  }, [dispatch]);  // isPlaying 의존성 제거
 
   // useEffect(() => {
   //   const loginId = localStorage.getItem("loginId");
