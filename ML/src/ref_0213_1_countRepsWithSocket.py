@@ -262,13 +262,11 @@ async def websocket_endpoint(websocket: WebSocket):
         while True:
             data = await websocket.receive_json()  # 클라이언트 메시지 수신
             
-            # 운동 종류 변경 처리: 개수와 정확도 모두 초기화
+            # 운동 종류 변경 처리: rep count, 정확도 등 모든 상태 초기화를 위해 analyzer 재생성
             if 'exerciseType' in data:
                 new_type = data['exerciseType']
-                analyzer.exercise_type = new_type.upper()
-                analyzer.reset_counters()  # rep count, accuracy 등 모두 초기화됨
+                analyzer = ExercisePhaseAnalyzer(exercise_type=new_type)
                 print(f"Exercise type changed to: {analyzer.exercise_type}")
-                # 변경 사실을 프론트엔드에 전송 (정확도도 0으로 초기화됨)
                 await websocket.send_json({
                     "message": f"Exercise type changed to {analyzer.exercise_type}. Counters and accuracy reset.",
                     "rep_count": analyzer.rep_count,
@@ -311,6 +309,6 @@ async def websocket_endpoint(websocket: WebSocket):
     finally:
         await websocket.close()
         print("WebSocket connection closed")
-        
+
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
