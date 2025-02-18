@@ -14,7 +14,6 @@ const SinglePlayMode = () => {
   const stompClient = getStompClient();  // useSelector 대신 getStompClient() 사용
   const user = useSelector((state) => state.auth.user);  // user 정보 가져오기
 
-  // ✅ roomId가 설정된 후에야 페이지 이동 가능하도록 변경
   const handleStageModeClick = () => {
     navigate("/stage-mode");
   };
