@@ -23,7 +23,7 @@ public class UserInfoResDto {
     private Float avgAccuracy;
     private Float damageSum;
     private String tier;
-    
+
     public static UserInfoResDto from(User user) {
         return UserInfoResDto.builder()
                 .id(user.getId())
@@ -44,4 +44,5 @@ public class UserInfoResDto {
     public void setTier(String tier) {
         this.tier = tier;
     }
+
 } 
