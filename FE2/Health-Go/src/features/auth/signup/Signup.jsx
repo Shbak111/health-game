@@ -179,7 +179,7 @@ const Signup = () => {
       <div className="signup-box">
         <div className="signup-header">
           <img
-            src="{dumbellImg}"
+            src={dumbellImg}
             alt="dumbell"
             className="dumbell-img"
           />

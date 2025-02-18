@@ -13,6 +13,9 @@ import woman2 from '../../../assets/images/character/woman2.png';
 import woman3 from '../../../assets/images/character/woman3.png';
 import { checkDuplicateNickname } from "../../../commons/api/api";
 
+// 사진 import를 위해 환경변수를 이용한 경로 지정
+const API_URL = import.meta.env.VITE_API_URL;
+
 const Profile = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -181,7 +184,7 @@ const Profile = () => {
             <div className="stat-row">
               <span>멀티 모드</span>
               <span className="stat-value">
-                <img src={`http://localhost:8080${user.tier}`} alt="tier" className="tier-img"/>
+                <img src={`${API_URL}/images${user.tier}`} alt="tier" className="tier-img"/>
                 {user.multiPoint}
                 </span>
             </div>
