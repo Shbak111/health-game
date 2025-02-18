@@ -121,7 +121,7 @@ const SingleGamePlay = () => {
     const samplePath = '/images/characters/char1_start.png';
     console.log('생성되는 전체 URL 예시:', `${API_URL}${samplePath}`);
   }, []);
-  
+
   // ✅ 체력 변경 시 체력 바 업데이트
   useEffect(() => {
     if (playerHP !== null && maxPlayerHP !== null) {
@@ -248,7 +248,7 @@ const SingleGamePlay = () => {
             setTurn(data.status.turn);
             setMaxTurn(data.status.maxTurn);
             setFace(data.status.face);
-            setExerciseGif(`${API_URL}${data?.status.players?.[nickname]?.action?.path}`);
+            setExerciseGif(`${API_URL}images/${data?.status.players?.[nickname]?.action?.path}`);
             if (data.status.turn !== 1) {
               // setTimeout(() => {
               setTurnType(data.status.players?.[nickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반영
@@ -268,12 +268,12 @@ const SingleGamePlay = () => {
             }
 
             setPlayerCharacter(
-              `${API_URL}${data?.status.players?.[nickname]?.standingImg}`
+              `${API_URL}images/${data?.status.players?.[nickname]?.standingImg}`
             ); // ✅ 백엔드에서 받은 캐릭터 반영
             if (currentMonsterFace !== data.status.face) {
               setTimeout(() => {
                 setMonsterCharacter(
-                  `${API_URL}${
+                  `${API_URL}images/${
                     data?.status.monster?.[data.status.face]?.standingImg
                   }`
                 ); // ✅ 백엔드에서 받은 몬스터 캐릭터 반영
