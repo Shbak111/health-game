@@ -348,6 +348,23 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    @Override
+    public UserInfoResDto getUserInfoByNickname(String nickname) throws Exception {
+        try {
+            User user = userRepository.findByNickname(nickname)
+                .orElseThrow(() -> new XRSizeCustomException(XRSizeErrorCode.USER_NOT_FOUND));
+            
+            UserInfoResDto userInfo = UserInfoResDto.from(user);
+            userInfo.setTier(determineTier(user.getMultiPoint())); // 티어 정보 설정
+
+            System.out.println("닉네임 조회 성공 : " + nickname);
+            return userInfo;
+        } catch (Exception e) {
+            System.out.println("닉네임 조회 실패 : " + e.getMessage());
+            throw e;
+        }
+    }
+
     // 아이디 중복 체크
     @Override
     public CheckIdResDto checkLoginIdDuplicate(String loginId) throws Exception {
