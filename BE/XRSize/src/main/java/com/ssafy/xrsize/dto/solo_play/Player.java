@@ -48,6 +48,7 @@ public class Player {
     // 승/패 여부
     private String winLose;
     private int combo = 0;  // 콤보 카운트 추가
+    private String tier;
 
     @Override
     public String toString() {
@@ -76,6 +77,7 @@ public class Player {
                 ", roomId='" + roomId + '\'' +
                 ", winLose='" + winLose + '\'' +
                 ", combo=" + combo +
+                ", tier='" + tier + '\'' +
                 '}';
     }
 }

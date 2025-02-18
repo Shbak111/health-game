@@ -1,5 +1,6 @@
 import './RankingPage.css';
 import BackButton from '../../commons/button/BackButton';
+import buttonSound from '../../assets/audio/buttons/buttonSwitch.mp3';
 import { useState, useEffect } from 'react';
 import { getDamageRanking, getMultiWinRanking } from '../../commons/api/api';
 
@@ -62,6 +63,23 @@ const RankingPage = () => {
     (multiplayerPage + 1) * itemsPerPage
   );
 
+  // 버튼 클릭 효과음 재생 함수
+  const playButtonSound = () => {
+    const audio = new Audio(buttonSound);
+    audio.play();
+  };
+
+  // 페이지 변경 함수들
+  const handleChallengePage = (newPage) => {
+    playButtonSound();
+    setChallengePage(newPage);
+  };
+
+  const handleMultiplayerPage = (newPage) => {
+    playButtonSound();
+    setMultiplayerPage(newPage);
+  };
+
   if (isLoading) {
     return <div className="rankingpage-container">로딩 중...</div>;
   }
@@ -121,14 +139,14 @@ const RankingPage = () => {
           </table>
           <div className="pagination">
             <button 
-              onClick={() => setChallengePage((prev) => Math.max(prev - 1, 0))} 
+              onClick={() => handleChallengePage(Math.max(challengePage - 1, 0))} 
               disabled={challengePage === 0}
             >
               ◀
             </button>
             <span>{challengePage + 1} / {challengeTotalPages}</span>
             <button 
-              onClick={() => setChallengePage((prev) => Math.min(prev + 1, challengeTotalPages - 1))} 
+              onClick={() => handleChallengePage(Math.min(challengePage + 1, challengeTotalPages - 1))} 
               disabled={challengePage === challengeTotalPages - 1}
             >
               ▶
@@ -184,14 +202,14 @@ const RankingPage = () => {
           </table>
           <div className="pagination">
             <button 
-              onClick={() => setMultiplayerPage((prev) => Math.max(prev - 1, 0))} 
+              onClick={() => handleMultiplayerPage(Math.max(multiplayerPage - 1, 0))} 
               disabled={multiplayerPage === 0}
             >
               ◀
             </button>
             <span>{multiplayerPage + 1} / {multiplayerTotalPages}</span>
             <button 
-              onClick={() => setMultiplayerPage((prev) => Math.min(prev + 1, multiplayerTotalPages - 1))} 
+              onClick={() => handleMultiplayerPage(Math.min(multiplayerPage + 1, multiplayerTotalPages - 1))} 
               disabled={multiplayerPage === multiplayerTotalPages - 1}
             >
               ▶

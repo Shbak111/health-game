@@ -1,11 +1,13 @@
-import React, { useEffect, useState, useCallback } from "react";
-import "./WaitingRoom.css";
-import { useLocation, useNavigate } from "react-router-dom";
-import { getStompClient } from "../../../middleware/websocketMiddleware";
-import { useSelector } from "react-redux";
-import vsImage from "../../../assets/images/multi-room/VS.png";
-import readyImage from "../../../assets/images/multi-room/Ready.png";
-import ExerciseGuide from "../ExerciseGuide";
+import React, { useEffect, useState, useCallback } from 'react';
+import './WaitingRoom.css';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { getStompClient } from '../../../middleware/websocketMiddleware';
+import { useSelector } from 'react-redux';
+import vsImage from '../../../assets/images/multi-room/VS.png';
+import readyImage from '../../../assets/images/multi-room/Ready.png';
+import readySound from '../../../assets/audio/game/readySound.mp3';
+import fightSound from '../../../assets/audio/game/fightSound.mp3';
+import ExerciseGuide from '../ExerciseGuide';
 
 //배포 환경에서 이미지 출력을 위한 환경변수
 const API_URL = import.meta.env.VITE_API_URL;
@@ -27,12 +29,12 @@ const WaitingRoom = () => {
   const mynickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기 // ✅ 현재 플레이어 닉네임 (임시 값)
 
   useEffect(() => {
-    console.log("내 운동:", newExercise);
+    console.log('내 운동:', newExercise);
   });
   useEffect(() => {
     if (!roomId || !stompClient) return;
 
-    console.log("roomId: ", roomId);
+    console.log('roomId: ', roomId);
 
     const statusSubscribe = stompClient.subscribe(
       `/topic/${roomId}/status`,
@@ -52,11 +54,13 @@ const WaitingRoom = () => {
       `/topic/${roomId}/flag`,
       (message) => {
         const flagData = JSON.parse(message.body);
-        console.log("🚩 flag 상태 업데이트:", flagData);
+        console.log('🚩 flag 상태 업데이트:', flagData);
 
         if (flagData.flag === true) {
-          console.log("인게임 넘어가기 직전 newExercise: ", newExercise);
-          navigate("/multi-ingame", {
+          const audio = new Audio(fightSound);
+          audio.play();
+          console.log('인게임 넘어가기 직전 newExercise: ', newExercise);
+          navigate('/multi-ingame', {
             state: {
               roomId: roomId,
               firstExercise: newExercise,
@@ -69,7 +73,7 @@ const WaitingRoom = () => {
 
     if (!flag) {
       stompClient.publish({
-        destination: "/game/join",
+        destination: '/game/join',
         body: JSON.stringify({
           roomid: roomId,
           nickname: user.nickname,
@@ -77,7 +81,7 @@ const WaitingRoom = () => {
       });
     } else {
       stompClient.publish({
-        destination: "/game/status",
+        destination: '/game/status',
         body: JSON.stringify({
           roomid: roomId,
         }),
@@ -98,19 +102,28 @@ const WaitingRoom = () => {
         nickname: user.nickname,
       }),
     });
-    navigate("/multi", { replace: true });
+    navigate('/multi', { replace: true });
+  };
+
+  const playReadySound = () => {
+    const audio = new Audio(readySound);
+    audio.play();
   };
 
   const onReadyOrStart = () => {
     if (isManager) {
       stompClient.publish({
-        destination: "/game/solo/flag",
+        destination: '/game/solo/flag',
         body: JSON.stringify({
           roomid: roomId,
         }),
       });
     } else {
-      // 준비 상태 변경 요청
+      // 현재 준비 상태가 아닐 때만 사운드 재생
+      if (currentPlayer?.status !== 'READY') {
+        playReadySound();
+      }
+
       stompClient.publish({
         destination: `/game/solo/ready`,
         body: JSON.stringify({
@@ -125,11 +138,11 @@ const WaitingRoom = () => {
 
   // 현재 플레이어의 정보 확인
   const currentPlayer = roomInfo?.players[user.nickname];
-  const isManager = currentPlayer?.grant === "MANAGER";
+  const isManager = currentPlayer?.grant === 'MANAGER';
 
   // 참가자의 준비 상태 확인
   const isParticipantReady = Object.values(roomInfo?.players || {}).some(
-    (player) => player.grant === "PARTICIPANT" && player.status === "READY"
+    (player) => player.grant === 'PARTICIPANT' && player.status === 'READY'
   );
 
   // 버튼 렌더링 함수
@@ -139,7 +152,7 @@ const WaitingRoom = () => {
         <button
           onClick={onReadyOrStart}
           className={`multiplay-start-button ${
-            isParticipantReady ? "active" : "disabled"
+            isParticipantReady ? 'active' : 'disabled'
           }`}
           disabled={!isParticipantReady}
         >
@@ -147,13 +160,13 @@ const WaitingRoom = () => {
         </button>
       );
     } else {
-      const isReady = currentPlayer?.status === "READY";
+      const isReady = currentPlayer?.status === 'READY';
       return (
         <button
           onClick={onReadyOrStart}
-          className={`multiplay-ready-button ${isReady ? "ready" : ""}`}
+          className={`multiplay-ready-button ${isReady ? 'ready' : ''}`}
         >
-          {isReady ? "준비 완료" : "게임 준비"}
+          {isReady ? '준비 완료' : '게임 준비'}
         </button>
       );
     }
@@ -171,7 +184,7 @@ const WaitingRoom = () => {
       <div className="multiplay-vs-display">
         <div className="multiplay-player-section manager">
           {Object.values(roomInfo.players)
-            .filter((player) => player.grant === "MANAGER")
+            .filter((player) => player.grant === 'MANAGER')
             .map((player) => (
               <div key={player.nickname} className="multiplay-player-card">
                 <img
@@ -185,7 +198,7 @@ const WaitingRoom = () => {
                     평균 정확도: {player.accuracy}%
                   </p>
                   <p className="multiplay-status">
-                    {player.status === "READY" ? "준비 완료" : "대기 중"}
+                    {player.status === 'READY' ? '준비 완료' : '대기 중'}
                   </p>
                 </div>
               </div>
@@ -198,14 +211,14 @@ const WaitingRoom = () => {
 
         <div className="multiplay-player-section participant">
           {Object.values(roomInfo.players)
-            .filter((player) => player.grant === "PARTICIPANT")
+            .filter((player) => player.grant === 'PARTICIPANT')
             .map((player) => (
               <div
                 key={player.nickname}
                 className="multiplay-player-card"
                 data-status={player.status}
               >
-                {player.status === "READY" && (
+                {player.status === 'READY' && (
                   <img src={readyImage} alt="Ready" className="ready-overlay" />
                 )}
                 <img
@@ -219,7 +232,7 @@ const WaitingRoom = () => {
                     평균 정확도: {player.accuracy}%
                   </p>
                   <p className="multiplay-status">
-                    {player.status === "READY" ? "준비 완료" : "대기 중"}
+                    {player.status === 'READY' ? '준비 완료' : '대기 중'}
                   </p>
                 </div>
               </div>

@@ -12,6 +12,13 @@ import SingleGameResult from "../single/SingleGameResult";
 import "./MultiIngamePlay.css";
 import { configureStore } from "@reduxjs/toolkit";
 import ExerciseGuide from "../ExerciseGuide";
+import heavyPunchSound from '../../../assets/audio/attack/heavy_punch3.mp3';
+import attackFailSound from '../../../assets/audio/attack/attack_fail.mp3';
+import maleDefenseFailSound from '../../../assets/audio/defense/death_male1.mp3';
+import femaleDefenseFailSound from '../../../assets/audio/defense/death_female1.mp3';
+import defenseSuccessSound from '../../../assets/audio/attack/straight_punch.mp3';
+import maleDeathSound from '../../../assets/audio/defense/death_male2.mp3';
+import femaleDeathSound from '../../../assets/audio/defense/death_female3.mp3';
 import { useWebcam } from '../../../commons/webcam/hooks/useWebcam';
 
 // // ✅ 운동 가이드 데이터
@@ -79,7 +86,7 @@ const MultiInGamePlay = () => {
   const [isGameStarted, setIsGameStarted] = useState(false); // ✅ 게임 시작 여부 상태 추가
 
   const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
-  
+
   const [prevTurnType, setPrevTurnType] = useState("ATTACK"); // 이전 턴 타입 저장
   const [attackAnimation, setAttackAnimation] = useState(false); // 공격 애니메이션 발동
   const [defenseAnimation, setDefenseAnimation] = useState(false); // 방어 애니메이션 발동
@@ -100,15 +107,21 @@ const MultiInGamePlay = () => {
   const [success, setSuccess] = useState(false);
   const [fail, setFail] = useState(false);
 
+  const [tier, setTier] = useState(null);
+
   // 운동 종류에 따른 state 세팅
   const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[firstExercise]);
   // 기존 로컬 repCount 상태는 제거하고 useWebcam 훅에서 관리합니다.
   // const [repCount, setRepCount] = useState(0);  // 운동 개수 count
   const [maxCount, setMaxCount] = useState(null); // 목표 운동 개수
-  
+
   // useWebcam 훅 사용 (반환값에서 exerciseFrame, accuracy, repCount, setRepCount, videoRef, canvasRef를 관리)
   const { exerciseFrame, accuracy, repCount, setRepCount, videoRef, canvasRef } =
     useWebcam(exerciseGuide.eng);
+
+  // Audio 객체 생성
+  const [attackSound] = useState(new Audio(heavyPunchSound));
+  const [failSound] = useState(new Audio(attackFailSound));
 
   // ✅ 체력 변경 시 체력 바 업데이트
   useEffect(() => {
@@ -299,6 +312,8 @@ const MultiInGamePlay = () => {
           setTimeSpend(data.status.spendTime);
           setTurn(data.status.turn);
 
+          setTier(data.status.players[enemyNickname].tier);
+
           setExerciseCount(data.status.players?.[mynickname]?.count || 0);
           setMaxCount(data.status.players?.[mynickname]?.action?.easyCount || 10);
 
@@ -381,14 +396,16 @@ const MultiInGamePlay = () => {
               if (
                 data?.calculateTime?.players?.[mynickname]?.success === "TRUE"
               ) {
+                attackSound.currentTime = 0;  // 사운드 위치 초기화
+                attackSound.play();  // 공격 성공 사운드 재생
                 setSuccess(true);
                 setAttackSuccess("user-attack-success");
-                setDamageText(
-                  `-${data?.calculateTime?.players?.[mynickname]?.damage}`
-                );
+                setDamageText(`-${data?.calculateTime?.players?.[mynickname]?.damage}`);
                 setDamagePosition({ top: "30%", left: "80%" });
               } else {
                 // 공격 실패 시 애니메이션 설정
+                failSound.currentTime = 0;  // 사운드 위치 초기화
+                failSound.play();  // 공격 실패 사운드 재생
                 setFail(true);
                 setAttackSuccess("user-attack-fail");
                 setDamageText("Miss");
@@ -402,6 +419,9 @@ const MultiInGamePlay = () => {
               );
               if (data?.calculateTime?.players?.[enemyNickname]?.hp === 0) {
                 setEnemyDead(true);
+                // 상대방 사망 사운드 재생
+                const enemyCharacterType = data?.calculateTime?.players?.[enemyNickname]?.characterType;
+                playDeathSound(enemyCharacterType);
               }
               setTimeout(() => {
                 setSuccess(false);
@@ -438,6 +458,10 @@ const MultiInGamePlay = () => {
                 setShield(
                   `${API_URL}${data?.calculateTime.players?.[mynickname]?.defenseAni}`
                 );
+
+                // 방어 성공 사운드 재생
+                const audio = new Audio(defenseSuccessSound);
+                audio.play();
               } else {
                 // 방어 실패 시 애니메이션 설정
                 setFail(true);
@@ -446,6 +470,10 @@ const MultiInGamePlay = () => {
                   `-${data?.calculateTime?.players?.[enemyNickname]?.damage}`
                 );
                 setDamagePosition({ top: "30%", left: "10%" });
+
+                // 캐릭터 타입에 따른 방어 실패 사운드 재생
+                const audio = new Audio(user.character_img <= 3 ? maleDefenseFailSound : femaleDefenseFailSound);
+                audio.play();
               }
 
               // 유저 사망 애니메이션
@@ -455,6 +483,8 @@ const MultiInGamePlay = () => {
               );
               if (data?.calculateTime?.players?.[mynickname]?.hp === 0) {
                 setUserDead(true);
+                // 유저 사망 사운드 재생
+                playDeathSound(user.character_img);
               }
               setTimeout(() => {
                 setSuccess(false);
@@ -565,6 +595,12 @@ const MultiInGamePlay = () => {
     }
   }, [isGameStarted, turn]); // ✅ 정확도 전송을 의존성에서 분리
 
+  // 사망 사운드 재생 함수
+  const playDeathSound = (characterType) => {
+    const audio = new Audio(characterType <= 3 ? maleDeathSound : femaleDeathSound);
+    audio.play();
+  };
+
   return (
     <div className="singlegameplay-container">
       {/* ✅ 카운트다운 UI */}
@@ -626,7 +662,10 @@ const MultiInGamePlay = () => {
             (userDead ? "user-dead" : "")
           }`}
         />
-        <p className="mynickname-bottom">{mynickname}</p>
+        <div>
+          <img src={`http://localhost:8080${user.tier}`} alt="tier" className="multigame-tier-img"/>
+          <p className="mynickname-bottom">{mynickname}</p>
+        </div>
         {attackAnimation && (
           <img
             src={playerAttack}
@@ -677,7 +716,10 @@ const MultiInGamePlay = () => {
             (enemyDead ? "monster-dead" : "")
           }`}
         />
-        <p className="enemynickname-bottom">{enemyNickname}</p>
+        <div>
+          <img src={`http://localhost:8080${tier}`} alt="tier" className="multigame-tier-img"/>
+          <p className="enemynickname-bottom">{enemyNickname}</p>
+        </div>
       </div>
 
       {/* 웹캠 & 운동 상태 */}
