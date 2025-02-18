@@ -116,6 +116,15 @@ const MultiInGamePlay = () => {
   const [attackSound] = useState(new Audio(heavyPunchSound));
   const [failSound] = useState(new Audio(attackFailSound));
 
+  useEffect(() => {
+    if (!isConnected) {
+      navigate("/multi", {
+        replace: true,
+      });
+      return;
+    }
+  }, [isConnected]);
+
   // ✅ 체력 변경 시 체력 바 업데이트
   useEffect(() => {
     if (playerHP !== null && maxPlayerHP !== null) {
@@ -670,7 +679,7 @@ const MultiInGamePlay = () => {
         />
         <div>
           <img
-            src={`http://localhost:8080${user.tier}`}
+            src={`http://localhost:8080${user?.tier}`}
             alt="tier"
             className="my-multigame-tier-img"
           />
