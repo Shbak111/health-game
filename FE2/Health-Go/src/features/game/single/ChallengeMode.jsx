@@ -181,42 +181,6 @@ const ChallengeMode = () => {
 
   const wsRef = useRef(null);
 
-  // ✅ FastAPI WebSocket을 통해 운동 데이터 수신
-  useEffect(() => {
-    const ws = new WebSocket('ws://localhost:8000/ws');
-
-    ws.onopen = () => {
-      console.log('Exercise WebSocket Connected');
-    };
-
-    ws.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        setRepCount(data.rep_count || 0); // 운동 개수 업데이트
-        setAccuracy(data.overall_accuracy || 0); // 정확도 수치 업데이트
-        setExerciseFrame(`data:image/jpeg;base64,${data.image}`); // 분석된 웹캠 이미지 업데이트
-      } catch (error) {
-        console.error('Error parsing exercise data:', error);
-      }
-    };
-
-    ws.onerror = (error) => {
-      console.error('Exercise WebSocket error:', error);
-    };
-
-    ws.onclose = () => {
-      console.log('Exercise WebSocket disconnected');
-    };
-
-    return () => {
-      if (ws) {
-        ws.close();
-        console.log('❌ SingleGamePlay 언마운트 → onExitRoom 실행');
-        onExitRoom();
-      }
-    };
-  }, []);
-
   // ✅ 방 나가기 함수
   const onShowExitModal = () => {
     setshowExitModal(true);

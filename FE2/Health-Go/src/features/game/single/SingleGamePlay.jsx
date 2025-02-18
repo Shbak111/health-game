@@ -573,7 +573,10 @@ const SingleGamePlay = () => {
       .replace("_standing.png", "_attack_animation.png")
     : null;
   const monsterAttackAnimationSrc = monsterCharacter
-    ? monsterCharacter.replace("_standing.png", "_attack_animation.png")
+    ? monsterCharacter
+    .replace("_standing", "_attack_animation")
+    .replace("_attack.png", "_attack_animation.png")
+    .replace("_standing.png", "_attack_animation.png")
     : null;
   return (
     <div className="singlegameplay-container">

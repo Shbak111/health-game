@@ -21,20 +21,7 @@ import maleDeathSound from "../../../assets/audio/defense/death_male2.mp3";
 import femaleDeathSound from "../../../assets/audio/defense/death_female3.mp3";
 import { useWebcam } from '../../../commons/webcam/hooks/useWebcam';
 
-// // ✅ 운동 가이드 데이터
-// const EXERCISE_GUIDES = {
-//   스쿼트: {
-//     title: "스쿼트",
-//     description: [
-//       "어깨너비보다 약간 넓게 다리를 벌립니다.",
-//       "무릎이 발끝을 넘지 않도록 주의합니다.",
-//       "허리를 곧게 펴고, 엉덩이를 뒤로 빼며 내려갑니다.",
-//       "허벅지가 바닥과 수평이 될 때까지 내려갔다가 일어납니다.",
-//     ],
-//   },
-// };
-
-//사진 import를 위해 환경변수를 이용한 경로 지정
+// 사진 import를 위해 환경변수를 이용한 경로 지정
 const API_URL = import.meta.env.VITE_API_URL;
 
 const MultiInGamePlay = () => {
@@ -61,10 +48,7 @@ const MultiInGamePlay = () => {
   const [playerCharacter, setPlayerCharacter] = useState(null);
   const [enemyCharacter, setEnemyCharacter] = useState(null);
 
-  // ✅ 운동 정확도 관련 상태
-  // 기존 로컬 상태는 사용하지 않고 useWebcam 훅으로 대체합니다.
-  // const [accuracy, setAccuracy] = useState(0); // 운동 정확도 상태
-  // const [exerciseFrame, setExerciseFrame] = useState(null); // 웹캠 분석 이미지
+  // ✅ 운동 정확도 관련 상태 (useWebcam 훅으로 대체)
   const [turn, setTurn] = useState(1);
   const [turnType, setTurnType] = useState(null);
   const [nextExercise, setNextExercise] = useState("스쿼트");
@@ -111,11 +95,9 @@ const MultiInGamePlay = () => {
 
   // 운동 종류에 따른 state 세팅
   const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[firstExercise]);
-  // 기존 로컬 repCount 상태는 제거하고 useWebcam 훅에서 관리합니다.
-  // const [repCount, setRepCount] = useState(0);  // 운동 개수 count
   const [maxCount, setMaxCount] = useState(null); // 목표 운동 개수
 
-  // useWebcam 훅 사용 (반환값에서 exerciseFrame, accuracy, repCount, setRepCount, videoRef, canvasRef를 관리)
+  // useWebcam 훅 사용
   const { exerciseFrame, accuracy, repCount, setRepCount, videoRef, canvasRef } =
     useWebcam(exerciseGuide.eng);
 
@@ -145,15 +127,6 @@ const MultiInGamePlay = () => {
     }
   }, [enemyHP, maxEnemyHP]);
 
-  useEffect(() => {
-    console.log(`🩸 나의 HP 변경: ${playerHP} / ${maxPlayerHP}`);
-  }, [playerHP]);
-
-  useEffect(() => {
-    console.log(`👹 상대방 HP 변경: ${enemyHP} / ${maxEnemyHP}`);
-  }, [enemyHP]);
-
-  // ✅ 카운트다운 시작 함수
   // ✅ 카운트다운 시작 함수
   const startCountdown = () => {
     console.log(`🕒 카운트다운 시작 → 현재 턴: ${turn}`);
@@ -182,12 +155,12 @@ const MultiInGamePlay = () => {
               onGameStart(); // ✅ 게임 시작 함수 호출
             }, 1000);
 
-            return null; // ✅ 상태를 null로 변경하여 카운트다운 종료
+            return null; 
           }
           return prev - 1;
         });
       }, 1000);
-    }, 2000); // ✅ "다음 운동" 텍스트가 1초 동안 표시된 후 카운트다운 시작
+    }, 2000); 
   };
 
   // ✅ 플레이어 둘이 입장하면 `startCountdown()` 실행
@@ -211,42 +184,6 @@ const MultiInGamePlay = () => {
   }, [turn]);
 
   const wsRef = useRef(null);
-
-  // ✅ FastAPI WebSocket을 통해 운동 데이터 수신
-  useEffect(() => {
-    const ws = new WebSocket("ws://localhost:8000/ws");
-
-    ws.onopen = () => {
-      console.log("Exercise WebSocket Connected");
-    };
-
-    ws.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        setRepCount(data.rep_count || 0); // 운동 개수 업데이트
-        setAccuracy(data.overall_accuracy || 0); // 정확도 수치 업데이트
-        setExerciseFrame(`data:image/jpeg;base64,${data.image}`); // 분석된 웹캠 이미지 업데이트
-      } catch (error) {
-        console.error("Error parsing exercise data:", error);
-      }
-    };
-
-    ws.onerror = (error) => {
-      console.error("Exercise WebSocket error:", error);
-    };
-
-    ws.onclose = () => {
-      console.log("Exercise WebSocket disconnected");
-    };
-
-    return () => {
-      if (ws) {
-        ws.close();
-        console.log("❌ SingleGamePlay 언마운트 → onExitRoom 실행");
-        onExitRoom();
-      }
-    };
-  }, []);
 
   // ✅ 방 나가기 함수
   const onExitRoom = () => {
@@ -284,7 +221,7 @@ const MultiInGamePlay = () => {
           if (resultData.result) {
             console.log("🏁 게임 종료 결과: ", resultData);
             stopAccuracyUpdate();
-            setShowResult(true); // ✅ 결과 모달 표시
+            setShowResult(true); 
             setavgAcc(resultData.result[mynickname].avgAcc);
             setcalorie(resultData.result[mynickname].calorie);
             setwinorlose(resultData.result[mynickname].winLose);
@@ -314,9 +251,7 @@ const MultiInGamePlay = () => {
             setTurnType(myData.type);
           }
 
-          setTimeLeft(data.status.actionTime); // ✅ 백엔드에서 받은 제한 시간 반영
-
-          // ✅ 조건문 없이 그대로 반영
+          setTimeLeft(data.status.actionTime); 
           setTimeSpend(data.status.spendTime);
           setTurn(data.status.turn);
 
@@ -337,30 +272,25 @@ const MultiInGamePlay = () => {
             );
           }
 
-          setTurnType(data.status.players?.[mynickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반영
+          setTurnType(data.status.players?.[mynickname].type); 
 
           setPlayerCharacter(
             `${API_URL}${data?.status.players?.[mynickname]?.standingImg}`
-          ); // ✅ 백엔드에서 받은 내 캐릭터 반영
-
+          ); 
           setEnemyCharacter(
             `${API_URL}${data?.status.players?.[enemyNickname]?.standingImg}`
-          ); // ✅ 백엔드에서 받은 상대방 캐릭터 반영
+          ); 
 
           if (myData) {
-            // ✅ 첫 번째 턴이라면 maxPlayerHP를 설정
-            console.log("턴정보", data.status.turn);
             setPlayerHP(myData.hp);
           }
 
-          // ✅ 몬스터 체력 업데이트
           if (enemyData) {
             setEnemyHP(enemyData.hp);
           }
 
           console.log("🔄 백에서 받은 데이터: ", data.status);
 
-          // ✅ 턴이 바뀌면 일시정지 요청
           if (
             data.status.actionTime === 30 &&
             data.status.turn !== turn &&
@@ -383,7 +313,6 @@ const MultiInGamePlay = () => {
             const data = JSON.parse(message.body);
             console.log("⚡ 데미지 계산 및 로그 메시지 수신: ", data);
 
-            // 받은 데이터 활용 (예: HP 업데이트, 애니메이션 실행 등)
             if (data.calculateTime) {
               console.log("🎯 새로운 턴이 시작됩니다!", data.calculateTime);
               setPlayerAttack(
@@ -393,7 +322,6 @@ const MultiInGamePlay = () => {
                 `${API_URL}${data?.calculateTime.players?.[enemyNickname]?.attackAni}`
               );
 
-              // 추가적으로 데미지 관련 UI 업데이트 등 가능
               setTimeLeft(data.calculateTime.actionTime);
             }
 
@@ -403,14 +331,13 @@ const MultiInGamePlay = () => {
               setAttackAnimation(true);
               setPlayerCharacter(
                 `${API_URL}${data?.calculateTime.players?.[mynickname]?.attackImg}`
-              ); // ✅ 백엔드에서 받은 캐릭터 반영
+              ); 
 
-              // 공격 성공 시 애니메이션 설정
               if (
                 data?.calculateTime?.players?.[mynickname]?.success === "TRUE"
               ) {
-                attackSound.currentTime = 0; // 사운드 위치 초기화
-                attackSound.play(); // 공격 성공 사운드 재생
+                attackSound.currentTime = 0; 
+                attackSound.play(); 
                 setSuccess(true);
                 setAttackSuccess("user-attack-success");
                 setDamageText(
@@ -418,23 +345,19 @@ const MultiInGamePlay = () => {
                 );
                 setDamagePosition({ top: "30%", left: "80%" });
               } else {
-                // 공격 실패 시 애니메이션 설정
-                failSound.currentTime = 0; // 사운드 위치 초기화
-                failSound.play(); // 공격 실패 사운드 재생
+                failSound.currentTime = 0; 
+                failSound.play(); 
                 setFail(true);
                 setAttackSuccess("user-attack-fail");
                 setDamageText("Miss");
                 setDamagePosition({ top: "30%", left: "80%" });
               }
 
-              // 상대방 사망 애니메이션
-              console.log(
-                "상대방 hp :",
-                data?.calculateTime?.players?.[enemyNickname]?.hp
-              );
-              if (data?.calculateTime?.players?.[enemyNickname]?.hp === 0) {
+              // 상대방 사망
+              if (
+                data?.calculateTime?.players?.[enemyNickname]?.hp === 0
+              ) {
                 setEnemyDead(true);
-                // 상대방 사망 사운드 재생
                 const enemyCharacterType =
                   data?.calculateTime?.players?.[enemyNickname]?.characterType;
                 playDeathSound(enemyCharacterType);
@@ -448,7 +371,7 @@ const MultiInGamePlay = () => {
                 setPrevTurnType(turnType);
                 setPlayerCharacter(
                   `${API_URL}${data?.calculateTime.players?.[mynickname]?.standingImg}`
-                ); // ✅ 백엔드에서 받은 캐릭터 반영
+                ); 
               }, 1000);
             }
 
@@ -463,7 +386,6 @@ const MultiInGamePlay = () => {
                 `${API_URL}${data?.calculateTime.players?.[enemyNickname]?.attackImg}`
               );
 
-              // 방어 성공 시 애니메이션 설정
               if (
                 data?.calculateTime?.players?.[mynickname]?.success === "TRUE"
               ) {
@@ -475,11 +397,9 @@ const MultiInGamePlay = () => {
                   `${API_URL}${data?.calculateTime.players?.[mynickname]?.defenseAni}`
                 );
 
-                // 방어 성공 사운드 재생
                 const audio = new Audio(defenseSuccessSound);
                 audio.play();
               } else {
-                // 방어 실패 시 애니메이션 설정
                 setFail(true);
                 setDefenseSuccess("user-defense-fail");
                 setDamageText(
@@ -487,7 +407,6 @@ const MultiInGamePlay = () => {
                 );
                 setDamagePosition({ top: "30%", left: "10%" });
 
-                // 캐릭터 타입에 따른 방어 실패 사운드 재생
                 const audio = new Audio(
                   user.character_img <= 3
                     ? maleDefenseFailSound
@@ -496,14 +415,11 @@ const MultiInGamePlay = () => {
                 audio.play();
               }
 
-              // 유저 사망 애니메이션
-              console.log(
-                "유저 hp :",
-                data?.calculateTime?.players?.[mynickname]?.hp
-              );
-              if (data?.calculateTime?.players?.[mynickname]?.hp === 0) {
+              // 유저 사망
+              if (
+                data?.calculateTime?.players?.[mynickname]?.hp === 0
+              ) {
                 setUserDead(true);
-                // 유저 사망 사운드 재생
                 playDeathSound(user.character_img);
               }
               setTimeout(() => {
@@ -522,9 +438,9 @@ const MultiInGamePlay = () => {
           }
         );
         return () => {
-          subscription.unsubscribe(); // ✅ 구독 중복 방지
-          resultSubscription.unsubscribe(); // ✅ 결과 구독 해제
-          calculateSubscription.unsubscribe(); // ✅ 구독 중복 방지
+          subscription.unsubscribe(); 
+          resultSubscription.unsubscribe(); 
+          calculateSubscription.unsubscribe(); 
         };
       }
     }
@@ -562,12 +478,11 @@ const MultiInGamePlay = () => {
 
   // ✅ 게임 시작 함수 (첫 턴과 이후 턴 구분)
   const onGameStart = () => {
-    if (!roomId || !isConnected) return; // ✅ 연결되지 않았으면 실행 방지
+    if (!roomId || !isConnected) return; 
 
     console.log(`🟢 게임 시작 버튼 클릭됨 → 현재 턴: ${turn}`);
 
     if (turn === 1) {
-      // ✅ 첫 번째 턴 시작 시
       console.log(`🎮 첫 번째 턴 시작 → 방 ID: ${roomId}`);
 
       stompClient.publish({
@@ -575,17 +490,15 @@ const MultiInGamePlay = () => {
         body: JSON.stringify({ roomid: roomId }),
       });
 
-      setIsGameStarted(true); // ✅ 첫 번째 턴 이후부터는 resume만 실행
+      setIsGameStarted(true); 
     } else if (turn > 1) {
-      // ✅ 이후 턴에서는 게임 재개 요청만 실행
       console.log(`▶️ 게임 재개 요청 → 방 ID: ${roomId}, 현재 턴: ${turn}`);
 
-      // 모달 닫을 때 재개 요청
       stompClient.publish({
         destination: `/game/solo/${roomId}/turn`,
       });
 
-      setIsGameStarted(true); // ✅ 게임 재개 시 정확도 전송 재활성화
+      setIsGameStarted(true);
     }
   };
 
@@ -593,13 +506,10 @@ const MultiInGamePlay = () => {
   useEffect(() => {
     if (isGameStarted && stompClient && isConnected) {
       console.log(`✅ 정확도 전송 시작!`);
-
       console.log(`📡 정확도 업데이트: ${accuracy}%`);
-
       console.log("전송 정확도 :", accuracy);
       console.log("전송 개수 :", repCount);
 
-      // 정확도가 변경될 때마다 서버로 전송
       stompClient.publish({
         destination: `/game/solo/${roomId}/acc`,
         body: JSON.stringify({
@@ -610,10 +520,10 @@ const MultiInGamePlay = () => {
       });
 
       return () => {
-        stopAccuracyUpdate(); // ✅ 게임이 멈추거나 언마운트될 때 정확도 전송 중지
+        stopAccuracyUpdate(); 
       };
     }
-  }, [isGameStarted, turn]); // ✅ 정확도 전송을 의존성에서 분리
+  }, [isGameStarted, turn]); 
 
   // 사망 사운드 재생 함수
   const playDeathSound = (characterType) => {
@@ -622,6 +532,22 @@ const MultiInGamePlay = () => {
     );
     audio.play();
   };
+
+  // ====== 공격 애니메이션: 플레이어 & 상대 모두 문자열 치환으로 _attack_animation 생성 ======
+  const myAttackAnimationSrc = playerCharacter
+    ? playerCharacter
+        .replace("_start.png", "_attack_animation.png")
+        .replace("_attack.png", "_attack_animation.png")
+        .replace("_standing.png", "_attack_animation.png")
+    : null;
+
+  const enemyAttackAnimationSrc = enemyCharacter
+    ? enemyCharacter
+        .replace("_start.png", "_attack_animation.png")
+        .replace("_attack.png", "_attack_animation.png")
+        .replace("_standing.png", "_attack_animation.png")
+    : null;
+  // ============================================================================================
 
   return (
     <div className="singlegameplay-container">
@@ -686,27 +612,23 @@ const MultiInGamePlay = () => {
         />
         <div>
           <img
-            src={`http://localhost:8080${user?.tier}`}
+            src={`${API_URL}/images${user?.tier}`}
             alt="tier"
             className="my-multigame-tier-img"
           />
           <p className="mynickname-bottom">{mynickname}</p>
         </div>
+
+        {/* 공격 애니메이션 (나) */}
         {attackAnimation && (
           <img
-            src={playerAttack}
+            src={myAttackAnimationSrc}
             alt="attack-img"
             className="user-attack-img"
           />
         )}
-        {/* {attackAnimation && speakText("공격 들어간다잉!")} */}
-        {defenseAnimation && (
-          <img
-            src={enemyAttack}
-            alt="attack-img"
-            className="monster-attack-img"
-          />
-        )}
+
+        {/* 공격 성공 시 or 실패 시 데미지 텍스트 */}
         {attackSuccess !== null && (
           <span
             className={`damage-text ${
@@ -719,9 +641,13 @@ const MultiInGamePlay = () => {
             {damageText}
           </span>
         )}
+
+        {/* 방어 성공 시 방패 */}
         {defenseSuccess === "user-defense-success" && (
           <img src={shield} alt="shield" className="shield-img" />
         )}
+
+        {/* 방어 성공/실패 시 데미지 텍스트 */}
         {defenseSuccess !== null && (
           <span
             className={`damage-text ${
@@ -734,6 +660,7 @@ const MultiInGamePlay = () => {
             {damageText}
           </span>
         )}
+
         <img
           src={enemyCharacter}
           alt="Enemy"
@@ -744,12 +671,21 @@ const MultiInGamePlay = () => {
         />
         <div>
           <img
-            src={`http://localhost:8080${tier}`}
+            src={`${API_URL}/images${tier}`}
             alt="tier"
             className="enemy-multigame-tier-img"
           />
           <p className="enemynickname-bottom">{enemyNickname}</p>
         </div>
+
+        {/* 상대(적) 공격 애니메이션 */}
+        {defenseAnimation && (
+          <img
+            src={enemyAttackAnimationSrc}
+            alt="attack-img"
+            className="monster-attack-img"
+          />
+        )}
       </div>
 
       {/* 웹캠 & 운동 상태 */}
