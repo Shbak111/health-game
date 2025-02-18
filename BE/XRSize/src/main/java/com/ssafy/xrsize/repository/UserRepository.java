@@ -20,8 +20,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByNickname(String nickname);
 
     // ✅ 누적 승리 랭킹 (multi_win 기준 내림차순 정렬)
-    @Query(value = "SELECT id, nickname, multi_win FROM users ORDER BY multi_win DESC", nativeQuery = true)
-    List<Object[]> findAllOrderByMultiWin();
+    @Query(value = "SELECT id, nickname, multi_point FROM users ORDER BY multi_point DESC", nativeQuery = true)
+    List<Object[]> findAllOrderByMultiPoint();
 
     // ✅ 누적 데미지 랭킹 (damage_sum 기준 내림차순 정렬)
     @Query(value = "SELECT id, nickname, damage_sum FROM users ORDER BY damage_sum DESC", nativeQuery = true)

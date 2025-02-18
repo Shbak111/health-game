@@ -200,6 +200,7 @@ public class GameService {
 
     // 방 생성
     public void generateRoom(String roomId, String type, int difficulty, String title) {
+        int maxTurn = TURN_LIMITS.getOrDefault(difficulty, 10); // 기본값 10
         // 1.방 생성
         RoomStatus room = rooms.computeIfAbsent(roomId, id ->
                 RoomStatus.builder()
@@ -209,6 +210,7 @@ public class GameService {
                         .status("WAIT")
                         .type(type)
                         .difficulty(difficulty)
+                        .maxTurn(maxTurn)
                         .build());
         
         // 2. rooms에 추가
@@ -374,6 +376,8 @@ public class GameService {
         player.setAction(actionEntity);
         player.setRequiredCount(requiredCount);
         logger.info("setRandomAction 실행됨 {} 의 운동: {}", player.getNickname(), player.getAction().getType());
+        player.setCount(0);
+        player.setAccCount(0);
     }
 
     // 데미지 계산

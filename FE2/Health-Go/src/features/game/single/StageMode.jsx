@@ -1,15 +1,14 @@
 import "./StageMode.css";
 import BackButton from "../../../commons/button/BackButton";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import lockicon from "../../../assets/images/lockicon.png";
 import { getStompClient } from "../../../middleware/websocketMiddleware";
+import {api} from "../../../commons/api/api.js"
 
 const StageMode = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const roomId = location.state?.roomId; // ✅ SinglePlayPage에서 전달받은 roomId
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 확인
   const userNickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기
   const maxDiff = useSelector((state) => state.auth.user?.maxDiff);
@@ -30,17 +29,11 @@ const StageMode = () => {
     }
   }, [maxDiff]);
 
-  const onJoinClick = (difficulty) => {
+  const onJoinClick = async (difficulty) => {
     const stompClient = getStompClient(); // ✅ WebSocket 클라이언트 가져오기
-    console.log(roomId)
 
     if (!isConnected) {
       console.error("❌ WebSocket 연결이 되어있지 않습니다.");
-      return;
-    }
-
-    if (!roomId) {
-      console.error("❌ roomId가 존재하지 않습니다.");
       return;
     }
 
@@ -49,24 +42,32 @@ const StageMode = () => {
       return;
     }
     
-    if (roomId && isConnected) {
-      stompClient.publish({
-        destination: "/game/solo/generate",
-        body: JSON.stringify({
-          roomid: roomId,
-          nickname: userNickname,
-          difficulty: difficulty,
-          type: "STAGE"
-        }),
-      });
-      console.log(`Published to /game/solo/join with roomId: ${roomId}`);
+    if (!stompClient) return console.log('WebSocket not connected');
+    
+    try {
+      const {data} = await api.get("/room/generate");
+      const roomId = data.roomId;
+      
+      if (roomId && isConnected) {
+        stompClient.publish({
+          destination: "/game/solo/generate",
+          body: JSON.stringify({
+            roomid: roomId,
+            nickname: userNickname,
+            difficulty: difficulty,
+            type: "STAGE"
+          }),
+        });
+        console.log(`Published to /game/solo/join with roomId: ${roomId}`);
 
-    // 선택한 난이도에 따라 페이지 이동
-    navigate("/singlegameplay", { state: { roomId, difficulty } });
-  } else {
-    console.error("❌ WebSocket 연결이 되어있지 않습니다.");
-  }
-};
+        navigate("/singlegameplay", { state: { roomId, difficulty } });
+      } else {
+        console.error("❌ WebSocket 연결이 되어있지 않습니다.");
+      }
+    } catch (error) {
+      console.error('Error creating room:', error);
+    }
+  };
 
   return (
     <div className="stagemode-container">
