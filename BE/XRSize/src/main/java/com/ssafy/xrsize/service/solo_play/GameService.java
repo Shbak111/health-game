@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
+import com.ssafy.xrsize.dto.user.UserInfoResDto;
 
 import java.security.SecureRandom;
 import java.util.*;
@@ -75,12 +76,26 @@ public class GameService {
             System.out.println("기존 세션 해제: " + oldSessionId);
         }
 
+        String tier = "/tier/tierBronze.png"; // 기본 티어 설정
+        
+        try {
+            // 티어 조회
+            UserInfoResDto userInfo = userService.getUserInfoByNickname(nickname);
+            if (userInfo != null && userInfo.getTier() != null) {
+                tier = userInfo.getTier();
+            }
+        } catch (Exception e) {
+            logger.error("Failed to get user tier: ", e);
+            // 티어 조회 실패시 기본 티어 사용
+        }
+
         Player player = Player.builder()
                 .sessionId(sessionId)
                 .userId(userId)
                 .character(character)
                 .nickname(nickname)
                 .status("WAIT")
+                .tier(tier)
                 .build();
         characterService.setCharacterImg(player, character);
 
