@@ -203,12 +203,8 @@ const MultiPlayPage = () => {
               <span>빠른입장</span>
             </div>
             <div className="multiplay-room-button" onClick={() => setShowCreateModal(true)}>
-              <img src={roomButton2} alt="create room" />
-              <span>방만들기</span>
-            </div>
-            <div className="multiplay-room-button" onClick={() => setShowCreateModal(true)}>
               <img src={roomButton3} alt="enter room" />
-              <span>방 입장</span>
+              <span>방 만들기</span>
             </div>
           </div>
 
