@@ -2,18 +2,19 @@ import React, { useEffect, useState, useCallback } from 'react';
 import './WaitingRoom.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getStompClient } from '../../../middleware/websocketMiddleware';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import vsImage from '../../../assets/images/multi-room/VS.png';
 import readyImage from '../../../assets/images/multi-room/Ready.png';
 import readySound from '../../../assets/audio/game/readySound.mp3';
 import fightSound from '../../../assets/audio/game/fightSound.mp3';
-import ExerciseGuide from '../ExerciseGuide';
+import { pauseBGM } from '../../main/volumeSlice';
 
 const WaitingRoom = () => {
   const stompClient = getStompClient();
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useSelector((state) => state.auth);
+  const dispatch = useDispatch();
 
   const [roomInfo, setRoomInfo] = useState(null);
   const roomId = location.state?.roomId;
@@ -21,7 +22,6 @@ const WaitingRoom = () => {
 
   // 시작 운동 종류 설정
   const [newExercise, setNewExercise] = useState(null);
-  const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
 
   const mynickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기 // ✅ 현재 플레이어 닉네임 (임시 값)
 
@@ -105,6 +105,7 @@ const WaitingRoom = () => {
 
   const onReadyOrStart = () => {
     if (isManager) {
+      dispatch(pauseBGM());
       stompClient.publish({
         destination: '/game/solo/flag',
         body: JSON.stringify({

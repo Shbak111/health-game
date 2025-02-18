@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import BackButton from "../../../commons/button/BackButton";
 import { getStompClient } from "../../../middleware/websocketMiddleware";  // getStompClient import 추가
 import { api } from "../../../commons/api/api.js"
+import buttonClickSound from '../../../assets/audio/buttons/button-click.wav';  // 추가
 
 const SinglePlayMode = () => {
   const navigate = useNavigate();
@@ -13,6 +14,7 @@ const SinglePlayMode = () => {
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 확인
   const stompClient = getStompClient();  // useSelector 대신 getStompClient() 사용
   const user = useSelector((state) => state.auth.user);  // user 정보 가져오기
+  const [hoverSound] = useState(new Audio(buttonClickSound));  // 추가
 
   const handleStageModeClick = () => {
     navigate("/stage-mode");
@@ -63,6 +65,12 @@ const SinglePlayMode = () => {
     }
   };
 
+  // 호버 사운드 재생 함수
+  const playHoverSound = () => {
+    hoverSound.currentTime = 0;
+    hoverSound.play();
+  };
+
   return (
     <div className="singleplay-container">
       <BackButton
@@ -71,9 +79,13 @@ const SinglePlayMode = () => {
 
       <div className="mode-selection">
         {/* 스테이지 모드 카드 */}
-        <div className="mode-card stage-mode" onClick={handleStageModeClick}>
+        <div 
+          className="mode-card stage-mode" 
+          onClick={handleStageModeClick}
+          onMouseEnter={playHoverSound}
+        >
           <span className="info-icon" onClick={(e) => {
-            e.stopPropagation(); // 클릭 이벤트 버블링 방지
+            e.stopPropagation();
             setShowStageInfo(true);
           }}>ⓘ</span>
           <h2>스테이지 모드</h2>
@@ -81,12 +93,16 @@ const SinglePlayMode = () => {
         </div>
 
         {/* 챌린지 모드 카드 */}
-        <div className="mode-card challenge-mode" onClick={(e) => {
-          e.preventDefault(); // 기본 이벤트 방지
-          handleChallengeModeClick();
-        }}>
+        <div 
+          className="mode-card challenge-mode" 
+          onClick={(e) => {
+            e.preventDefault();
+            handleChallengeModeClick();
+          }}
+          onMouseEnter={playHoverSound}
+        >
           <span className="info-icon" onClick={(e) => {
-            e.stopPropagation(); // 클릭 이벤트 버블링 방지
+            e.stopPropagation();
             setShowChallengeInfo(true);
           }}>ⓘ</span>
           <h2>챌린지 모드</h2>
