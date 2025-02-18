@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux"; // Redux 사용
 import { logoutUser } from "../auth/authSlice"; // 로그아웃 액션 가져오기
+import { setVolume } from "../main/volumeSlice"; // ✅ 볼륨 설정 액션 가져오기
 // import axios from "axios";
 import './MainPage.css';
 import cameraIcon from '../../assets/images/cameraicon.png';
@@ -22,9 +23,10 @@ const MainPage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch(); // Redux 디스패치 선언
   const auth = useSelector((state) => state.auth); // ✅ 로그인 상태 확인
+  const volume = useSelector((state) => state.volume.volume); // Redux에서 볼륨 가져오기
 
   const [isVolumeModalOpen, setIsVolumeModalOpen] = useState(false);
-  const [volume, setVolume] = useState(50);  // 기본 음량 50%
+
 
   useEffect(() => {
     const loginId = localStorage.getItem("loginId");
@@ -67,7 +69,7 @@ const MainPage = () => {
 
   // 음량 조절
   const handleVolumeChange = (event) => {
-    setVolume(event.target.value);
+    dispatch(setVolume(Number(event.target.value))); // Redux 상태 업데이트
   };
 
   // 로그아웃 후 시작 페이지로 이동
@@ -136,7 +138,7 @@ const MainPage = () => {
         <button className="multi-button" onClick={handleMulti}>멀티 플레이</button>
         <button className="ranking-button" onClick={handleRanking}>랭킹 보기</button>
       </div>  
-
+      
     </div>
  )
 }

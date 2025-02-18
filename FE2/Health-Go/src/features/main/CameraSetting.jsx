@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./CameraSetting.css";
+import BackButton from "../../commons/button/BackButton";
 
 const CameraSetting = () => {
   const navigate = useNavigate();
@@ -85,7 +86,9 @@ const CameraSetting = () => {
 
   return (
     <div className="camera-setting-container">
-      <button className="back-button" onClick={() => navigate("/exerciseanalysis")}>⟲</button>
+      <BackButton 
+        locate="main"
+      />
 
       <div className="camera-box">
         <h1 className="camera-title">화상 캠 테스트</h1>

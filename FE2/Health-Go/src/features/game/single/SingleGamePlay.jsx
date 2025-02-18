@@ -217,13 +217,14 @@ const SingleGamePlay = () => {
                 setMaxEnemyHP(1000);
               }
               if (difficulty === 3) {
-                setMaxEnemyHP(3000);
+                setMaxEnemyHP(2500);
               }
             }
 
             // ✅ 조건문 없이 그대로 반영
             setTimeSpend(data.status.spendTime);
             setTurn(data.status.turn);
+            setMaxTurn(data.status.maxTurn);
             setFace(data.status.face);
             setExerciseGif(`${API_URL}${data?.status.players?.[nickname]?.action?.path}`);
             if (data.status.turn !== 1) {
@@ -236,15 +237,12 @@ const SingleGamePlay = () => {
 
             if (difficulty === 1) {
               setMaxCount(data?.status.players?.[nickname]?.action?.easyCount);
-              setMaxTurn(10);
             }
             if (difficulty === 2) {
               setMaxCount(data?.status.players?.[nickname]?.action?.normalCount);
-              setMaxTurn(13);
             }
             if (difficulty === 3) {
               setMaxCount(data?.status.players?.[nickname]?.action?.hardCount);
-              setMaxTurn(15);
             }
 
             setPlayerCharacter(
