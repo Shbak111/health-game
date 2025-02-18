@@ -41,6 +41,7 @@ public class RoomStatus {
     // 현재 턴 수
     @Builder.Default
     private int turn = 1;
+    private int maxTurn;
 
     @Override
     public String toString() {
@@ -56,6 +57,7 @@ public class RoomStatus {
                 ", difficulty=" + difficulty +
                 ", face=" + face +
                 ", turn=" + turn +
+                ", maxTurn=" + maxTurn +
                 '}';
     }
 }
