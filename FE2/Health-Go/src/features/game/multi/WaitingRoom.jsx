@@ -200,7 +200,10 @@ const WaitingRoom = () => {
                   alt={`${player.nickname} Character`}
                 />
                 <div className="multiplay-player-info">
-                  <p className="multiplay-nickname">{player.nickname}</p>
+                  <div className="nickname-tier">
+                    <img src={`http://localhost:8080${player.tier}`} alt="tier" className="waiting-tier" />
+                    <p className="multiplay-nickname">{player.nickname}</p>
+                  </div>
                   <p className="multiplay-stats">전적: {player.count}승</p>
                   <p className="multiplay-accuracy">
                     평균 정확도: {player.accuracy}%
@@ -234,7 +237,10 @@ const WaitingRoom = () => {
                   alt={`${player.nickname} Character`}
                 />
                 <div className="multiplay-player-info">
-                  <p className="multiplay-nickname">{player.nickname}</p>
+                  <div>
+                    <img src={`http://localhost:8080${player.tier}`} alt="tier" className="waiting-tier" />
+                    <p className="multiplay-nickname">{player.nickname}</p>
+                  </div>
                   <p className="multiplay-stats">전적: {player.count}승</p>
                   <p className="multiplay-accuracy">
                     평균 정확도: {player.accuracy}%

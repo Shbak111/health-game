@@ -610,7 +610,7 @@ const MultiInGamePlay = () => {
             (userDead ? "user-dead" : "")
           }`}
         />
-        <div>
+        <div className="mynickname-box">
           <img
             src={`${API_URL}/images${user?.tier}`}
             alt="tier"
@@ -669,7 +669,7 @@ const MultiInGamePlay = () => {
             (enemyDead ? "monster-dead" : "")
           }`}
         />
-        <div>
+        <div className="enemynickname-box">
           <img
             src={`${API_URL}/images${tier}`}
             alt="tier"
