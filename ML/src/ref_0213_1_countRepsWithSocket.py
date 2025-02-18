@@ -204,40 +204,80 @@ class ExercisePhaseAnalyzer:
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
-    analyzer = ExercisePhaseAnalyzer()
+    print("WebSocket connection established")
+    
+    # 분석기 초기화 시 기본 운동 타입 설정
+    analyzer = ExercisePhaseAnalyzer(exercise_type="SQUAT")
+    frame_queue = asyncio.Queue(maxsize=2)  # 최대 2개의 프레임만 큐에 저장
+    
+    async def process_frames():
+        while True:
+            try:
+                frame = await frame_queue.get()
+                if frame is None:  # 종료 신호
+                    break
+                    
+                result = await analyzer.analyze_frame(frame)
+                if result and websocket.client_state == WebSocketState.CONNECTED:
+                    await websocket.send_json(result)
+                
+            except Exception as e:
+                print(f"Frame processing error: {str(e)}")
+            finally:
+                frame_queue.task_done()
+    
+    # 프레임 처리 태스크 시작
+    process_task = asyncio.create_task(process_frames())
     
     try:
         while True:
             data = await websocket.receive_json()
             
+            # 운동 타입 변경 처리
             if 'exerciseType' in data:
-                analyzer.exercise_type = data['exerciseType'].upper()
+                new_type = data['exerciseType']
+                analyzer.exercise_type = new_type.upper()
                 analyzer.reset_counters()
+                print(f"Exercise type changed to: {analyzer.exercise_type}")
                 continue
 
+            # 프레임 처리(최적화 버전)
             if 'frame' in data:
                 try:
-                    # 프레임 디코딩 최적화
+                    # 이전 프레임이 아직 처리 중이면 스킵
+                    if frame_queue.full():
+                        continue
+                        
+                    # 프레임 디코딩
                     frame_data = base64.b64decode(data['frame'])
                     np_arr = np.frombuffer(frame_data, np.uint8)
                     frame = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
                     
                     if frame is not None:
-                        result = await analyzer.analyze_frame(frame)
-                        if result:
-                            await websocket.send_json(result)
-                    
-                    # 처리 간격 조절
-                    await asyncio.sleep(0.01)
+                        await frame_queue.put(frame)
                     
                 except Exception as e:
-                    print(f"Frame processing error: {str(e)}")
+                    print(f"Frame decoding error: {str(e)}")
                     continue
+                
+            # 프레임 처리 간격 조절 (CPU 부하 감소)
+            await asyncio.sleep(0.01)
                     
+    except WebSocketDisconnect:
+        print("WebSocket disconnected")
     except Exception as e:
         print(f"WebSocket error: {str(e)}")
     finally:
+        # 정리 작업
+        await frame_queue.put(None)  # 프레임 처리 루프 종료 신호
+        await process_task  # 프레임 처리 태스크 완료 대기
         await websocket.close()
+        print("WebSocket connection closed")
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(
+        app, 
+        host="0.0.0.0", 
+        port=8000,
+        workers=1  # WebSocket 연결의 안정성을 위해 단일 워커 사용
+    )
