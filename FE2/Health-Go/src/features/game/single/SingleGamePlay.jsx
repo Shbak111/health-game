@@ -609,7 +609,7 @@ const SingleGamePlay = () => {
         <h2>제한 시간: {timeLeft}s</h2>
         <h2>현재 턴: {turn}/{maxTurn}</h2>
       </div>
-
+      
       {/* ✅ 운동 가이드 모달 */}
       {showExerciseModal && (
         <div className="single-exercise-modal">

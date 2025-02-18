@@ -83,6 +83,8 @@ const ChallengeMode = () => {
   const [repCount, setRepCount] = useState(0); // 운동 개수 count
   const [maxCount, setMaxCount] = useState(null); // 목표 운동 개수
 
+  const [showExitModal, setshowExitModal] = useState(false);
+
   // ✅ 카운트다운 시작 함수
   const startCountdown = () => {
     console.log(`🕒 카운트다운 시작 → 현재 턴: ${turn}`);
@@ -184,6 +186,10 @@ const ChallengeMode = () => {
   }, []);
 
   // ✅ 방 나가기 함수
+  const onShowExitModal = () => {
+    setshowExitModal(true);
+  };
+
   const onExitRoom = () => {
     console.log("스톰프", stompClient, "연결", isConnected);
     if (stompClient && isConnected) {
@@ -195,10 +201,9 @@ const ChallengeMode = () => {
         }),
       });
       console.log(`🚪 플레이어 ${mynickname}가 방 ${roomId}에서 퇴장`);
-      navigate("/main", { replace: true });
+      navigate(-1, { replace: true });
     }
-    navigate("/main")
-  };
+  }
 
   useEffect(() => {
     console.log("🎯 업데이트된 데미지 텍스트:", damageText);
@@ -451,7 +456,7 @@ const ChallengeMode = () => {
         <h2>제한 시간: {timeLeft}s</h2>
       </div>
 
-      <button className="challenge-exit-button" onClick={onExitRoom}>
+      <button className="challenge-exit-button" onClick={onShowExitModal}>
         게임 나가기
       </button>
 
@@ -562,6 +567,17 @@ const ChallengeMode = () => {
           accuracy={avgAcc}
           calories={calorie}
         />
+      )}
+
+      {showExitModal && (
+        <div className="pause-modal">
+          <h2>정말 그만하고 나가시겠습니까???</h2>
+          <div className="pause-modal-buttons">
+            <button className="exit-button" onClick={onExitRoom}>
+              게임 나가기
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
