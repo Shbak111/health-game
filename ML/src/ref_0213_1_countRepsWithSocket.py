@@ -1,3 +1,6 @@
+# 웹캠 통한 운동 개수 카운트 체크 할 코드
+# 명령어 : cd/ml/src 후 uvicorn ref_0213_1_countRepsWithSocket:app --host 0.0.0.0 --port 8000 --reload
+# 동시에 프론트 : cd fe/exercise-analysis 이동 후 npm i, npm run dev
 import os
 import cv2
 import mediapipe as mp
@@ -10,6 +13,9 @@ from fastapi import FastAPI, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 import asyncio
+import requests
+import os
+import base64
 
 # ------------------------------------------------------------
 # 1) MediaPipe Pose 랜드마크 키포인트 인덱스 매핑
@@ -27,6 +33,7 @@ KEYPOINT_DICT = {
 
 # ------------------------------------------------------------
 # 2) 10가지 운동 * 5단계 별 목표각도(진리값) 정의 (예시)
+#    - 실제로는 논문/자료 기반으로 수정 권장
 # ------------------------------------------------------------
 EXERCISE_ANGLE_REF = {
     "BURPEE": {
@@ -71,6 +78,7 @@ EXERCISE_ANGLE_REF = {
         4: {"hip_angle": 140, "knee_angle": 140, "ankle_angle": 90},
         5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90}
     },
+    # 플랭크: 5단계를 동일하게 처리 (정확도만 송출)
     "PLANK": {
         1: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90},
         2: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90},
@@ -102,7 +110,7 @@ EXERCISE_ANGLE_REF = {
 }
 
 # ------------------------------------------------------------
-# 3) 단계 통과 임계 정확도(%)와 제한 시간 설정
+# 3) 단계 통과 임계 정확도(%)와 제한 시간 설정 (필요 시 수정 가능)
 # ------------------------------------------------------------
 STAGE_PASS_THRESHOLD = 50   # 단계별 통과를 위한 최소 정확도(%)
 TIME_LIMIT_SECONDS = 300     # 운동 제한 시간(초)
@@ -121,11 +129,12 @@ class ExercisePhaseAnalyzer:
             min_tracking_confidence=0.5
         )
         cv2.setNumThreads(4)
+
         self.exercise_type = exercise_type.upper()
-        self.reset_counters()  # 전체 카운터 초기화
+        self.reset_counters()  # 초기화 메서드 호출
 
     def reset_counters(self):
-        """운동 종류 변경 시 전체 rep 카운트 및 누적 정확도 초기화"""
+        """모든 카운터와 정확도 관련 변수를 초기화하는 메서드"""
         self.current_stage = 1
         self.rep_count = 0
         self.global_accuracy_sum = 0.0
@@ -158,20 +167,6 @@ class ExercisePhaseAnalyzer:
         angle = np.arccos(np.clip(cosine_angle, -1.0, 1.0))
         return np.degrees(angle)
     
-    def calculate_stage_accuracy(self, current_angles):
-        if self.exercise_type not in EXERCISE_ANGLE_REF:
-            return 0
-        if self.current_stage not in EXERCISE_ANGLE_REF[self.exercise_type]:
-            return 0
-
-        target_angles = EXERCISE_ANGLE_REF[self.exercise_type][self.current_stage]
-        diff_hip = abs(current_angles["hip_angle"] - target_angles["hip_angle"])
-        diff_knee = abs(current_angles["knee_angle"] - target_angles["knee_angle"])
-        diff_ankle = abs(current_angles["ankle_angle"] - target_angles["ankle_angle"])
-        mean_diff = (diff_hip + diff_knee + diff_ankle) / 3.0
-        accuracy = int(max(0, 100 - (mean_diff * 2)))
-        return accuracy
-
     def analyze_frame(self, frame):
         if self.start_time is None:
             self.start_timer()
@@ -228,10 +223,27 @@ class ExercisePhaseAnalyzer:
             "image": base64_image
         }
 
+    def calculate_stage_accuracy(self, current_angles):
+        if self.exercise_type not in EXERCISE_ANGLE_REF:
+            return 0
+        if self.current_stage not in EXERCISE_ANGLE_REF[self.exercise_type]:
+            return 0
+
+        target_angles = EXERCISE_ANGLE_REF[self.exercise_type][self.current_stage]
+        diff_hip = abs(current_angles["hip_angle"] - target_angles["hip_angle"])
+        diff_knee = abs(current_angles["knee_angle"] - target_angles["knee_angle"])
+        diff_ankle = abs(current_angles["ankle_angle"] - target_angles["ankle_angle"])
+        mean_diff = (diff_hip + diff_knee + diff_ankle) / 3.0
+        accuracy = int(max(0, 100 - (mean_diff * 2)))
+        return accuracy
+
+# ------------------------------------------------------------
+# 5) FastAPI & WebSocket 서버
+# ------------------------------------------------------------
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "https://i12e202.p.ssafy.io"],
+    allow_origins=["http://localhost:3000","https://i12e202.p.ssafy.io"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -253,18 +265,12 @@ async def websocket_endpoint(websocket: WebSocket):
         while True:
             data = await websocket.receive_json()  # 클라이언트 메시지 수신
             
-            # 운동 종류 변경 처리: 전체 카운터 초기화
+            # 운동 종류 변경 처리
             if 'exerciseType' in data:
                 new_type = data['exerciseType']
                 analyzer.exercise_type = new_type.upper()
-                analyzer.reset_counters()  # 전체 rep count와 누적 정확도 초기화
+                analyzer.reset_counters()  # 운동 종류 변경 시 카운터 초기화
                 print(f"Exercise type changed to: {analyzer.exercise_type}")
-                # 새 라운드 시작이므로 정확도는 0으로 표시 (이전 값이 남지 않도록)
-                await websocket.send_json({
-                    "message": f"Exercise type changed to {analyzer.exercise_type}. Counters reset.",
-                    "rep_count": analyzer.rep_count,
-                    "overall_accuracy": 0
-                })
                 continue
 
             # 클라이언트에서 전송된 영상 프레임 처리
@@ -289,11 +295,11 @@ async def websocket_endpoint(websocket: WebSocket):
                         "rep_count": analyzer.rep_count
                     }
                     if analyzer.global_accuracy_count > 0:
-                        final_result["overall_accuracy"] = analyzer.global_accuracy_sum / analyzer.global_accuracy_count
-                    else:
-                        final_result["overall_accuracy"] = 0
+                        final_result["overall_accuracy"] = (
+                            analyzer.global_accuracy_sum / analyzer.global_accuracy_count
+                        )
                     await websocket.send_json(final_result)
-                    analyzer.reset_counters()  # 제한 시간 종료 후 전체 카운터 초기화
+                    analyzer.reset_counters()  # 제한 시간 종료 후 카운터 초기화
                     break
 
             await asyncio.sleep(0.01)  # 짧은 딜레이
@@ -302,6 +308,6 @@ async def websocket_endpoint(websocket: WebSocket):
     finally:
         await websocket.close()
         print("WebSocket connection closed")
-        
+
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
