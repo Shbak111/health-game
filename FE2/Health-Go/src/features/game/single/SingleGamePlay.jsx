@@ -357,8 +357,8 @@ const SingleGamePlay = () => {
             // 받은 데이터 활용 (예: HP 업데이트, 애니메이션 실행 등)
             if (data.calculateTime) {
               console.log("🎯 새로운 턴이 시작됩니다!", data.calculateTime);
-              setPlayerAttack(`${API_URL}${data?.calculateTime.players?.[nickname]?.attackAni}`)
-              setMonsterAttack(`${API_URL}${data?.calculateTime.monster?.[data.calculateTime.face]?.attackAni}`)
+              setPlayerAttack(`${API_URL}/images${data?.calculateTime.players?.[nickname]?.attackAni}`)
+              setMonsterAttack(`${API_URL}/images${data?.calculateTime.monster?.[data.calculateTime.face]?.attackAni}`)
               
               // 추가적으로 데미지 관련 UI 업데이트 등 가능
               setTimeLeft(data.calculateTime.actionTime);
@@ -436,7 +436,7 @@ const SingleGamePlay = () => {
                 setDefenseSuccess("user-defense-success");
                 setDamageText("방어 성공!");
                 setDamagePosition({ top: "30%", left: "30%" });
-                setShield(`${API_URL}${data?.calculateTime.players?.[nickname]?.defenseAni}`)
+                setShield(`${API_URL}/images${data?.calculateTime.players?.[nickname]?.defenseAni}`)
               } else {
                 // 방어 실패 시 애니메이션과 사운드 설정
                 knockoutSound.currentTime = 0;
