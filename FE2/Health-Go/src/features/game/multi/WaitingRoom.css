@@ -136,7 +136,7 @@ h3 {
   pointer-events: none;
 }
 
-.multiplay-player-card img {
+.multiplay-player-card img:not(.waiting-tier){
   width: 161px;  /* 가로 크기 고정 */
   height: 266px; /* 세로 크기 고정 */
   min-height: 266px; /* 최소 높이 */
@@ -294,4 +294,17 @@ h3 {
 
 .multiplay-status.ready {
   color: #32CD32;
+}
+
+.nickname-tier {
+  display: inline;
+  justify-content: center;
+  align-items: center;
+  /* gap: 10px; */
+}
+
+.waiting-tier {
+  width: 30%;
+  height: auto;
+  max-height: 200px;
 }
