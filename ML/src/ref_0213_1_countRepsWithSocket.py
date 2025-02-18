@@ -258,51 +258,84 @@ async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
     print("WebSocket connection established")
     
-    # 초기 운동 종류: "SQUAT" (프론트엔드에서 변경 가능)
     analyzer = ExercisePhaseAnalyzer(exercise_type="SQUAT")
+    frame_skip_counter = 0  # 프레임 스킵을 위한 카운터
+    FRAME_SKIP_RATE = 2     # 처리할 프레임 간격 (높을수록 더 많은 프레임을 건너뜀)
+    
+    # 이미지 압축 설정
+    JPEG_QUALITY = 30       # JPEG 품질 (낮을수록 더 작은 파일 크기)
+    TARGET_WIDTH = 480      # 목표 이미지 너비
+    TARGET_HEIGHT = 360     # 목표 이미지 높이
     
     try:
         while True:
-            data = await websocket.receive_json()  # 클라이언트 메시지 수신
-            
+            try:
+                data = await asyncio.wait_for(websocket.receive_json(), timeout=1.0)
+            except asyncio.TimeoutError:
+                continue
+                
             # 운동 종류 변경 처리
             if 'exerciseType' in data:
                 new_type = data['exerciseType']
                 analyzer.exercise_type = new_type.upper()
-                analyzer.reset_counters()  # 운동 종류 변경 시 카운터 초기화
+                analyzer.reset_counters()
                 print(f"Exercise type changed to: {analyzer.exercise_type}")
                 continue
 
-            # 클라이언트에서 전송된 영상 프레임 처리
+            # 프레임 처리
             if 'frame' in data:
-                b64_frame = data['frame']
-                frame_data = base64.b64decode(b64_frame)
-                if not frame_data:
+                frame_skip_counter += 1
+                if frame_skip_counter % FRAME_SKIP_RATE != 0:  # 일부 프레임 스킵
                     continue
-                np_arr = np.frombuffer(frame_data, np.uint8)
-                frame = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
-                if frame is None:
-                    continue
-
-                result = analyzer.analyze_frame(frame)
-                if result is not None:
+                    
+                try:
+                    # 프레임 디코딩 최적화
+                    frame_data = base64.b64decode(data['frame'])
+                    np_arr = np.frombuffer(frame_data, np.uint8)
+                    frame = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
+                    
+                    if frame is None:
+                        continue
+                        
+                    # 프레임 크기 조정
+                    frame = cv2.resize(frame, (TARGET_WIDTH, TARGET_HEIGHT))
+                    
+                    result = analyzer.analyze_frame(frame)
+                    if result is None:
+                        continue
+                        
+                    # 이미지 인코딩 최적화
+                    _, buffer = cv2.imencode(
+                        '.jpg', 
+                        result['image'] if isinstance(result['image'], np.ndarray) else frame,
+                        [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY]
+                    )
+                    result['image'] = base64.b64encode(buffer).decode('utf-8')
+                    
+                    # 불필요한 정밀도 제거
+                    if 'current_stage_accuracy' in result:
+                        result['current_stage_accuracy'] = int(result['current_stage_accuracy'])
+                    if 'overall_accuracy' in result and result['overall_accuracy'] is not None:
+                        result['overall_accuracy'] = int(result['overall_accuracy'])
+                    
                     await websocket.send_json(result)
+                    
+                except Exception as e:
+                    print(f"Frame processing error: {str(e)}")
+                    continue
 
-                # 시간 제한 체크 후 종료
                 if analyzer.is_time_over():
                     final_result = {
                         "final_message": "Time is up!",
-                        "rep_count": analyzer.rep_count
+                        "rep_count": analyzer.rep_count,
+                        "overall_accuracy": int(analyzer.global_accuracy_sum / analyzer.global_accuracy_count) if analyzer.global_accuracy_count > 0 else 0
                     }
-                    if analyzer.global_accuracy_count > 0:
-                        final_result["overall_accuracy"] = (
-                            analyzer.global_accuracy_sum / analyzer.global_accuracy_count
-                        )
                     await websocket.send_json(final_result)
-                    analyzer.reset_counters()  # 제한 시간 종료 후 카운터 초기화
+                    analyzer.reset_counters()
                     break
 
-            await asyncio.sleep(0.01)  # 짧은 딜레이
+            await asyncio.sleep(0.01)
+            
     except Exception as e:
         print(f"WebSocket error: {str(e)}")
     finally:
