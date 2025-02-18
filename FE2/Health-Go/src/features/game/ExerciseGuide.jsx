@@ -81,7 +81,7 @@ const ExerciseGuide = {
   },
   9: {
     eng: "KNEE_UP",
-    title: "무릎 올리기",
+    title: "시티드 니업",
     description: [
       "매트에 엉덩이를 대고 손을 뒤로 짚어 상체를 살짝 기울입니다.",
       "다리를 펴고 공중에 띄운 상태에서 무릎을 가슴 쪽으로 당깁니다.",
