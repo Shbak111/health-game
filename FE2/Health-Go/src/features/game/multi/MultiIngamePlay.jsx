@@ -275,10 +275,10 @@ const MultiInGamePlay = () => {
           setTurnType(data.status.players?.[mynickname].type); 
 
           setPlayerCharacter(
-            `${API_URL}/image${data?.status.players?.[mynickname]?.standingImg}`
+            `${API_URL}/images${data?.status.players?.[mynickname]?.standingImg}`
           ); 
           setEnemyCharacter(
-            `${API_URL}/image${data?.status.players?.[enemyNickname]?.standingImg}`
+            `${API_URL}/images${data?.status.players?.[enemyNickname]?.standingImg}`
           ); 
 
           if (myData) {
@@ -316,10 +316,10 @@ const MultiInGamePlay = () => {
             if (data.calculateTime) {
               console.log("🎯 새로운 턴이 시작됩니다!", data.calculateTime);
               setPlayerAttack(
-                `${API_URL}/image${data?.calculateTime.players?.[mynickname]?.attackAni}`
+                `${API_URL}/images${data?.calculateTime.players?.[mynickname]?.attackAni}`
               );
               setEnemyAttack(
-                `${API_URL}/image${data?.calculateTime.players?.[enemyNickname]?.attackAni}`
+                `${API_URL}/images${data?.calculateTime.players?.[enemyNickname]?.attackAni}`
               );
 
               setTimeLeft(data.calculateTime.actionTime);
@@ -330,7 +330,7 @@ const MultiInGamePlay = () => {
               console.log("공격 애니메이션 들어간다잉!");
               setAttackAnimation(true);
               setPlayerCharacter(
-                `${API_URL}/image${data?.calculateTime.players?.[mynickname]?.attackImg}`
+                `${API_URL}/images${data?.calculateTime.players?.[mynickname]?.attackImg}`
               ); 
 
               if (
@@ -370,7 +370,7 @@ const MultiInGamePlay = () => {
                 setAttackAnimation(false);
                 setPrevTurnType(turnType);
                 setPlayerCharacter(
-                  `${API_URL}/image${data?.calculateTime.players?.[mynickname]?.standingImg}`
+                  `${API_URL}/images${data?.calculateTime.players?.[mynickname]?.standingImg}`
                 ); 
               }, 1000);
             }
@@ -383,7 +383,7 @@ const MultiInGamePlay = () => {
               console.log("방어 애니메이션 들어간다잉!");
               setDefenseAnimation(true);
               setEnemyCharacter(
-                `${API_URL}/image${data?.calculateTime.players?.[enemyNickname]?.attackImg}`
+                `${API_URL}/images${data?.calculateTime.players?.[enemyNickname]?.attackImg}`
               );
 
               if (
@@ -394,7 +394,7 @@ const MultiInGamePlay = () => {
                 setDamageText("방어 성공!");
                 setDamagePosition({ top: "30%", left: "30%" });
                 setShield(
-                  `${API_URL}/image${data?.calculateTime.players?.[mynickname]?.defenseAni}`
+                  `${API_URL}/images${data?.calculateTime.players?.[mynickname]?.defenseAni}`
                 );
 
                 const audio = new Audio(defenseSuccessSound);
@@ -430,7 +430,7 @@ const MultiInGamePlay = () => {
                 setDefenseAnimation(false);
                 setPrevTurnType(turnType);
                 setEnemyCharacter(
-                  `${API_URL}/image${data?.calculateTime.players?.[enemyNickname]?.standingImg}`
+                  `${API_URL}/images${data?.calculateTime.players?.[enemyNickname]?.standingImg}`
                 );
                 setShield(null);
               }, 1000);

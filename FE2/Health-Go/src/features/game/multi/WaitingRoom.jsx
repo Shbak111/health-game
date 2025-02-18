@@ -196,7 +196,7 @@ const WaitingRoom = () => {
             .map((player) => (
               <div key={player.nickname} className="multiplay-player-card">
                 <img
-                  src={`${API_URL}${player.standingImg}`}
+                  src={`${API_URL}/images${player.standingImg}`}
                   alt={`${player.nickname} Character`}
                 />
                 <div className="multiplay-player-info">
@@ -230,7 +230,7 @@ const WaitingRoom = () => {
                   <img src={readyImage} alt="Ready" className="ready-overlay" />
                 )}
                 <img
-                  src={`${API_URL}${player.standingImg}`}
+                  src={`${API_URL}/images${player.standingImg}`}
                   alt={`${player.nickname} Character`}
                 />
                 <div className="multiplay-player-info">
