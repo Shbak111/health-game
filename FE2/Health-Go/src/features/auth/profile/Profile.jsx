@@ -202,7 +202,10 @@ const Profile = () => {
             </div>
             <div className="stat-row">
               <span>멀티 모드</span>
-              <span className="stat-value">{user.multiPoint}</span>
+              <span className="stat-value">
+                <img src={`http://localhost:8080${user.tier}`} alt="tier" className="tier-img"/>
+                {user.multiPoint}
+                </span>
             </div>
             {/* <div className="stat-row">
               <span>길드명</span>

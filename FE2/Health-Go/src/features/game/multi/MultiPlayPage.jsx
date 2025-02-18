@@ -34,6 +34,7 @@ const MultiPlayPage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { user, loginId, loading } = useSelector((state) => state.auth);
+  const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 확인
 
   // 🔥 캐릭터 이미지 매핑 (character_img 값에 따라 다른 이미지 선택)
   const characterImages = {
@@ -163,6 +164,55 @@ const MultiPlayPage = () => {
       destination: '/game/solo/quick-match',
     });
   }
+   
+  const onMoveStageMode = () => {
+    navigate("/stage-mode");
+  }
+
+  const onPlayChallenge = async () => {
+    if (!isConnected || !stompClient) {
+      console.error("❌ WebSocket 연결이 되어있지 않습니다.");
+      return;
+    }
+
+    if (!user.nickname) {
+      console.error("❌ 닉네임을 가져올 수 없습니다. 로그인 상태를 확인하세요.");
+      return;
+    }
+
+    if (!stompClient) return console.log('WebSocket not connected');
+    
+    try {
+      const {data} = await api.get("/room/generate");
+      const roomId = data.roomId;
+      
+      if (roomId && isConnected) {
+        stompClient.publish({
+          destination: "/game/solo/generate",
+          body: JSON.stringify({
+            roomid: roomId,
+            nickname: user.nickname,
+            difficulty: 4,
+            type: "STAGE"
+          }),
+        });
+        console.log(`Published to /game/solo/join with roomId: ${roomId}`);
+
+        navigate("/challenge-mode", { 
+          state: { 
+            roomId,
+            nickname: user.nickname,
+            type: "STAGE",
+            difficulty: 4
+          } 
+        });
+      } else {
+        console.error("❌ WebSocket 연결이 되어있지 않습니다.");
+      }
+    } catch (error) {
+      console.error('Error creating room:', error);
+    }
+  }
 
   // 페이지 변경 처리
   const handlePageChange = (direction) => {
@@ -192,10 +242,11 @@ const MultiPlayPage = () => {
           </div>
           <div className="multiplay-character-info">
             <div className="multiplay-grade-info">
-              <span className="multiplay-grade">G3</span>
+            <img src={`http://localhost:8080${user.tier}`} alt="tier" className="multipage-tier-img"/>
               <span className="multiplay-nickname">{user?.nickname}</span>
             </div>
             <div className="multiplay-stats">
+              <p>현재 포인트: {user?.multiPoint}point</p>
               <p>전적: {user?.multiWin}승 {user?.multiLose}패</p>
               <p>평균 정확도: {user?.avgAccuracy}%</p>
             </div>
@@ -203,6 +254,14 @@ const MultiPlayPage = () => {
         </div>
         <div className="multiplay-right-content">
           <div className="multiplay-room-buttons">
+          <div className="multiplay-room-button" onClick={() => onMoveStageMode()}>
+              <img src={roomButton1} alt="스테이지 모드" />
+              <span>스테이지 모드</span>
+            </div>
+          <div className="multiplay-room-button" onClick={() => onPlayChallenge()}>
+              <img src={roomButton1} alt="챌린지 모드" />
+              <span>챌린지 모드</span>
+            </div>
             <div className="multiplay-room-button" onClick={() => onQuickMatching()}>
               <img src={roomButton1} alt="quick join" />
               <span>빠른입장</span>
