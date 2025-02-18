@@ -23,7 +23,7 @@ body {
   height: 100vh;
   background: url("../../assets/backgrounds/basicbackground.png") no-repeat center center;
   background-size: cover;
-  padding: 1.25rem;
+  padding: 2vh;
   overflow: hidden;
 }
 
@@ -43,25 +43,25 @@ body {
   display: flex;
   justify-content: space-around;
   width: 90%;
-  gap: 1rem;
-  max-width: 1400px;
+  gap: 2vh;
+  max-width: 87.5rem; /* 1400px */
   margin: 0 auto;
   flex-wrap: wrap;
-  height: calc(100vh - 8rem);
+  height: 85vh;
 }
 
 /* 챌린지 모드 및 멀티 플레이 섹션 */
 .ranking-section {
   width: 45%;
-  min-width: 18.75rem;
-  max-width: 37.5rem;
+  min-width: 18.75rem; /* 300px */
+  max-width: 37.5rem; /* 600px */
   flex: 1;
-  margin: 0.5rem;
+  margin: 1vh;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(240, 240, 240, 0.75) 100%);
-  border-radius: 0.938rem;
-  padding: 0.75rem;
+  border-radius: 0.938rem; /* 15px */
+  padding: 1.5vh;
   text-align: center;
-  box-shadow: 0 0.25rem 0.938rem rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0.25rem 0.938rem rgba(0, 0, 0, 0.2); /* 4px 15px */
   max-height: 100%;
   overflow-y: auto;
   -ms-overflow-style: none;
@@ -70,8 +70,8 @@ body {
 
 .ranking-section h2 {
   font-size: 1.5rem;
-  margin-top: 1rem;
-  margin-bottom: 2rem;
+  margin-top: 0.2rem;
+  margin-bottom: 0.2rem;
   color: #333;
 }
 
@@ -85,10 +85,10 @@ table {
 /* 테이블 행 */
 tr {
   display: grid;
-  grid-template-columns: 60px 1fr 120px;
+  grid-template-columns: 3.125rem 1fr 7.5rem; /* 50px, auto, 120px */
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.25rem;
+  gap: 1vh;
+  height: 5vh;
 }
 
 /* 테이블 헤더 */
@@ -141,7 +141,7 @@ td:nth-child(2) {
 
 td:nth-child(2)::before {
   content: "👤";
-  font-size: 20px;
+  font-size: 1.25rem; /* 20px */
 }
 
 /* 점수 열 */
@@ -197,8 +197,7 @@ tr:hover td {
   align-items: flex-end;
   justify-content: center;
   height: 280px;
-  margin: 15px 0;
-  padding-top: 50px;
+  margin: 0.5vh 0;
   position: relative;
 }
 
@@ -267,20 +266,17 @@ tr:hover td {
 /* 1등 위치 */
 .podium-1 {
   transform: scale(1.1);
-  margin-bottom: 30px;
 }
 
 /* 2등 위치 */
 .podium-2 {
   transform: scale(0.9);
-  margin-bottom: 30px;
   margin-right: 0px;
 }
 
 /* 3등 위치 */
 .podium-3 {
   transform: scale(0.9);
-  margin-bottom: 30px;
   margin-left: 0px;
 }
 
@@ -360,47 +356,91 @@ tr:hover td {
   z-index: 25;
 }
 
-/* 미디어 쿼리 수정 - QHD (2560x1440) */
-@media screen and (min-width: 2560px) {
+/* 미디어 쿼리 수정 - 고해상도 + 높은 배율 (2880x1800 200%) */
+@media screen and (min-width: 160rem) { /* 2560px */
   .ranking-tables {
-    max-width: 2000px;
+    max-width: 125rem; /* 2000px */
   }
 
   .ranking-section {
-    max-width: 45rem;
+    max-width: 45rem; /* 720px */
   }
 
-  .ranking-title {
-    font-size: 2.5rem;
+  tr {
+    grid-template-columns: 3.125rem 1fr 6.25rem; /* 50px, auto, 100px */
+  }
+
+  td:nth-child(2)::before {
+    font-size: 1rem; /* 16px */
+  }
+
+  /* 테이블 헤더 크기 축소 */
+  th {
+    font-size: 0.9rem;
+    padding: 0.25rem;
+  }
+
+  /* 플레이어 아이콘 크기 축소 */
+  .player-icon {
+    font-size: 25px;
+  }
+
+  /* 순위 표시 크기 축소 */
+  .podium-rank {
+    font-size: 24px;
+  }
+
+  /* 랭킹 섹션 제목 크기 조정 */
+  .ranking-section h2 {
+    font-size: 1.2rem;
+    margin-top: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* 페이지네이션 크기 조정 */
+  .pagination {
+    margin-top: 5px;
+  }
+
+  .pagination button {
+    padding: 3px 8px;
+    font-size: 0.9rem;
+  }
+
+  /* 시상대 텍스트 크기 조정 */
+  .podium-name {
+    font-size: 12px;
+  }
+
+  .podium-score {
+    font-size: 16px;
   }
 }
 
-/* 미디어 쿼리 - FHD (1920x1080) */
-@media screen and (max-width: 1920px) {
+/* FHD 해상도 */
+@media screen and (max-width: 120rem) { /* 1920px */
   .ranking-tables {
-    max-width: 1400px;
+    max-width: 87.5rem; /* 1400px */
   }
 
   .ranking-section {
-    max-width: 37.5rem;
+    max-width: 37.5rem; /* 600px */
   }
 }
 
 /* 작은 화면에 대한 미디어 쿼리 */
-@media screen and (max-width: 48rem) {
+@media screen and (max-width: 48rem) { /* 768px */
   .ranking-tables {
     flex-direction: column;
-    align-items: center;
     height: auto;
   }
 
   .ranking-section {
     width: 95%;
-    margin: 0.625rem 0;
+    margin: 0.625rem 0; /* 10px */
   }
 
   .ranking-title {
     width: 80%;
-    font-size: 1.5rem;
   }
 }
