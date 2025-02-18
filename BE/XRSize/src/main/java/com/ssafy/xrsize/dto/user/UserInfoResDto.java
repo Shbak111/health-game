@@ -22,6 +22,7 @@ public class UserInfoResDto {
     private Integer multiPoint;
     private Float avgAccuracy;
     private Float damageSum;
+    private String tier;
     
     public static UserInfoResDto from(User user) {
         return UserInfoResDto.builder()
@@ -38,5 +39,9 @@ public class UserInfoResDto {
                 .avgAccuracy(user.getAvgAccuracy())
                 .damageSum(user.getDamageSum())
                 .build();
+    }
+
+    public void setTier(String tier) {
+        this.tier = tier;
     }
 } 

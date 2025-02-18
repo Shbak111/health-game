@@ -32,14 +32,8 @@ const CameraSetting = () => {
     ws.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        // 서버에서 보내는 정확도는 current_stage_accuracy 혹은 overall_accuracy로 가정
-        if (data.current_stage_accuracy !== undefined) {
-          setAccuracy(data.current_stage_accuracy.toFixed(2));
-        }
-        // 서버 분석 결과 이미지 업데이트
-        if (data.image) {
-          setExerciseFrame(`data:image/jpeg;base64,${data.image}`);
-        }
+        setAccuracy(data.ovarall_accuracy || 0); // 정확도 수치 업데이트
+        setExerciseFrame(`data:image/jpeg;base64,${data.image}`); // 분석된 웹캠 이미지 업데이트
       } catch (error) {
         console.error("Error parsing exercise data:", error);
       }
@@ -86,9 +80,7 @@ const CameraSetting = () => {
 
   return (
     <div className="camera-setting-container">
-      <BackButton 
-        locate="main"
-      />
+      <BackButton locate="main" />
 
       <div className="camera-box">
         <h1 className="camera-title">화상 캠 테스트</h1>
@@ -100,9 +92,13 @@ const CameraSetting = () => {
           {/* 서버 분석 결과 운동 분석 화면 */}
           <div className="video-frame">
             {exerciseFrame ? (
-              <img src={exerciseFrame} alt="Exercise Analysis" className="webcam-view" />
+              <img
+                src={exerciseFrame}
+                alt="Exercise Analysis"
+                className="webcam-view"
+              />
             ) : (
-              <p>분석된 웹캠 데이터를 가져오는 중...</p>
+              <p>웹캠 데이터를 가져오는 중...</p>
             )}
             <p className="video-label">운동 분석 화면</p>
           </div>
@@ -124,7 +120,8 @@ const CameraSetting = () => {
         {/* 운동 정확도 표시 */}
         <div className="accuracy-display">
           <p>
-            <strong>운동 정확도:</strong> <span>{accuracy ? `${accuracy}%` : "측정 중..."}</span>
+            <strong>운동 정확도:</strong>{" "}
+            <span>{accuracy ? `${accuracy}%` : "측정 중..."}</span>
           </p>
           <p>
             <strong>연결 상태:</strong> <span>{connectionStatus}</span>
