@@ -566,6 +566,12 @@ const SingleGamePlay = () => {
   }, [repCount, isGameStarted, stompClient, isConnected]); // ✅ 정확도가 변경될 때마다 실행
   
 
+  const playerAttackAnimationSrc = playerCharacter
+    ? playerCharacter.replace("_start", "_attack_animation")
+    : null;
+  const monsterAttackAnimationSrc = monsterCharacter
+    ? monsterCharacter.replace("_standing", "_attack_animation")
+    : null;
   return (
     <div className="singlegameplay-container">
 
@@ -690,12 +696,12 @@ const SingleGamePlay = () => {
           }}
         />
         {attackAnimation && (
-          <img src={playerAttack} alt="attack-img" className="user-attack-img" />
+          <img src={playerAttackAnimationSrc} alt="attack-img" className="user-attack-img" />
         )}
         {/* {attackAnimation && speakText("공격 들어간다잉!")} */}
         {defenseAnimation && (
           <img
-          src={monsterAttack}
+          src={monsterAttackAnimationSrc}
           alt="attack-img"
           className="monster-attack-img"
           />
