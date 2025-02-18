@@ -255,29 +255,28 @@ async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
     print("WebSocket connection established")
     
+    # 초기 운동 종류: "SQUAT" (프론트엔드에서 변경 가능)
     analyzer = ExercisePhaseAnalyzer(exercise_type="SQUAT")
     
     try:
         while True:
-            data = await websocket.receive_json()
+            data = await websocket.receive_json()  # 클라이언트 메시지 수신
             
+            # 운동 종류 변경 처리: 개수와 정확도 모두 초기화
             if 'exerciseType' in data:
                 new_type = data['exerciseType']
                 analyzer.exercise_type = new_type.upper()
-                analyzer.reset_counters()  # 운동 종류 변경 시 모든 카운터와 정확도 초기화
+                analyzer.reset_counters()  # rep count, accuracy 등 모두 초기화됨
                 print(f"Exercise type changed to: {analyzer.exercise_type}")
-                # 초기화된 상태를 클라이언트에 전송
-                reset_state = {
-                    "timestamp": datetime.now().isoformat(),
-                    "stage": analyzer.current_stage,
+                # 변경 사실을 프론트엔드에 전송 (정확도도 0으로 초기화됨)
+                await websocket.send_json({
+                    "message": f"Exercise type changed to {analyzer.exercise_type}. Counters and accuracy reset.",
                     "rep_count": analyzer.rep_count,
-                    "current_stage_accuracy": 0,
-                    "overall_accuracy": 0,
-                    "exercise_changed": True
-                }
-                await websocket.send_json(reset_state)
+                    "overall_accuracy": 0
+                })
                 continue
 
+            # 클라이언트에서 전송된 영상 프레임 처리
             if 'frame' in data:
                 b64_frame = data['frame']
                 frame_data = base64.b64decode(b64_frame)
@@ -292,6 +291,7 @@ async def websocket_endpoint(websocket: WebSocket):
                 if result is not None:
                     await websocket.send_json(result)
 
+                # 시간 제한 체크 후 종료
                 if analyzer.is_time_over():
                     final_result = {
                         "final_message": "Time is up!",
@@ -302,15 +302,15 @@ async def websocket_endpoint(websocket: WebSocket):
                             analyzer.global_accuracy_sum / analyzer.global_accuracy_count
                         )
                     await websocket.send_json(final_result)
-                    analyzer.reset_counters()
+                    analyzer.reset_counters()  # 제한 시간 종료 후 카운터 초기화
                     break
 
-            await asyncio.sleep(0.01)
+            await asyncio.sleep(0.01)  # 짧은 딜레이
     except Exception as e:
         print(f"WebSocket error: {str(e)}")
     finally:
         await websocket.close()
         print("WebSocket connection closed")
-
+        
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
