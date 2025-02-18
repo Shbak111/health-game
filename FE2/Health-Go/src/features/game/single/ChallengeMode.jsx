@@ -90,7 +90,7 @@ const ChallengeMode = () => {
     setShowCountdown(true);
 
     // 1. 다음 운동 안내 표시 (1초 동안)
-    setCountdown(`다음 운동: ${exerciseGuide.title}`);
+    // setCountdown(`다음 운동: ${exerciseGuide.title}`);
 
     setTimeout(() => {
       let count = 3;
@@ -116,6 +116,10 @@ const ChallengeMode = () => {
       }, 1000);
     }, 2000); // ✅ "다음 운동" 텍스트가 1초 동안 표시된 후 카운트다운 시작
   };
+
+  useEffect(() => {
+    setCountdown(`다음 운동: ${exerciseGuide.title}`);
+  }, [exerciseGuide])
 
   // ✅ 플레이어 둘이 입장하면 `startCountdown()` 실행
   useEffect(() => {
@@ -191,6 +195,7 @@ const ChallengeMode = () => {
       });
       console.log(`🚪 플레이어 ${mynickname}가 방 ${roomId}에서 퇴장`);
     }
+    navigate("/main")
   };
 
   useEffect(() => {
@@ -437,6 +442,10 @@ const ChallengeMode = () => {
         <h2>현재 턴: {turn}/10</h2>
         <h2>제한 시간: {timeLeft}s</h2>
       </div>
+
+      <button className="challenge-exit-button" onClick={onExitRoom}>
+        게임 나가기
+      </button>
 
       <div className="challenge-damage-container">
         <span className="challenge-damage-label">누적 데미지</span>
