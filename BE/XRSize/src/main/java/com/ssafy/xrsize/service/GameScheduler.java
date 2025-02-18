@@ -113,7 +113,7 @@ public class GameScheduler {
             }
 
             // 턴이 끝났으므로 액션 타임을 다시 초기화 (30초)
-            roomStatus.setActionTime(5);
+            roomStatus.setActionTime(30);
             roomStatus.setSpendTime(roomStatus.getSpendTime() + 1); // 전체 소요 시간 증가
 
             // 챌린지 모드(difficulty == 4)일 때도 새로운 운동 할당
@@ -184,7 +184,7 @@ public class GameScheduler {
 
         // 게임 상태를 다시 "INGAME"으로 변경
         roomStatus.setStatus("INGAME");
-        roomStatus.setActionTime(5);
+        roomStatus.setActionTime(30);
 
         // 모든 플레이어의 정확도 정보 초기화
         for (Player player : roomStatus.getPlayers().values()) {

@@ -48,7 +48,7 @@ const ChallengeMode = () => {
   const [nextExercise, setNextExercise] = useState("스쿼트");
   const [exerciseCount, setExerciseCount] = useState(0); // 수행한 운동 횟수
   const [showResult, setShowResult] = useState(false); // 결과 모달 상태
-  const [timeLeft, setTimeLeft] = useState(5); // ✅ 운동 제한시간 30초
+  const [timeLeft, setTimeLeft] = useState(30); // ✅ 운동 제한시간 30초
   const [timeSpend, setTimeSpend] = useState(0); // 운동 진행시간(tts 때문에 만듦)
   const accuracyIntervalRef = useRef(null); // ✅ 정확도 전송을 관리할 Ref
   const [playerAttack, setPlayerAttack] = useState(null); // 몬스터 공격 이미지 상태 추가
@@ -191,6 +191,7 @@ const ChallengeMode = () => {
         }),
       });
       console.log(`🚪 플레이어 ${mynickname}가 방 ${roomId}에서 퇴장`);
+      navigate("/main", { replace: true });
     }
   };
 
