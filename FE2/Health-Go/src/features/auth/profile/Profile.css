@@ -54,7 +54,7 @@
   
   .title {
     display: flex;
-    justify-content: center;
+    justify-content: space-around;
     background: black;
     color: white;
     font-family: "BinggraeBold";
@@ -222,4 +222,9 @@
 .nickname-modal-cancel {
   background: red;
   color: white;
+}
+
+.tier-img {
+  width: 20%;
+  height: auto;
 }
