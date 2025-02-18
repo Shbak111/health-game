@@ -281,7 +281,7 @@ const SingleGamePlay = () => {
             } else {
               setMonsterCharacter(
                 `${API_URL}/images${
-                  data?.status.monster?.[data.status.face]?.standingImg
+                  data?.status.monster?.[data.status.face]?.sftandingImg
                 }`
               ); // ✅ 백엔드에서 받은 몬스터 캐릭터 반영
             }
@@ -567,10 +567,15 @@ const SingleGamePlay = () => {
   
 
   const playerAttackAnimationSrc = playerCharacter
-    ? playerCharacter.replace("_start", "_attack_animation")
+    ? playerCharacter
+      .replace("_start.png", "_attack_animation.png")
+      .replace("_attack.png", "_attack_animation.png")
+      .replace("_standing.png", "_attack_animation.png")
     : null;
   const monsterAttackAnimationSrc = monsterCharacter
-    ? monsterCharacter.replace("_standing", "_attack_animation")
+    ? monsterCharacter
+        .replace("_attack.png", "_attack_animation.png")
+        .replace("_standing.png", "_attack_animation.png")
     : null;
   return (
     <div className="singlegameplay-container">
