@@ -259,10 +259,12 @@ body {
 }
 
 .character-player {
+  top: -10%;
   left: 20%;
 }
 
 .character-enemy {
+  top: -10%;
   right: 20%;
 }
 
