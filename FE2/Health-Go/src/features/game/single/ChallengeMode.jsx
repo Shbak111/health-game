@@ -10,7 +10,7 @@ import ExerciseStatus from "../single/ExerciseStatus";
 import SingleGameResult from "../single/SingleGameResult";
 import "./ChallengeMode.css";
 import ExerciseGuide from "../ExerciseGuide";
-
+import { useWebcam } from '../../../commons/webcam/hooks/useWebcam';
 // // ✅ 운동 가이드 데이터
 // const EXERCISE_GUIDES = {
 //   스쿼트: {
@@ -29,59 +29,60 @@ const ChallengeMode = () => {
   const location = useLocation();
   const roomId = location.state?.roomId || null;
   const user = useSelector((state) => state.auth.user);
-  const mynickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기 // ✅ 현재 플레이어 닉네임 (임시 값)
+  const mynickname = useSelector((state) => state.auth.user?.nickname);
 
-  const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 가져오기
-  const stompClient = getStompClient(); // ✅ Redux에서 WebSocket 클라이언트 가져오기
+  const isConnected = useSelector((state) => state.websocket.isConnected);
+  const stompClient = getStompClient();
 
+  // 챌린지 모드 전용 상태
   const [player, setPlayer] = useState(false);
-
   const [remainingTime, setRemainingTime] = useState(300);
 
   const [playerCharacter, setPlayerCharacter] = useState(null);
   const [enemyCharacter, setEnemyCharacter] = useState(null);
 
-  // ✅ 운동 정확도 관련 상태
-  const [accuracy, setAccuracy] = useState(0); // 운동 정확도 상태
-  const [exerciseFrame, setExerciseFrame] = useState(null); // 웹캠 분석 이미지
+  // 게임 진행 관련 상태
   const [turn, setTurn] = useState(1);
   const [nextExercise, setNextExercise] = useState("스쿼트");
-  const [exerciseCount, setExerciseCount] = useState(0); // 수행한 운동 횟수
-  const [showResult, setShowResult] = useState(false); // 결과 모달 상태
-  const [timeLeft, setTimeLeft] = useState(30); // ✅ 운동 제한시간 30초
-  const [timeSpend, setTimeSpend] = useState(0); // 운동 진행시간(tts 때문에 만듦)
-  const accuracyIntervalRef = useRef(null); // ✅ 정확도 전송을 관리할 Ref
-  const [playerAttack, setPlayerAttack] = useState(null); // 몬스터 공격 이미지 상태 추가
+  const [exerciseCount, setExerciseCount] = useState(0);
+  const [showResult, setShowResult] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(30);
+  const [timeSpend, setTimeSpend] = useState(0);
+  const accuracyIntervalRef = useRef(null);
+  const [playerAttack, setPlayerAttack] = useState(null);
 
-  const [avgAcc, setavgAcc] = useState(0); // ✅ 평균 정확도 상태 추가
-  const [calorie, setcalorie] = useState(0); // ✅ 소모 칼로리 상태 추가
-  const [winorlose, setwinorlose] = useState(null); // ✅ 승패 여부 상태 추가
+  const [avgAcc, setavgAcc] = useState(0);
+  const [calorie, setcalorie] = useState(0);
+  const [winorlose, setwinorlose] = useState(null);
 
-  const [countdown, setCountdown] = useState(null); // ✅ 카운트다운 상태 추가
-  const [showCountdown, setShowCountdown] = useState(false); // ✅ 카운트다운 표시 여부
-  const [isGameStarted, setIsGameStarted] = useState(false); // ✅ 게임 시작 여부 상태 추가
+  const [countdown, setCountdown] = useState(null);
+  const [showCountdown, setShowCountdown] = useState(false);
+  const [isGameStarted, setIsGameStarted] = useState(false);
 
-  const [accDamage, setAccDamage] = useState(0); // 누적 데미지 계산산
-  const [combo, setCombo] = useState(0); // 콤보 수치
+  const [accDamage, setAccDamage] = useState(0);
+  const [combo, setCombo] = useState(0);
 
-  const currentExercise = "스쿼트"; // ✅ 현재 선택된 운동 (임시로 "스쿼트" 고정)
-  // const exerciseGuide = EXERCISE_GUIDES[currentExercise];
+  const currentExercise = "스쿼트"; // 현재 선택된 운동 (임시)
 
-  const [attackAnimation, setAttackAnimation] = useState(false); // 공격 애니메이션 발동
-  const [damageText, setDamageText] = useState(""); // 데미지 텍스트
-  const [attackSuccess, setAttackSuccess] = useState(null); // 공격 성공 여부
+  // 공격 및 데미지 관련 상태
+  const [attackAnimation, setAttackAnimation] = useState(false);
+  const [damageText, setDamageText] = useState("");
+  const [attackSuccess, setAttackSuccess] = useState(null);
   const [damagePosition, setDamagePosition] = useState({
     top: "30%",
     left: "83%",
   });
-
   const [success, setSuccess] = useState(false);
   const [fail, setFail] = useState(false);
 
-  // 운동 종류에 따른 state 세팅
+  // 운동 가이드 상태 세팅
   const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
-  const [repCount, setRepCount] = useState(0); // 운동 개수 count
-  const [maxCount, setMaxCount] = useState(null); // 목표 운동 개수
+
+  // 모듈화된 useWebcam 훅 적용: exerciseGuide.eng를 인자로 전달
+  const { exerciseFrame, accuracy, repCount, setRepCount, videoRef, canvasRef } =
+    useWebcam(exerciseGuide.eng);
+
+  const [maxCount, setMaxCount] = useState(null);
 
   // ✅ 카운트다운 시작 함수
   const startCountdown = () => {
@@ -563,6 +564,8 @@ const ChallengeMode = () => {
           calories={calorie}
         />
       )}
+      <video ref={videoRef} style={{ display: "none" }} />
+      <canvas ref={canvasRef} style={{ display: "none" }} />
     </div>
   );
 };
