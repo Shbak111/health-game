@@ -1,9 +1,12 @@
 import { useState, useEffect, useRef } from "react";
+import { useSelector } from "react-redux";
 import PropTypes from "prop-types";
 
 const ExerciseStatus = ({ accuracy, isGameStarted, timeLeft, timeSpend }) => {
   const lastExecutedTime = useRef(null); // ✅ 최근 실행된 timeLeft 저장 (중복 실행 방지)
   const exerciseTimeRef = useRef(null); // ✅ 최초 timeLeft 값을 저장하여 exerciseTime 역할
+  const volume = useSelector((state) => state.volume.volume) / 100; // Redux에서 볼륨 가져오기
+
 
   useEffect(() => {
     if (!isGameStarted) {
@@ -33,7 +36,7 @@ const ExerciseStatus = ({ accuracy, isGameStarted, timeLeft, timeSpend }) => {
       return;
     }
 
-    if (timeLeft % 5 === 4 && lastExecutedTime.current !== timeLeft) {
+    if (timeLeft % 5 === 0 && lastExecutedTime.current !== timeLeft) {
       // ✅ 5초마다 실행 & 같은 timeLeft에서 중복 실행 방지
       lastExecutedTime.current = timeLeft; // ✅ 실행된 시간 기록
 
@@ -51,7 +54,7 @@ const ExerciseStatus = ({ accuracy, isGameStarted, timeLeft, timeSpend }) => {
             utterance.lang = "ko-KR";
             utterance.rate = 1.8; // ✅ 속도를 너무 빠르게 하면 잘릴 수 있음
             utterance.pitch = 1.3;
-            utterance.volume = 2.0;
+            utterance.volume = volume;
 
             utterance.onstart = () => {
               console.log(`🗣️ TTS 시작 (${timeLeft}s 남음)`);
@@ -73,11 +76,11 @@ const ExerciseStatus = ({ accuracy, isGameStarted, timeLeft, timeSpend }) => {
 
       speakText(message);
     }
-  }, [timeLeft, isGameStarted, accuracy, timeSpend]); // ✅ 5초마다 실행 & 정확도 변경 시 반영
+  }, [timeLeft, isGameStarted, accuracy, timeSpend, volume]); // ✅ 5초마다 실행 & 정확도 변경 시 반영
 
   return (
     <div className="single-exercise-status-div">
-      <p className={ accuracy < 20 ? "low-accuracy" : "good-accuracy" }>
+      <p className={accuracy < 20 ? "low-accuracy" : "good-accuracy"}>
         {accuracy < 20
           ? "정확도가 낮습니다. 자세를 수정하세요!"
           : "좋은 자세입니다! 현재 정확도를 유지해보세요!"}
