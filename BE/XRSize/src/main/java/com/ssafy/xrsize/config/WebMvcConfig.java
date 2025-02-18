@@ -9,16 +9,15 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/images/**")
-                .addResourceLocations("file:/BE/XRSize/images/");
+                .addResourceLocations("file:/app/images/");
 
-        // 필요한 경우 추가 경로 설정
         registry.addResourceHandler("/characters/**")
-                .addResourceLocations("file:/BE/XRSize/images/characters/");
+                .addResourceLocations("file:/app/images/characters/");
 
         registry.addResourceHandler("/monsters/**")
-                .addResourceLocations("file:/BE/XRSize/images/monsters/");
+                .addResourceLocations("file:/app/images/monsters/");
 
         registry.addResourceHandler("/actions/**")
-                .addResourceLocations("file:/BE/XRSize/images/actions/");
+                .addResourceLocations("file:/app/images/actions/");
     }
 }
