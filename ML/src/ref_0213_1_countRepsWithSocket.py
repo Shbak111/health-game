@@ -266,6 +266,16 @@ async def websocket_endpoint(websocket: WebSocket):
                 analyzer.exercise_type = new_type.upper()
                 analyzer.reset_counters()  # 운동 종류 변경 시 모든 카운터와 정확도 초기화
                 print(f"Exercise type changed to: {analyzer.exercise_type}")
+                # 초기화된 상태를 클라이언트에 전송
+                reset_state = {
+                    "timestamp": datetime.now().isoformat(),
+                    "stage": analyzer.current_stage,
+                    "rep_count": analyzer.rep_count,
+                    "current_stage_accuracy": 0,
+                    "overall_accuracy": 0,
+                    "exercise_changed": True
+                }
+                await websocket.send_json(reset_state)
                 continue
 
             if 'frame' in data:
