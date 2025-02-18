@@ -265,10 +265,11 @@ const SingleGamePlay = () => {
             }
 
 
-            const newExercise = data?.status.players?.[nickname]?.action?.actionId
-            setExerciseGuide(ExerciseGuide[newExercise]);
-            if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-              wsRef.current.send(JSON.stringify({ exerciseType: exerciseGuide.eng }))
+            const newExercise = data?.status.players?.[nickname]?.action?.actionId;
+            const newGuide = ExerciseGuide[newExercise];
+            setExerciseGuide(newGuide);
+            if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN && newGuide) {
+              wsRef.current.send(JSON.stringify({ exerciseType: newGuide.eng }));
             }
 
             if (data.status) {
