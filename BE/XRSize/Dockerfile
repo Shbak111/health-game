@@ -9,6 +9,9 @@ COPY gradlew ./
 COPY src ./src
 COPY images ./images
 
+# images 생기는지 디버깅
+RUN ls -al ./images
+
 # 실행 권한 부여 및 캐시 초기화
 RUN chmod +x ./gradlew
 RUN ./gradlew clean
@@ -27,3 +30,4 @@ ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -Xms512m -Xmx2
 
 # Run the application
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
+
