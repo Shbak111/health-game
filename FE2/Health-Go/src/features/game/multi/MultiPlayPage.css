@@ -153,7 +153,7 @@
   align-items: center;
   gap: 0.75rem;
   cursor: pointer;
-  transition: transform 0.2s;
+  transition: all 0.2s ease-in-out;
 }
 
 .multiplay-room-button img {
@@ -171,6 +171,16 @@
   font-weight: bold;
   white-space: nowrap;
   font-family: "BinggraeBold";
+}
+
+.multiplay-room-button:hover {
+  transform: scale(1.05);
+  cursor: pointer;
+}
+
+.multiplay-room-button:hover img,
+.multiplay-room-button:hover span {
+  transform: scale(1.05);
 }
 
 .multiplay-room-list-container {
@@ -213,7 +223,7 @@
   height: 4rem;
   margin-bottom: 0.8rem;
   font-family: "BinggraeBold";
-  transition: background-color 0.2s;  /* 호버 효과를 위한 트랜지션 */
+  transition: all 0.2s ease-in-out;  /* 모든 속성에 대해 부드러운 전환 효과 적용 */
 }
 
 .multiplay-room-list-item.clickable {
@@ -222,6 +232,8 @@
 
 .multiplay-room-list-item.clickable:hover {
   background: rgba(0, 0, 0, 0.7);  /* 호버 시 약간 밝아지는 효과 */
+  transform: scale(1.01);  /* 살짝 커지는 효과 추가 */
+  box-shadow: 0 2px 8px rgba(255, 255, 255, 0.1);  /* 호버 시 은은한 글로우 효과 */
 }
 
 .multiplay-room-list-item.disabled {

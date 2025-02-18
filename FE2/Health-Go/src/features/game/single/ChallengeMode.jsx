@@ -9,6 +9,8 @@ import FAIL from "../../../assets/images/FAIL.png";
 import ExerciseStatus from "../single/ExerciseStatus";
 import SingleGameResult from "../single/SingleGameResult";
 import "./ChallengeMode.css";
+import countDownSound from '../../../assets/audio/game/countDown.mp3';
+import battleBGM from '../../../assets/audio/game/BattleBGM1.mp3';
 import heavyPunchSound from '../../../assets/audio/attack/heavy_punch3.mp3';
 import attackFailSound from '../../../assets/audio/attack/attack_fail.mp3';
 
@@ -86,15 +88,19 @@ const ChallengeMode = () => {
   const startCountdown = () => {
     console.log(`🕒 카운트다운 시작 → 현재 턴: ${turn}`);
 
-    setIsGameStarted(false); // ✅ 카운트다운 시작 전에 false로 초기화
+    setIsGameStarted(false);
     setShowCountdown(true);
 
-    // 1. 다음 운동 안내 표시 (1초 동안)
+    // 1. 다음 운동 안내 표시
     setCountdown(`다음 운동: ${nextExercise}`);
 
     setTimeout(() => {
       let count = 3;
       setCountdown(count);
+
+      // 카운트다운 시작할 때 딱 한 번만 효과음 재생
+      const audio = new Audio(countDownSound);
+      audio.play();
 
       const interval = setInterval(() => {
         setCountdown((prev) => {
@@ -105,16 +111,31 @@ const ChallengeMode = () => {
             setTimeout(() => {
               setShowCountdown(false);
               setCountdown(null);
-              setIsGameStarted(true); // ✅ 게임이 시작됨을 기록하여 중복 실행 방지
-              onGameStart(); // ✅ 게임 시작 함수 호출
+              setIsGameStarted(true);
+              onGameStart();
+              
+              // BGM 재생 시도
+              console.log("게임 시작 - BGM 재생 시도");
+              battleBGM.currentTime = 0;
+              const playPromise = battleBGM.play();
+              
+              if (playPromise !== undefined) {
+                playPromise
+                  .then(() => {
+                    console.log("BGM 재생 성공");
+                  })
+                  .catch(error => {
+                    console.log("BGM 재생 실패:", error);
+                  });
+              }
             }, 1000);
 
-            return null; // ✅ 상태를 null로 변경하여 카운트다운 종료
+            return null;
           }
           return prev - 1;
         });
       }, 1000);
-    }, 2000); // ✅ "다음 운동" 텍스트가 1초 동안 표시된 후 카운트다운 시작
+    }, 2000);
   };
 
   // ✅ 플레이어 둘이 입장하면 `startCountdown()` 실행

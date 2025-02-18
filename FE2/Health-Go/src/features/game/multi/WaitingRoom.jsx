@@ -5,6 +5,8 @@ import { getStompClient } from '../../../middleware/websocketMiddleware';
 import { useSelector } from 'react-redux';
 import vsImage from '../../../assets/images/multi-room/VS.png';
 import readyImage from '../../../assets/images/multi-room/Ready.png';
+import readySound from '../../../assets/audio/game/readySound.mp3';
+import fightSound from '../../../assets/audio/game/fightSound.mp3';
 
 const WaitingRoom = () => {
   const stompClient = getStompClient();
@@ -32,6 +34,9 @@ const WaitingRoom = () => {
       console.log("🚩 flag 상태 업데이트:", flagData);
 
       if (flagData.flag === true) {
+        const audio = new Audio(fightSound);
+        audio.play();
+        
         navigate("/multi-ingame", {
           state: {
             roomId: roomId,
@@ -69,6 +74,11 @@ const WaitingRoom = () => {
     navigate("/multi", { replace: true });
   };
 
+  const playReadySound = () => {
+    const audio = new Audio(readySound);
+    audio.play();
+  };
+
   const onReadyOrStart = () => {
     if (isManager) {
       stompClient.publish({
@@ -78,7 +88,11 @@ const WaitingRoom = () => {
         }),
       });
     } else {
-      // 준비 상태 변경 요청
+      // 현재 준비 상태가 아닐 때만 사운드 재생
+      if (currentPlayer?.status !== "READY") {
+        playReadySound();
+      }
+      
       stompClient.publish({
         destination: `/game/solo/ready`,
         body: JSON.stringify({
@@ -87,8 +101,6 @@ const WaitingRoom = () => {
         }),
       });
     }
-
-    // navigate('/multi-ingame2')
   }
 
   // 현재 플레이어의 정보 확인

@@ -21,6 +21,7 @@ import roomButton2 from '../../../assets/images/multi-room/room-button2.png';
 import roomButton3 from '../../../assets/images/multi-room/room-button3.png';
 import leftCursor from '../../../assets/images/multi-room/left-cursor.png';
 import rightCursor from '../../../assets/images/multi-room/right-cursor.png';
+import buttonClickSound from '../../../assets/audio/buttons/button-click.wav';
 
 const MultiPlayPage = () => {
   const [rooms, setRooms] = useState([]);
@@ -173,6 +174,11 @@ const MultiPlayPage = () => {
     currentPage * roomsPerPage
   );
 
+  const playButtonSound = () => {
+    const audio = new Audio(buttonClickSound);
+    audio.play();
+  };
+
   if (loading) return <div className="multiplay-page">로딩 중...</div>;
 
   return (
@@ -199,15 +205,27 @@ const MultiPlayPage = () => {
         </div>
         <div className="multiplay-right-content">
           <div className="multiplay-room-buttons">
-            <div className="multiplay-room-button" onClick={() => onQuickMatching()}>
+            <div 
+              className="multiplay-room-button" 
+              onClick={() => onQuickMatching()}
+              onMouseEnter={playButtonSound}
+            >
               <img src={roomButton1} alt="quick join" />
               <span>빠른입장</span>
             </div>
-            <div className="multiplay-room-button" onClick={() => setShowCreateModal(true)}>
+            <div 
+              className="multiplay-room-button" 
+              onClick={() => setShowCreateModal(true)}
+              onMouseEnter={playButtonSound}
+            >
               <img src={roomButton2} alt="create room" />
               <span>방만들기</span>
             </div>
-            <div className="multiplay-room-button" onClick={() => setShowCreateModal(true)}>
+            <div 
+              className="multiplay-room-button" 
+              onClick={() => setShowCreateModal(true)}
+              onMouseEnter={playButtonSound}
+            >
               <img src={roomButton3} alt="enter room" />
               <span>방 입장</span>
             </div>

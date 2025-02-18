@@ -13,6 +13,7 @@ import attackFailSound from '../../../assets/audio/attack/attack_fail.mp3';
 import lightningSound from '../../../assets/audio/attack/straight_punch.mp3';
 import knockoutSoundEffect from '../../../assets/audio/attack/knocking_out.mp3';
 import ExerciseGuide from "../ExerciseGuide";
+import countDownSound from '../../../assets/audio/game/countDown.mp3';
 
 
 const SingleGamePlay = () => {
@@ -126,10 +127,14 @@ const SingleGamePlay = () => {
   // ✅ 카운트다운 시작 함수
   const startCountdown = () => {
     console.log(`🕒 카운트다운 시작 → 현재 턴: ${turn}`);
+    
+    // 카운트다운 효과음 재생
+    const audio = new Audio(countDownSound);
+    audio.play();
 
-    setIsGameStarted(false); // ✅ 카운트다운 시작 전에 false로 초기화
+    setIsGameStarted(false);
     setMonsterDead(false);
-    setShowExerciseModal(false); // ✅ 모달 즉시 닫기
+    setShowExerciseModal(false);
     setShowCountdown(true);
     setRepCount(0);
 
@@ -144,17 +149,17 @@ const SingleGamePlay = () => {
           setTimeout(() => {
             setShowCountdown(false);
             setCountdown(null);
-            setIsGameStarted(true); // ✅ 게임이 시작됨을 기록하여 중복 실행 방지
-            onGameStart(); // ✅ 게임 시작 함수 호출
+            setIsGameStarted(true);
+            onGameStart();
           }, 1000);
 
-          return null; // ✅ 상태를 null로 변경하여 카운트다운 종료
+          return null;
         }
         return prev - 1;
       });
     }, 1000);
 
-    setCountdown(count); // ✅ 초기 카운트다운 값 설정
+    setCountdown(count);
   };
 
   const wsRef = useRef(null);

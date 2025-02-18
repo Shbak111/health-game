@@ -14,6 +14,11 @@ import { configureStore } from "@reduxjs/toolkit";
 import ExerciseGuide from "../ExerciseGuide";
 import heavyPunchSound from '../../../assets/audio/attack/heavy_punch3.mp3';
 import attackFailSound from '../../../assets/audio/attack/attack_fail.mp3';
+import maleDefenseFailSound from '../../../assets/audio/defense/death_male1.mp3';
+import femaleDefenseFailSound from '../../../assets/audio/defense/death_female1.mp3';
+import defenseSuccessSound from '../../../assets/audio/attack/straight_punch.mp3';
+import maleDeathSound from '../../../assets/audio/defense/death_male2.mp3';
+import femaleDeathSound from '../../../assets/audio/defense/death_female3.mp3';
 
 // // ✅ 운동 가이드 데이터
 // const EXERCISE_GUIDES = {
@@ -403,6 +408,9 @@ const MultiInGamePlay = () => {
               );
               if (data?.calculateTime?.players?.[enemyNickname]?.hp === 0) {
                 setEnemyDead(true);
+                // 상대방 사망 사운드 재생
+                const enemyCharacterType = data?.calculateTime?.players?.[enemyNickname]?.characterType;
+                playDeathSound(enemyCharacterType);
               }
               setTimeout(() => {
                 setSuccess(false);
@@ -439,6 +447,10 @@ const MultiInGamePlay = () => {
                 setShield(
                   `http://localhost:8080${data?.calculateTime.players?.[mynickname]?.defenseAni}`
                 );
+                
+                // 방어 성공 사운드 재생
+                const audio = new Audio(defenseSuccessSound);
+                audio.play();
               } else {
                 // 방어 실패 시 애니메이션 설정
                 setFail(true);
@@ -447,6 +459,10 @@ const MultiInGamePlay = () => {
                   `-${data?.calculateTime?.players?.[enemyNickname]?.damage}`
                 );
                 setDamagePosition({ top: "30%", left: "10%" });
+                
+                // 캐릭터 타입에 따른 방어 실패 사운드 재생
+                const audio = new Audio(user.character_img <= 3 ? maleDefenseFailSound : femaleDefenseFailSound);
+                audio.play();
               }
 
               // 유저 사망 애니메이션
@@ -456,6 +472,8 @@ const MultiInGamePlay = () => {
               );
               if (data?.calculateTime?.players?.[mynickname]?.hp === 0) {
                 setUserDead(true);
+                // 유저 사망 사운드 재생
+                playDeathSound(user.character_img);
               }
               setTimeout(() => {
                 setSuccess(false);
@@ -575,6 +593,12 @@ const MultiInGamePlay = () => {
       };
     }
   }, [isGameStarted, turn]); // ✅ 정확도 전송을 의존성에서 분리
+
+  // 사망 사운드 재생 함수
+  const playDeathSound = (characterType) => {
+    const audio = new Audio(characterType <= 3 ? maleDeathSound : femaleDeathSound);
+    audio.play();
+  };
 
   return (
     <div className="singlegameplay-container">
