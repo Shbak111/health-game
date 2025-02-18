@@ -19,11 +19,11 @@ public class RankingService {
     private final UserRepository userRepository;
 
     private String determineTier(int multiPoint) {
-        if (multiPoint >= 1000) return "다이아몬드";
-        if (multiPoint >= 600) return "골드";
-        if (multiPoint >= 300) return "실버";
-        if (multiPoint >= 0) return "브론즈";
-        return "브론즈";
+        if (multiPoint >= 1000) return "/tier/tierDiamond.png";
+        if (multiPoint >= 600) return "/tier/tierGold.png";
+        if (multiPoint >= 300) return "/tier/tierSilver.png";
+        if (multiPoint >= 0) return "/tier/tierBronze.png";
+        return "/tier/tierBronze.png";
     }
 
     // ✅ 누적 포인트 랭킹 조회 (네이티브 쿼리 적용)
