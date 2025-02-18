@@ -248,7 +248,7 @@ const SingleGamePlay = () => {
             setTurn(data.status.turn);
             setMaxTurn(data.status.maxTurn);
             setFace(data.status.face);
-            setExerciseGif(`${API_URL}images/${data?.status.players?.[nickname]?.action?.path}`);
+            setExerciseGif(`${API_URL}/images${data?.status.players?.[nickname]?.action?.path}`);
             if (data.status.turn !== 1) {
               // setTimeout(() => {
               setTurnType(data.status.players?.[nickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반영
@@ -268,19 +268,19 @@ const SingleGamePlay = () => {
             }
 
             setPlayerCharacter(
-              `${API_URL}images/${data?.status.players?.[nickname]?.standingImg}`
+              `${API_URL}/images${data?.status.players?.[nickname]?.standingImg}`
             ); // ✅ 백엔드에서 받은 캐릭터 반영
             if (currentMonsterFace !== data.status.face) {
               setTimeout(() => {
                 setMonsterCharacter(
-                  `${API_URL}images/${
+                  `${API_URL}/images${
                     data?.status.monster?.[data.status.face]?.standingImg
                   }`
                 ); // ✅ 백엔드에서 받은 몬스터 캐릭터 반영
               }, 3000);
             } else {
               setMonsterCharacter(
-                `${API_URL}${
+                `${API_URL}/images${
                   data?.status.monster?.[data.status.face]?.standingImg
                 }`
               ); // ✅ 백엔드에서 받은 몬스터 캐릭터 반영
@@ -369,7 +369,7 @@ const SingleGamePlay = () => {
               console.log("공격 애니메이션 들어간다잉!");
               setAttackAnimation(true);
               setPlayerCharacter(
-                `${API_URL}${data?.calculateTime.players?.[nickname]?.attackImg}`
+                `${API_URL}/images${data?.calculateTime.players?.[nickname]?.attackImg}`
               ); // ✅ 백엔드에서 받은 캐릭터 반영
 
               // 공격 성공 시 애니메이션과 사운드 설정
@@ -409,7 +409,7 @@ const SingleGamePlay = () => {
                 setAttackAnimation(false);
                 setPrevTurnType(turnType);
                 setPlayerCharacter(
-                  `${API_URL}${data?.calculateTime.players?.[nickname]?.standingImg}`
+                  `${API_URL}/images${data?.calculateTime.players?.[nickname]?.standingImg}`
                 ); // ✅ 백엔드에서 받은 캐릭터 반영
               }, 1000);
             }
@@ -422,7 +422,7 @@ const SingleGamePlay = () => {
               console.log("방어 애니메이션 들어간다잉!");
               setDefenseAnimation(true);
               setMonsterCharacter(
-                `${API_URL}${data?.calculateTime.monster?.[face]?.attackImg}`
+                `${API_URL}/images${data?.calculateTime.monster?.[face]?.attackImg}`
               );
               
 
@@ -463,7 +463,7 @@ const SingleGamePlay = () => {
                 setDefenseAnimation(false);
                 setPrevTurnType(turnType);
                 setMonsterCharacter(
-                  `${API_URL}${data?.calculateTime.monster?.[face]?.standingImg}`
+                  `${API_URL}/images${data?.calculateTime.monster?.[face]?.standingImg}`
                 );
                 setShield(null)
               }, 1000);
