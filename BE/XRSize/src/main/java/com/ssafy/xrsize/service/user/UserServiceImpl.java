@@ -320,14 +320,28 @@ public class UserServiceImpl implements UserService {
     }
 
     // 회원 정보 조회
+
+    // 티어 결정 메서드 추가
+    private String determineTier(int multiPoint) {
+        if (multiPoint >= 1000) return "다이아몬드";
+        if (multiPoint >= 600) return "골드";
+        if (multiPoint >= 300) return "실버";
+        if (multiPoint >= 0) return "브론즈";
+        return "브론즈";
+    }
+
     @Override
     public UserInfoResDto getUserInfo(String loginId) throws Exception {
         System.out.println("회원 정보 조회 시도 : " + loginId);
         try {
             User user = userRepository.findByLoginIdWithDifficulty(loginId)
                 .orElseThrow(() -> new XRSizeCustomException(XRSizeErrorCode.USER_NOT_FOUND));
+            
+            UserInfoResDto userInfo = UserInfoResDto.from(user);
+            userInfo.setTier(determineTier(user.getMultiPoint())); // 티어 정보 설정
+            
             System.out.println("회원 정보 조회 성공 : " + loginId);
-            return UserInfoResDto.from(user);
+            return userInfo;
         } catch (Exception e) {
             System.out.println("회원 정보 조회 실패 : " + e.getMessage());
             throw e;
@@ -397,4 +411,6 @@ public class UserServiceImpl implements UserService {
     public void updateLose(int userId, float acc) {
         userRepository.updateLose(userId, acc);
     }
+
+    
 }

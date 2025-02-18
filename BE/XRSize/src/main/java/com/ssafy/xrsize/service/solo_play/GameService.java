@@ -1,5 +1,6 @@
 package com.ssafy.xrsize.service.solo_play;
 
+import com.ssafy.xrsize.controller.GameController;
 import com.ssafy.xrsize.dto.solo_play.*;
 import com.ssafy.xrsize.entity.game.ActionEntity;
 import com.ssafy.xrsize.entity.game.StageLogEntity;
@@ -9,6 +10,8 @@ import com.ssafy.xrsize.repository.GameRepository;
 import com.ssafy.xrsize.service.user.UserService;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
@@ -28,12 +31,20 @@ public class GameService {
     private final SimpMessagingTemplate simpMessagingTemplate;
     private static final SecureRandom secureRandom = new SecureRandom();
 
+    private static final Logger logger = LoggerFactory.getLogger(GameService.class);
     // 지금 이 부분을 생성자 주입으로 바꿔야 할지 고민 중.
     private final GameRepository gameRepository;
 
     private ConcurrentHashMap<String, Player> players;
     private ConcurrentHashMap<String, String> nicknameToSession;
     private ConcurrentHashMap<String, RoomStatus> rooms;
+
+    // 난이도별 종료 턴 설정
+    private static final Map<Integer, Integer> TURN_LIMITS = Map.of(
+            1, 10,
+            2, 13,
+            3, 15
+    );
 
     @PostConstruct
     private void init() {
@@ -189,6 +200,7 @@ public class GameService {
 
     // 방 생성
     public void generateRoom(String roomId, String type, int difficulty, String title) {
+        int maxTurn = TURN_LIMITS.getOrDefault(difficulty, 10); // 기본값 10
         // 1.방 생성
         RoomStatus room = rooms.computeIfAbsent(roomId, id ->
                 RoomStatus.builder()
@@ -198,6 +210,7 @@ public class GameService {
                         .status("WAIT")
                         .type(type)
                         .difficulty(difficulty)
+                        .maxTurn(maxTurn)
                         .build());
         
         // 2. rooms에 추가
@@ -362,6 +375,7 @@ public class GameService {
         }
         player.setAction(actionEntity);
         player.setRequiredCount(requiredCount);
+        logger.info("setRandomAction 실행됨 {} 의 운동: {}", player.getNickname(), player.getAction().getType());
         player.setCount(0);
         player.setAccCount(0);
     }
@@ -516,7 +530,7 @@ public class GameService {
 
         // 한계 턴 수인 10턴을 넘어가면 게임 종료
         // 챌린지에서는 턴 수 제한이 필요없어서 제외(민우)
-        if (room.getDifficulty() != 4 && room.getTurn() > 6) {
+        if (room.getDifficulty() != 4 && room.getTurn() > TURN_LIMITS.getOrDefault(room.getDifficulty(), 6)) {
             if ("MULTI".equals(room.getType())) {
                 Player winner = null;
                 int maxHp = -1;
@@ -534,11 +548,7 @@ public class GameService {
 
                 // 승자가 결정되면 나머지 플레이어는 패배 처리
                 for (Player player : room.getPlayers().values()) {
-                    if (player == winner) {
-                        player.setWinLose("WIN");
-                    } else {
-                        player.setWinLose("LOSE");
-                    }
+                    player.setWinLose(player == winner ? "WIN" : "LOSE");
                 }
             } else {
                 for (Player player : room.getPlayers().values()) {

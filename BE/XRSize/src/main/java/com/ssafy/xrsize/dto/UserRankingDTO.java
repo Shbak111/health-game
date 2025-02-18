@@ -14,8 +14,10 @@ public class UserRankingDTO {
     private int userId;
     private String nickname;
 
-    @JsonProperty("multi_win") // ✅ JSON 응답에서 "multi_win"을 유지하도록 설정
-    private int multiWin;
+    @JsonProperty("multi_point") // ✅ JSON 응답에서 "multi_point"을 유지하도록 설정
+    private int multiPoint;
+
+    private String tier;
 
     private int ranking;
 }

@@ -19,78 +19,129 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   width: 100%;
   height: 100vh;
   background: url("../../assets/backgrounds/basicbackground.png") no-repeat center center;
   background-size: cover;
+  padding: 20px;
 }
 
 .ranking-title {
   border: solid black 3px;
-  border-radius:1cap;
+  border-radius: 1cap;
   background-color: rgba(255, 255, 255, 1);
-  font-size: 2.5rem;
-  width: 30%;
-  height: 10%;
+  font-size: 2rem;
+  width: 25%;
+  padding: 10px;
   text-align: center;
-  align-content: center;
-  margin-bottom: 1.5%;
+  margin-bottom: 20px;
 }
 
 /* 랭킹 테이블 전체 컨테이너 */
 .ranking-tables {
   display: flex;
   justify-content: space-around;
-  width: 80%;
-  margin-top: 20px;
+  width: 90%;
+  gap: 20px;
 }
 
 /* 챌린지 모드 및 멀티 플레이 섹션 */
 .ranking-section {
-  width: 43%;
-  background: linear-gradient(135deg, #6441a5 0%, #4b367c 100%);
+  width: 45%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(240, 240, 240, 0.75) 100%);
   border-radius: 15px;
-  padding: 20px;
+  padding: 15px;
   text-align: center;
-  box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.3);
-  color: white;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
 .ranking-section h2 {
-  font-size: 1.8rem;
+  font-size: 1.5rem;
   margin-bottom: 10px;
-  font-weight: bold;
-  font-family: "BinggraeBold";
+  color: #333;
 }
 
-/* 테이블 스타일 */
+/* 테이블 스타일 수정 */
 table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0 8px;
 }
 
+/* 테이블 행 */
+tr {
+  display: grid;
+  grid-template-columns: 60px 1fr 120px; /* 순위, 닉네임, 점수 칸 크기 고정 */
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+/* 테이블 헤더 */
 th {
-  background: transparent;
-  color: #ffd700;
+  color: #333;
   font-weight: bold;
-  padding: 15px;
-  font-size: 1.3rem;
-  font-family: "BinggraeBold";
+  font-size: 1.2rem;
+  text-align: center;
+  padding: 10px;
 }
 
+/* 첫 번째 열(순위) 헤더 */
+th:first-child {
+  text-align: center;
+}
+
+/* 두 번째 열(닉네임) 헤더 */
+th:nth-child(2) {
+  text-align: center;
+}
+
+/* 세 번째 열(점수/딜량) 헤더 */
+th:last-child {
+  text-align: center;
+}
+
+/* 테이블 셀 공통 스타일 */
 td {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(245, 245, 245, 0.9);
   padding: 12px;
-  border: none;
-  position: relative;
-  transition: all 0.3s ease;
+  border-radius: 10px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  color: #444;
 }
 
+/* 순위 열 */
+td:first-child {
+  justify-content: center;
+  font-weight: bold;
+  width: 100%;
+}
+
+/* 닉네임 열 */
+td:nth-child(2) {
+  gap: 10px;
+  width: 100%;
+}
+
+td:nth-child(2)::before {
+  content: "👤";
+  font-size: 20px;
+}
+
+/* 점수 열 */
+td:last-child {
+  justify-content: flex-end;
+  color: #FF9800;
+  font-weight: bold;
+  width: 100%;
+}
+
+/* 호버 효과 */
 tr:hover td {
-  background: rgba(255, 255, 255, 0.2);
-  transform: scale(1.02);
+  background: rgba(255, 255, 255, 0.15);
+  transition: all 0.3s ease;
 }
 
 /* 페이지네이션 스타일 */
@@ -98,13 +149,13 @@ tr:hover td {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-top: 15px;
+  margin-top: 10px;
 }
 
 .pagination button {
   background: #f4f4f4;
   border: 1px solid #aaa;
-  padding: 8px 15px;
+  padding: 5px 10px;
   margin: 0 5px;
   font-size: 1rem;
   cursor: pointer;
@@ -126,90 +177,171 @@ tr:hover td {
   font-weight: bold;
 }
 
-/* 시상대 스타일 */
+/* 시상대 컨테이너 */
 .podium-container {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-end; /* 시상대 높이에 맞게 정렬 */
   justify-content: center;
-  height: 160px;
+  height: 300px;
   margin: 20px 0;
-  padding: 10px;
-  gap: 25px; /* 막대 사이 간격도 약간 증가 */
+  padding-top: 60px;
+  position: relative;
+}
+
+
+/* 왕관 스타일 수정 */
+.crown {
+  position: absolute;
+  top: -70px;  /* 원 위에 겹치도록 위치 조정 */
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 60px;
+  color: #FFC107;
+  filter: drop-shadow(0 0 5px rgba(255, 193, 7, 0.5));
+  z-index: 25; /* 최상단에 표시 */
 }
 
 .podium-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  transition: all 0.3s ease;
+  justify-content: center; /* 수직, 수평 중앙 정렬 */
+  position: relative;
+  width: 140px;
+}
+
+/* 순위 표시 스타일 수정 */
+.podium-rank {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 32px;
+  font-weight: bold;
+  color: #FFC107;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  z-index: 10;
+}
+
+/* 2등 위치 (왼쪽) */
+.podium-rank-second {
+  top: -20px;
+  left: 50% ;
+  transform: translateX(-50%);
+}
+
+/* 3등 위치 (오른쪽) */
+.podium-rank-third {
+  top: -20px;
+  right: 50%;
+  transform: translateX(50%);
 }
 
 .podium-bar {
-  width: 120px; /* 너비 증가 */
-  border-radius: 12px 12px 0 0;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(5px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  position: relative;
-  padding: 5px;
-  text-align: center;
-  box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.2);
-  transition: all 0.3s ease;
-  backdrop-filter: blur(5px);
+  justify-content: center;
+  position: relative; /* 상대 위치 설정 */
 }
 
-.podium-bar:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+/* 1등 위치 */
+.podium-1 {
+  transform: scale(1.1);
+  margin-bottom: 30px;
 }
 
-/* 순위별 스타일 */
-.podium-2nd {
-  height: 100px;
-  background: linear-gradient(135deg, #e3e3e3 0%, #c8c8c8 50%, #e3e3e3 100%);
-  border: 2px solid #c0c0c0;
+/* 2등 위치 */
+.podium-2 {
+  transform: scale(0.9);
+  margin-bottom: 30px;
+  margin-right: 0px;
 }
 
-.podium-1st {
-  height: 130px;
-  background: linear-gradient(135deg, #ffd700 0%, #ffb900 50%, #ffd700 100%);
-  border: 2px solid #ffd700;
+/* 3등 위치 */
+.podium-3 {
+  transform: scale(0.9);
+  margin-bottom: 30px;
+  margin-left: 0px;
 }
 
-.podium-3rd {
-  height: 70px;
-  background: linear-gradient(135deg, #cd7f32 0%, #a0522d 50%, #cd7f32 100%);
-  border: 2px solid #cd7f32;
+.player-circle {
+  width: 60px;
+  height: 60px;
+  background: #FFC107;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.podium-rank {
-  font-size: 1.2rem;
-  font-weight: bold;
-  position: absolute;
-  top: 5px;
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
-  color: #333;
+.player-icon {
+  font-size: 35px;
+  color: #6441a5;
 }
 
 .podium-name {
-  font-size: 1.1rem;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 110px; /* 내부 여백 고려 */
-  padding: 0 5px;
-  font-weight: bold;
-  color: #333;
-  font-family: "BinggraeBold";
-  white-space: nowrap; /* 한 줄로 표시 */
-  overflow: hidden; /* 넘치는 텍스트 숨김 */
-  text-overflow: ellipsis; /* 넘치는 텍스트는 ...으로 표시 */
+  color: #444;
+  margin-top: 10px;
+  font-size: 14px;
 }
 
+/* 각 순위별 점수 정렬 */
 .podium-score {
-  font-size: 0.8rem;
-  position: absolute;
-  bottom: 5px;
-  color: #333;
+  margin-top: 5px;
+  font-size: 18px;
   font-weight: bold;
+  color: #FF9800;
+  text-align: center;
+}
+
+/* 1등 점수 */
+.podium-score-first {
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+
+/* 2등 점수 */
+.podium-score-second {
+  margin-top: 5px;
+}
+
+/* 3등 점수 */
+.podium-score-third {
+  margin-top: 5px;
+}
+
+
+/* 1등 아이템에 대한 특별한 z-index */
+.podium-item:nth-child(2) {
+  z-index: 2;
+}
+
+/* 2등 순위 표시 */
+.podium-rank-second {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  font-size: 32px;
+  font-weight: bold;
+  color: #FF9800;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+  z-index: 25;
+}
+
+/* 3등 순위 표시 */
+.podium-rank-third {
+  position: absolute;
+  top: -20px;
+  right: 50%;
+  font-size: 32px;
+  font-weight: bold;
+  color: #FF9800;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+  z-index: 25;
 }

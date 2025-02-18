@@ -1,15 +1,14 @@
 import "./StageMode.css";
 import BackButton from "../../../commons/button/BackButton";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import lockicon from "../../../assets/images/lockicon.png";
 import { getStompClient } from "../../../middleware/websocketMiddleware";
+import {api} from "../../../commons/api/api.js"
 
 const StageMode = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const roomId = location.state?.roomId; // ✅ SinglePlayPage에서 전달받은 roomId
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 확인
   const userNickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기
   const maxDiff = useSelector((state) => state.auth.user?.maxDiff);
@@ -29,17 +28,11 @@ const StageMode = () => {
     }
   }, [maxDiff]);
 
-  const onJoinClick = (difficulty) => {
+  const onJoinClick = async (difficulty) => {
     const stompClient = getStompClient(); // ✅ WebSocket 클라이언트 가져오기
-    console.log(roomId)
 
     if (!isConnected) {
       console.error("❌ WebSocket 연결이 되어있지 않습니다.");
-      return;
-    }
-
-    if (!roomId) {
-      console.error("❌ roomId가 존재하지 않습니다.");
       return;
     }
 
@@ -48,24 +41,32 @@ const StageMode = () => {
       return;
     }
     
-    if (roomId && isConnected) {
-      stompClient.publish({
-        destination: "/game/solo/generate",
-        body: JSON.stringify({
-          roomid: roomId,
-          nickname: userNickname,
-          difficulty: difficulty,
-          type: "STAGE"
-        }),
-      });
-      console.log(`Published to /game/solo/join with roomId: ${roomId}`);
+    if (!stompClient) return console.log('WebSocket not connected');
+    
+    try {
+      const {data} = await api.get("/room/generate");
+      const roomId = data.roomId;
+      
+      if (roomId && isConnected) {
+        stompClient.publish({
+          destination: "/game/solo/generate",
+          body: JSON.stringify({
+            roomid: roomId,
+            nickname: userNickname,
+            difficulty: difficulty,
+            type: "STAGE"
+          }),
+        });
+        console.log(`Published to /game/solo/join with roomId: ${roomId}`);
 
-    // 선택한 난이도에 따라 페이지 이동
-    navigate("/singlegameplay", { state: { roomId, difficulty } });
-  } else {
-    console.error("❌ WebSocket 연결이 되어있지 않습니다.");
-  }
-};
+        navigate("/singlegameplay", { state: { roomId, difficulty } });
+      } else {
+        console.error("❌ WebSocket 연결이 되어있지 않습니다.");
+      }
+    } catch (error) {
+      console.error('Error creating room:', error);
+    }
+  };
 
   return (
     <div className="stagemode-container">
@@ -83,14 +84,12 @@ const StageMode = () => {
             onJoinClick(1);
           }}
         >
-          <h2>Easy</h2>
-          <p>아래 목록 중 랜덤으로 운동을 수행하게 됩니다.</p>
+          <h2>Easy</h2> 
           <ul>
-            <li>스쿼트 10회</li>
-            <li>플랭크 30초</li>
-            <li>푸쉬업 5회</li>
-            <li>런지 15회</li>
-            <li>버피 테스트 10회</li>
+            <li>횟수,적 체력 배수 1.0배</li>
+            <li>쉬운 몬스터 3마리 등장</li>
+            <li>버피,스쿼트,점핑 잭,푸쉬 업 등 10가지 운동 등장</li>
+            <li>제한 턴 수 10</li>
           </ul>
           <span className="stage-play-button">Play!</span>
         </div>
@@ -107,13 +106,11 @@ const StageMode = () => {
           }}
         >
           <h2>Normal</h2>
-          <p>아래 목록 중 랜덤으로 운동을 수행하게 됩니다.</p>
           <ul>
-            <li>스쿼트 20회</li>
-            <li>플랭크 1분</li>
-            <li>푸쉬업 10회</li>
-            <li>런지 20회</li>
-            <li>버피 테스트 15회</li>
+            <li>횟수,적 체력 배수 1.2배</li>
+            <li>적당한 몬스터 3마리 등장</li>
+            <li>버피,스쿼트,점핑 잭,푸쉬 업 등 10가지 운동 등장</li>
+            <li>제한 턴 수 13</li>
           </ul>
           <span className="stage-play-button">Play!</span>
           {!isEasyCleared && (
@@ -132,13 +129,11 @@ const StageMode = () => {
           onClick={() => isNormalCleared && onJoinClick(3)}
         >
           <h2>Hard</h2>
-          <p>아래 목록 중 랜덤으로 운동을 수행하게 됩니다.</p>
           <ul>
-            <li>스쿼트 30회</li>
-            <li>플랭크 1분 20초</li>
-            <li>푸쉬업 20회</li>
-            <li>런지 30회</li>
-            <li>버피 테스트 20회</li>
+            <li>횟수,적 체력 배수 1.4배</li>
+            <li>강력한 몬스터 3마리 등장!</li>
+            <li>버피,스쿼트,점핑잭,푸쉬업 등 10가지 운동 등장</li>
+            <li>제한 턴 수 15</li>
           </ul>
           <span className="stage-play-button">Play!</span>
           {!isNormalCleared && (

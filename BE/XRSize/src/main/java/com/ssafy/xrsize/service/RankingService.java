@@ -18,27 +18,38 @@ public class RankingService {
     private static final Logger logger = LoggerFactory.getLogger(RankingService.class);
     private final UserRepository userRepository;
 
-    // ✅ 누적 승리 랭킹 조회 (네이티브 쿼리 적용)
-    public List<UserRankingDTO> getMultiWinRanking() {
-        List<Object[]> results = userRepository.findAllOrderByMultiWin();
+    private String determineTier(int multiPoint) {
+        if (multiPoint >= 1000) return "다이아몬드";
+        if (multiPoint >= 600) return "골드";
+        if (multiPoint >= 300) return "실버";
+        if (multiPoint >= 0) return "브론즈";
+        return "브론즈";
+    }
 
-        logger.info("✅ getMultiWinRanking() 호출됨, 조회된 데이터 개수: {}", results.size());
+    // ✅ 누적 포인트 랭킹 조회 (네이티브 쿼리 적용)
+    public List<UserRankingDTO> getMultiPointRanking() {
+        List<Object[]> results = userRepository.findAllOrderByMultiPoint();
+
+        logger.info("✅ getMultiPointRanking() 호출됨, 조회된 데이터 개수: {}", results.size());
 
         if (results.isEmpty()) {
-            logger.warn("⚠️ multi_win 랭킹 데이터가 없습니다!");
+            logger.warn("⚠️ multi_point 랭킹 데이터가 없습니다!");
         }
 
         List<UserRankingDTO> rankings = new ArrayList<>();
         int rank = 1;
 
         for (Object[] row : results) {
-            logger.info("📝 multi_win 데이터 → user_id: {}, nickname: {}, multi_win: {}",
+            logger.info("📝 multi_point 데이터 → user_id: {}, nickname: {}, multi_point: {}",
                     row[0], row[1], row[2]);
+
+
 
             rankings.add(new UserRankingDTO(
                     ((Number) row[0]).intValue(), // user_id
                     (String) row[1], // nickname
-                    ((Number) row[2]).intValue(), // multi_win
+                    ((Number) row[2]).intValue(), // multi_point
+                    determineTier(((Number) row[2]).intValue()), // tier
                     rank++
             ));
         }
