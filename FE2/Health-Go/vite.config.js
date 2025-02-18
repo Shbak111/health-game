@@ -27,10 +27,5 @@ export default defineConfig(({ mode }) => ({
     assetsDir: 'assets',
     sourcemap: true,
     minify: 'terser',
-    terserOptions: {
-      compress: {
-        // drop_console: true,  // 배포 시 console.log 제거
-      },
-    },
   }
 }))

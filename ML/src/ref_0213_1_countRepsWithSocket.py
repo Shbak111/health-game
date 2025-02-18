@@ -123,15 +123,18 @@ class ExercisePhaseAnalyzer:
         self.mp_pose = mp.solutions.pose
         self.pose = self.mp_pose.Pose(
             static_image_mode=False,
-            model_complexity=0,  # 모델 복잡도 0 (수정됨)
+            model_complexity=0,
             smooth_landmarks=True,
             min_detection_confidence=0.5,
             min_tracking_confidence=0.5
         )
         cv2.setNumThreads(4)
 
-        # 현재 운동 종류 (대문자로 통일)
         self.exercise_type = exercise_type.upper()
+        self.reset_counters()  # 초기화 메서드 호출
+
+    def reset_counters(self):
+        """모든 카운터와 정확도 관련 변수를 초기화하는 메서드"""
         self.current_stage = 1
         self.rep_count = 0
         self.global_accuracy_sum = 0.0
@@ -145,7 +148,7 @@ class ExercisePhaseAnalyzer:
     def is_time_over(self):
         if self.start_time is None:
             return False
-        return (time.time() - self.start_time) >= TIME_LIMIT_SECONDS  # 제한 시간 초과 여부
+        return (time.time() - self.start_time) >= TIME_LIMIT_SECONDS
 
     def calculate_angle(self, landmarks, p1_name, p2_name, p3_name):
         p1_idx = KEYPOINT_DICT[p1_name]
@@ -166,7 +169,7 @@ class ExercisePhaseAnalyzer:
     
     def analyze_frame(self, frame):
         if self.start_time is None:
-            self.start_timer()  # 첫 프레임 도착 시 타이머 시작
+            self.start_timer()
 
         rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         results = self.pose.process(rgb_frame)
@@ -174,7 +177,6 @@ class ExercisePhaseAnalyzer:
             return None
 
         landmarks = results.pose_landmarks.landmark
-        # 왼쪽 기준 각도 계산
         hip_angle = self.calculate_angle(landmarks, 'LEFT_SHOULDER', 'LEFT_HIP', 'LEFT_KNEE')
         knee_angle = self.calculate_angle(landmarks, 'LEFT_HIP', 'LEFT_KNEE', 'LEFT_ANKLE')
         ankle_angle = self.calculate_angle(landmarks, 'LEFT_KNEE', 'LEFT_ANKLE', 'LEFT_FOOT_INDEX')
@@ -204,15 +206,12 @@ class ExercisePhaseAnalyzer:
             results.pose_landmarks,
             mp.solutions.pose.POSE_CONNECTIONS
         )
-        # 해상도 축소 및 JPEG 압축 (압축률 50%)
         resized_frame = cv2.resize(annotated_frame, (640, 480))
         _, buffer = cv2.imencode('.jpg', resized_frame, [cv2.IMWRITE_JPEG_QUALITY, 50])
         base64_image = base64.b64encode(buffer).decode('utf-8')
 
         overall_accuracy = None
         if self.global_accuracy_count > 0:
-            overall_accuracy = self.global_accuracy_sum / self.global_accuracy_count
-
             overall_accuracy = int(self.global_accuracy_sum / self.global_accuracy_count)
 
         return {
@@ -239,7 +238,7 @@ class ExercisePhaseAnalyzer:
         return accuracy
 
 # ------------------------------------------------------------
-# 5) FastAPI & WebSocket 서버 (OpenVidu 클라이언트에서 프레임 수신)
+# 5) FastAPI & WebSocket 서버
 # ------------------------------------------------------------
 app = FastAPI()
 app.add_middleware(
@@ -265,10 +264,12 @@ async def websocket_endpoint(websocket: WebSocket):
     try:
         while True:
             data = await websocket.receive_json()  # 클라이언트 메시지 수신
+            
             # 운동 종류 변경 처리
             if 'exerciseType' in data:
                 new_type = data['exerciseType']
                 analyzer.exercise_type = new_type.upper()
+                analyzer.reset_counters()  # 운동 종류 변경 시 카운터 초기화
                 print(f"Exercise type changed to: {analyzer.exercise_type}")
                 continue
 
@@ -298,6 +299,7 @@ async def websocket_endpoint(websocket: WebSocket):
                             analyzer.global_accuracy_sum / analyzer.global_accuracy_count
                         )
                     await websocket.send_json(final_result)
+                    analyzer.reset_counters()  # 제한 시간 종료 후 카운터 초기화
                     break
 
             await asyncio.sleep(0.01)  # 짧은 딜레이
