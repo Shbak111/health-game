@@ -618,6 +618,7 @@ const MultiInGamePlay = () => {
             (userDead ? "user-dead" : "")
           }`}
         />
+        <p className="mynickname-bottom">{mynickname}</p>
         {attackAnimation && (
           <img
             src={playerAttack}
@@ -668,6 +669,7 @@ const MultiInGamePlay = () => {
             (enemyDead ? "monster-dead" : "")
           }`}
         />
+        <p className="enemynickname-bottom">{enemyNickname}</p>
       </div>
 
       {/* 웹캠 & 운동 상태 */}

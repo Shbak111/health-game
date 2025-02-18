@@ -121,7 +121,7 @@ public class GameScheduler {
                 for (Player player : roomStatus.getPlayers().values()) {
                     gameService.setRandomAction(player);
                 }
-                if (turn == 2) {
+                if (turn == 10) {
                     gameService.endGame(roomId);
                     return;
                 }
