@@ -20,13 +20,11 @@ body {
   flex-direction: column;
   align-items: center;
   width: 100%;
-  min-height: 100vh;
+  height: 100vh;
   background: url("../../assets/backgrounds/basicbackground.png") no-repeat center center;
   background-size: cover;
   padding: 1.25rem;
-  overflow-y: auto;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  overflow: hidden;
 }
 
 .ranking-title {
@@ -35,9 +33,9 @@ body {
   background-color: rgba(255, 255, 255, 1);
   font-size: 2rem;
   width: 25%;
-  padding: 0.625rem;
+  padding: 0.5rem;
   text-align: center;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
 }
 
 /* 랭킹 테이블 전체 컨테이너 */
@@ -45,10 +43,11 @@ body {
   display: flex;
   justify-content: space-around;
   width: 90%;
-  gap: 1.25rem;
+  gap: 1rem;
   max-width: 1400px;
   margin: 0 auto;
   flex-wrap: wrap;
+  height: calc(100vh - 8rem);
 }
 
 /* 챌린지 모드 및 멀티 플레이 섹션 */
@@ -57,17 +56,22 @@ body {
   min-width: 18.75rem;
   max-width: 37.5rem;
   flex: 1;
-  margin: 0.625rem;
+  margin: 0.5rem;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(240, 240, 240, 0.75) 100%);
   border-radius: 0.938rem;
-  padding: 0.938rem;
+  padding: 0.75rem;
   text-align: center;
   box-shadow: 0 0.25rem 0.938rem rgba(0, 0, 0, 0.2);
+  max-height: 100%;
+  overflow-y: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .ranking-section h2 {
   font-size: 1.5rem;
-  margin-bottom: 10px;
+  margin-top: 1rem;
+  margin-bottom: 2rem;
   color: #333;
 }
 
@@ -75,25 +79,25 @@ body {
 table {
   width: 100%;
   border-collapse: separate;
-  border-spacing: 0 8px;
+  border-spacing: 0 0.25rem;
 }
 
 /* 테이블 행 */
 tr {
   display: grid;
-  grid-template-columns: 60px 1fr 120px; /* 순위, 닉네임, 점수 칸 크기 고정 */
+  grid-template-columns: 60px 1fr 120px;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
 }
 
 /* 테이블 헤더 */
 th {
   color: #333;
   font-weight: bold;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   text-align: center;
-  padding: 10px;
+  padding: 0.5rem;
 }
 
 /* 첫 번째 열(순위) 헤더 */
@@ -114,9 +118,9 @@ th:last-child {
 /* 테이블 셀 공통 스타일 */
 td {
   background: rgba(245, 245, 245, 0.9);
-  padding: 12px;
-  border-radius: 10px;
-  height: 45px;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  height: 2.5rem;
   display: flex;
   align-items: center;
   color: #444;
@@ -190,11 +194,11 @@ tr:hover td {
 /* 시상대 컨테이너 */
 .podium-container {
   display: flex;
-  align-items: flex-end; /* 시상대 높이에 맞게 정렬 */
+  align-items: flex-end;
   justify-content: center;
-  height: 300px;
-  margin: 20px 0;
-  padding-top: 60px;
+  height: 280px;
+  margin: 15px 0;
+  padding-top: 50px;
   position: relative;
 }
 
@@ -202,20 +206,20 @@ tr:hover td {
 /* 왕관 스타일 수정 */
 .crown {
   position: absolute;
-  top: -70px;  /* 원 위에 겹치도록 위치 조정 */
+  top: -70px;
   left: 50%;
   transform: translateX(-50%);
   font-size: 60px;
   color: #FFC107;
   filter: drop-shadow(0 0 5px rgba(255, 193, 7, 0.5));
-  z-index: 25; /* 최상단에 표시 */
+  z-index: 25;
 }
 
 .podium-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center; /* 수직, 수평 중앙 정렬 */
+  justify-content: center;
   position: relative;
   width: 140px;
 }
@@ -248,8 +252,8 @@ tr:hover td {
 }
 
 .podium-bar {
-  width: 140px;
-  height: 140px;
+  width: 130px;
+  height: 130px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(5px);
@@ -257,7 +261,7 @@ tr:hover td {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  position: relative; /* 상대 위치 설정 */
+  position: relative;
 }
 
 /* 1등 위치 */
@@ -356,11 +360,38 @@ tr:hover td {
   z-index: 25;
 }
 
-/* 미디어 쿼리 추가 */
+/* 미디어 쿼리 수정 - QHD (2560x1440) */
+@media screen and (min-width: 2560px) {
+  .ranking-tables {
+    max-width: 2000px;
+  }
+
+  .ranking-section {
+    max-width: 45rem;
+  }
+
+  .ranking-title {
+    font-size: 2.5rem;
+  }
+}
+
+/* 미디어 쿼리 - FHD (1920x1080) */
+@media screen and (max-width: 1920px) {
+  .ranking-tables {
+    max-width: 1400px;
+  }
+
+  .ranking-section {
+    max-width: 37.5rem;
+  }
+}
+
+/* 작은 화면에 대한 미디어 쿼리 */
 @media screen and (max-width: 48rem) {
   .ranking-tables {
     flex-direction: column;
     align-items: center;
+    height: auto;
   }
 
   .ranking-section {

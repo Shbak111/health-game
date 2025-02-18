@@ -19,6 +19,7 @@ import woman3 from '../../../assets/images/character/woman3.png';
 import roomButton1 from '../../../assets/images/multi-room/room-button1.png';
 import roomButton2 from '../../../assets/images/multi-room/room-button2.png';
 import roomButton3 from '../../../assets/images/multi-room/room-button3.png';
+import challengeButton from '../../../assets/images/multi-room/challenge_icon.png'
 import leftCursor from '../../../assets/images/multi-room/left-cursor.png';
 import rightCursor from '../../../assets/images/multi-room/right-cursor.png';
 import buttonClickSound from '../../../assets/audio/buttons/button-click.wav';
@@ -271,14 +272,14 @@ const MultiPlayPage = () => {
               className="multiplay-room-button"
               onClick={() => onMoveStageMode()}
             >
-              <img src={roomButton1} alt="스테이지 모드" />
+              <img src={roomButton2} alt="스테이지 모드" />
               <span>스테이지 모드</span>
             </div>
             <div
               className="multiplay-room-button"
               onClick={() => onPlayChallenge()}
             >
-              <img src={roomButton1} alt="챌린지 모드" />
+              <img src={challengeButton} alt="챌린지 모드" />
               <span>챌린지 모드</span>
             </div>
             <div
