@@ -93,7 +93,6 @@ const MultiPlayPage = () => {
 
     try {
       const {data} = await api.get("/room/generate");
-      // const { data } = await axios.get('http://localhost:8080/room/generate');
       const roomId = data.roomId;
       
       stompClient.publish({
