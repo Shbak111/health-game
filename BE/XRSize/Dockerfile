@@ -7,6 +7,7 @@ COPY build.gradle settings.gradle ./
 COPY gradle ./gradle
 COPY gradlew ./
 COPY src ./src
+COPY images ./images
 
 # 실행 권한 부여 및 캐시 초기화
 RUN chmod +x ./gradlew
@@ -19,6 +20,7 @@ RUN ./gradlew build -x test --no-daemon --refresh-dependencies --info
 FROM openjdk:17-jdk-slim
 WORKDIR /app
 COPY --from=build /app/build/libs/XRSize-0.0.1-SNAPSHOT.jar app.jar
+COPY --from=build /app/images /BE/XRSize/images
 
 # JVM configuration
 ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -Xms512m -Xmx2g"
