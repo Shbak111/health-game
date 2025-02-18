@@ -650,7 +650,10 @@ const MultiInGamePlay = () => {
             (userDead ? "user-dead" : "")
           }`}
         />
-        <p className="mynickname-bottom">{mynickname}</p>
+        <div>
+          <img src={`http://localhost:8080${user.tier}`} alt="tier" className="multigame-tier-img"/>
+          <p className="mynickname-bottom">{mynickname}</p>
+        </div>
         {attackAnimation && (
           <img
             src={playerAttack}
