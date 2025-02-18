@@ -23,6 +23,7 @@ public class GameScheduler {
 
     private final static int CHALLENGE_LIMIT = 300;
 
+    private int remaining_time;
     // ✅ 게임 시작 시 특정 roomId에 대한 스케줄 실행
     public void startGameScheduler(String roomId) {
         RoomStatus roomStatus = gameService.findRoom(roomId);
@@ -71,16 +72,6 @@ public class GameScheduler {
 
         if (roomStatus == null) return; // 방이 없으면 실행하지 않음
 
-        // 챌린지 모드의 경우 정해진 limit을 넘으면 게임 종료 후 return (11턴이 넘어간다면면)
-        if (roomStatus.getDifficulty() == 4 && turn >= 11) {
-            for (Player player : roomStatus.getPlayers().values()) {
-                player.setWinLose("LOSE");
-            }
-            gameService.endGame(roomId);
-            stopGameScheduler(roomId, roomStatus);
-            return; // 추가 연산 중단
-        }
-
         // 게임 상태 전송을 위한 response 객체
         Map<String, Object> response = new HashMap<>();
         response.put("status", roomStatus);
@@ -125,7 +116,16 @@ public class GameScheduler {
             roomStatus.setActionTime(30);
             roomStatus.setSpendTime(roomStatus.getSpendTime() + 1); // 전체 소요 시간 증가
 
-            if (roomStatus.getDifficulty() != 4) {
+            // 챌린지 모드(difficulty == 4)일 때도 새로운 운동 할당
+            if (roomStatus.getDifficulty() == 4) {
+                for (Player player : roomStatus.getPlayers().values()) {
+                    gameService.setRandomAction(player);
+                }
+                if (turn == 10) {
+                    gameService.endGame(roomId);
+                    return;
+                }
+            } else {
                 gameService.ChangePlayerType(roomId);
             }
         } else {
@@ -191,6 +191,7 @@ public class GameScheduler {
             player.setAccCount(0);
             player.setAccSum(0);
             player.setSuccess(null);
+            player.setCount(0);
         }
 
         // 스케줄러 다시 실행

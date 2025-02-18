@@ -49,13 +49,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   height: 100%;
 }
 
 /* 새로운 wrapper div 추가를 위한 스타일 */
 .multiplay-character-content {
-  margin-top: auto;  /* 상단 여백을 자동으로 채워서 내용을 아래로 밀기 */
+  margin-top: auto; /* 상단 여백을 자동으로 채워서 내용을 아래로 밀기 */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -69,17 +69,20 @@
 }
 
 .multiplay-character-image img {
-  width: 100%;
-  height: auto;
-  max-height: 300px;
-  object-fit: contain;
+  width: 161px; /* 가로 크기 고정 */
+  height: 266px; /* 세로 크기 고정 */
+  min-height: 266px; /* 최소 높이 */
+  max-height: 266px; /* 최대 높이 */
+  object-fit: contain; /* 이미지 비율 유지, 짤리지 않게 설정 */
+  object-position: center; /* 이미지를 중앙 정렬 */
+  padding: 5px;
 }
 
 .multiplay-character-info {
   width: 100%;
   margin-bottom: 1rem;
   padding-left: 1rem;
-  font-family: "BinggraeBold";
+  font-family: 'BinggraeBold';
 }
 
 .multiplay-grade-info {
@@ -87,7 +90,7 @@
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 1rem;
-  font-family: "BinggraeBold";
+  font-family: 'BinggraeBold';
 }
 
 .multiplay-grade {
@@ -104,7 +107,10 @@
 }
 
 /* 추가: 더 구체적인 선택자 사용 */
-.multiplay-content-wrapper .multiplay-character-panel .multiplay-grade-info .multiplay-nickname {
+.multiplay-content-wrapper
+  .multiplay-character-panel
+  .multiplay-grade-info
+  .multiplay-nickname {
   font-size: 1.2rem !important;
   font-weight: bold;
 }
@@ -137,13 +143,14 @@
 
 .multiplay-room-buttons {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end; /* 오른쪽 정렬 */
   align-items: center;
-  width: 80%;
+  width: 100%; /* 부모 요소 기준 정렬 */
   max-width: 1050px;
   margin: 0 auto;
   padding: 0 1.5rem;
   height: 15%;
+  gap: 1rem; /* 버튼 간격 */
 }
 
 .multiplay-room-button {
@@ -153,7 +160,21 @@
   align-items: center;
   gap: 0.75rem;
   cursor: pointer;
-  transition: all 0.2s ease-in-out;
+  transition: transform 0.2s ease-in-out, opacity 0.2s ease-in-out;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+}
+
+/* Hover 효과 추가 */
+.multiplay-room-button:hover {
+  transform: scale(1.05); /* 버튼을 약간 확대 */
+  background: rgba(255, 255, 255, 0.2); /* hover 시 배경 색 강조 */
+}
+
+/* 클릭 효과 추가 */
+.multiplay-room-button:active {
+  transform: scale(0.95); /* 클릭할 때 살짝 작아지는 효과 */
+  opacity: 0.75;
 }
 
 .multiplay-room-button img {
@@ -170,7 +191,7 @@
   font-size: 1.2rem;
   font-weight: bold;
   white-space: nowrap;
-  font-family: "BinggraeBold";
+  font-family: 'BinggraeBold';
 }
 
 .multiplay-room-button:hover {
@@ -184,28 +205,30 @@
 }
 
 .multiplay-room-list-container {
-  background: rgba(255, 255, 255, 0.9);
-  padding: 1rem;
-  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.95); /* 더 밝은 배경 */
+  padding: 1.5rem; /* 여백 증가 */
+  border-radius: 1rem; /* 둥근 모서리 */
   flex: 1;
-  min-height: 300px;
+  min-height: 350px; /* 최소 높이 증가 */
   display: flex;
   flex-direction: column;
   height: 75%;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); /* 부드러운 그림자 효과 */
 }
 
+/* 방 리스트 스타일 */
 .multiplay-room-list {
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  
+  gap: 0.8rem; /* 방 간격 추가 */
 }
 
 .room-number {
   min-width: 2rem;
   text-align: center;
-  font-family: "BinggraeBold";
+  font-family: 'BinggraeBold';
   font-size: 1rem;
   color: white;
 }
@@ -222,8 +245,8 @@
   border-radius: 0.5rem;
   height: 4rem;
   margin-bottom: 0.8rem;
-  font-family: "BinggraeBold";
-  transition: all 0.2s ease-in-out;  /* 모든 속성에 대해 부드러운 전환 효과 적용 */
+  font-family: 'BinggraeBold';
+  transition: all 0.2s ease-in-out; /* 모든 속성에 대해 부드러운 전환 효과 적용 */
 }
 
 .multiplay-room-list-item.clickable {
@@ -231,13 +254,13 @@
 }
 
 .multiplay-room-list-item.clickable:hover {
-  background: rgba(0, 0, 0, 0.7);  /* 호버 시 약간 밝아지는 효과 */
-  transform: scale(1.01);  /* 살짝 커지는 효과 추가 */
-  box-shadow: 0 2px 8px rgba(255, 255, 255, 0.1);  /* 호버 시 은은한 글로우 효과 */
+  background: rgba(0, 0, 0, 0.7); /* 호버 시 약간 밝아지는 효과 */
+  transform: scale(1.01); /* 살짝 커지는 효과 추가 */
+  box-shadow: 0 2px 8px rgba(255, 255, 255, 0.1); /* 호버 시 은은한 글로우 효과 */
 }
 
 .multiplay-room-list-item.disabled {
-  opacity: 0.6;  /* 비활성화된 방은 약간 투명하게 */
+  opacity: 0.6; /* 비활성화된 방은 약간 투명하게 */
   cursor: not-allowed;
 }
 
@@ -271,7 +294,7 @@
   cursor: pointer;
   font-size: 0.9rem;
   flex-shrink: 0;
-  font-family: "BinggraeBold";
+  font-family: 'BinggraeBold';
 }
 
 .multiplay-join-button:disabled {
@@ -279,21 +302,29 @@
   cursor: not-allowed;
 }
 
+/* 페이지네이션 스타일 */
 .multiplay-pagination {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 1.5rem;
-  padding: 0;
-  border-top: 1px solid #ccc;
-  margin-top: auto;
-  font-family: "BinggraeBold";
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 2px solid rgba(200, 200, 200, 0.5); /* 더 부드러운 구분선 */
+  margin-top: 1rem;
 }
 
+/* 페이지네이션 버튼 */
 .multiplay-cursor-button {
-  width: 24px;
+  width: 24px; /* 크기 증가 */
   height: 24px;
   cursor: pointer;
+  transition: transform 0.2s ease-in-out, opacity 0.2s ease-in-out;
+}
+
+/* 페이지네이션 버튼 비활성화 */
+.multiplay-cursor-button[style*='opacity: 0.5'] {
+  cursor: not-allowed;
+  transform: scale(0.9); /* 비활성화일 때 작게 */
 }
 
 .multiplay-modal-overlay {
@@ -431,10 +462,8 @@
 
 /* 커스텀 폰트 */
 @font-face {
-  font-family: "BinggraeBold";
-  src: url("../../../assets/fonts/BINGGRAEII-BOLD.TTF") format("truetype");
+  font-family: 'BinggraeBold';
+  src: url('../../../assets/fonts/BINGGRAEII-BOLD.TTF') format('truetype');
   font-weight: normal;
   font-style: normal;
 }
-
-

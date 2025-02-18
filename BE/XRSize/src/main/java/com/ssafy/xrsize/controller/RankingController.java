@@ -21,10 +21,10 @@ public class RankingController {
 
     private final RankingService rankingService;
 
-    // ✅ 누적 승리 랭킹 조회 API
-    @GetMapping("/multi-win")
-    public ResponseEntity<List<UserRankingDTO>> getMultiWinRanking() {
-        return ResponseEntity.ok(rankingService.getMultiWinRanking());
+    // ✅ 누적 포인트 랭킹 조회 API
+    @GetMapping("/multi-win")  // 이거 win을 기준으로 만들다가 포인트로 변경해서 엔드포인트는 그냥 그대로 나둠
+    public ResponseEntity<List<UserRankingDTO>> getMultiPointRanking() {
+        return ResponseEntity.ok(rankingService.getMultiPointRanking());
     }
 
     // ✅ 누적 데미지 랭킹 조회 API

@@ -8,13 +8,16 @@ const SingleGameResult = ({isWin, accuracy, calories}) => {
   const navigate = useNavigate();
 
   const handleToMain = () => {
-    navigate("/main")
+    navigate("/main", { replace: true });
   }
 
   return (
     <div className="game-result-modal">
     <div className="result-modal-content">
-      <h1 className="result-title">{isWin === "WIN" ? "🎉 WIN 🎉" : "💀 LOSE 💀"}</h1>
+    <h1 className="result-title">
+      {isWin === "WIN" ? "🎉 WIN 🎉" : isWin === "LOSE" ? "💀 LOSE 💀" : "⚖️ DRAW ⚖️"}
+    </h1>
+
       
       <div className="result-details">
         <div className="result-item">

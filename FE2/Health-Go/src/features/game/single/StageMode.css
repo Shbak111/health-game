@@ -58,35 +58,31 @@ body {
   width: 80%;
 }
 
-/* 난이도 선택 카드 내부 */
+/* 난이도 선택 카드 */
 .stage-mode-card {
-  width: 40%;
-  height: 80vh;
-  background: rgba(255, 255, 255, 0.5); /* 기본 투명도 */
-  border-radius: 3.125rem;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.25);
+  width: 35%;
+  height: 75vh;
+  background: rgba(255, 255, 255, 0.7); /* 부드러운 반투명 배경 */
+  border-radius: 2.5rem;
+  box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.2);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  color: #000;
+  justify-content: flex-start;
+  padding: 3rem 2rem;
   text-align: center;
   font-family: "BinggraeBold";
-  font-size: 2rem;
-  font-style: normal;
-  font-weight: 300;
-  line-height: 8rem; /* 114.286% */
-  letter-spacing: 0.875rem;
-  cursor: pointer;
-  transition: all 0.3s ease-in-out;
+  font-size: 1.8rem;
+  font-weight: 400;
+  transition: transform 0.3s ease-in-out, background 0.3s ease-in-out;
   position: relative;
 }
 
 
 /* 호버 시 강조 */
 .stage-mode-card:hover {
-  background: rgba(255, 255, 255, 1); /* 완전히 밝아짐 */
-  transform: scale(1.05);
+  background: rgba(255, 255, 255, 0.9); /* 더 밝게 */
+  transform: translateY(-10px); /* 부드럽게 떠오르는 효과 */
 }
 
 /* 비호버 상태에서는 다른 카드를 어둡게 */
@@ -96,36 +92,54 @@ body {
 
 /* 난이도 이름(Easy, Normal, Hard) */
 .stage-mode-card h2 {
-  font-size: 3rem;
-  position: absolute;
-  top: 10%;
+  font-size: 2.8rem;
+  font-weight: bold;
+  color: #222;
+  margin-bottom: 1rem;
 }
 
 /* 난이도 선택 본문 */
 .stage-mode-card p {
-  margin-bottom: 10%;
+  font-size: 1.6rem;
+  color: #444;
+  margin-bottom: 1rem;
 }
 
 .stage-mode-card ul {
+  width: 100%;
   text-align: left;
-  padding-left: 3%;
+  padding: 0 1.5rem;
+  font-size: 1.5rem;
+  color: #333;
+  line-height: 1.8;
+}
+
+.stage-mode-card ul li {
+  margin-bottom: 0.8rem;
+  list-style-type: disc;
 }
 
 
 /* "Play!" 버튼 */
 .stage-play-button {
-  position: absolute;
-  bottom: 15%;
-  font-family: "BinggraeBold";
-  display: none;
-  font-size: 3rem;
+  font-size: 2.2rem;
   font-weight: bold;
-  color: blue;
-  margin-top: 20px;
+  color: white;
+  background-color: #007bff;
+  padding: 1rem 2rem;
+  border-radius: 1rem;
+  transition: background 0.3s ease-in-out;
+  cursor: pointer;
+  opacity: 0;
+  position: absolute;
+  bottom: 5%; /* 버튼을 더 아래로 배치 */
 }
 
 .stage-mode-card:hover .stage-play-button {
-  display: block;
+  opacity: 1;
+}
+.stage-play-button:hover {
+  background-color: #0056b3;
 }
 
 /* 난이도 선택 설명 줄간격 조정 */
@@ -135,23 +149,29 @@ body {
   padding: 2rem;
 }
 
-/* 자물쇠 위치 */
+/* 자물쇠 아이콘 */
 .stage-lock {
   position: absolute;
   bottom: 10%;
-  
 }
 
 /* 자물쇠 크기 조정 */
 .stage-lock-icon {
-  width: 20%;
+  width: 18%;
 }
 
-/* 비활성화된 상태의 카드 스타일 */
+/* 비활성화된 상태의 카드 */
 .disabled {
-  opacity: 0.5; /* 흐리게 표시 */
-  cursor: not-allowed; /* 클릭 불가능한 커서 스타일 */
-  pointer-events: none; /* 클릭 이벤트 막기 */
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* 비활성화 상태에서도 더 눈에 띄게 회색 처리 */
+.disabled h2,
+.disabled p,
+.disabled ul {
+  color: #777;
 }
 
 .gameexample-button {

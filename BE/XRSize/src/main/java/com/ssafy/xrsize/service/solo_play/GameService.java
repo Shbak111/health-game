@@ -1,5 +1,6 @@
 package com.ssafy.xrsize.service.solo_play;
 
+import com.ssafy.xrsize.controller.GameController;
 import com.ssafy.xrsize.dto.solo_play.*;
 import com.ssafy.xrsize.entity.game.ActionEntity;
 import com.ssafy.xrsize.entity.game.StageLogEntity;
@@ -9,14 +10,13 @@ import com.ssafy.xrsize.repository.GameRepository;
 import com.ssafy.xrsize.service.user.UserService;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
@@ -31,12 +31,20 @@ public class GameService {
     private final SimpMessagingTemplate simpMessagingTemplate;
     private static final SecureRandom secureRandom = new SecureRandom();
 
+    private static final Logger logger = LoggerFactory.getLogger(GameService.class);
     // 지금 이 부분을 생성자 주입으로 바꿔야 할지 고민 중.
     private final GameRepository gameRepository;
 
     private ConcurrentHashMap<String, Player> players;
     private ConcurrentHashMap<String, String> nicknameToSession;
     private ConcurrentHashMap<String, RoomStatus> rooms;
+
+    // 난이도별 종료 턴 설정
+    private static final Map<Integer, Integer> TURN_LIMITS = Map.of(
+            1, 10,
+            2, 13,
+            3, 15
+    );
 
     @PostConstruct
     private void init() {
@@ -45,23 +53,28 @@ public class GameService {
         this.rooms = gameRepository.getRooms();
     }
 
+    public void setRequiredCount(String roomId) {
+        Player player = players.get(roomId);
+        player.setRequiredCount(player.getAction().getNormalCount());
+    }
+
     public ConcurrentHashMap<String, Player> getPlayers() {
         return gameRepository.getPlayers();
     }
 
     // 세션 id와 닉네임으로 유저 추가
     public void addPlayer(String sessionId, String nickname, int userId, int character) {
-        // 기존 sessionId 찾기
-        String oldSessionId = nicknameToSession.get(nickname);
-
-        // 기존 세션이 존재하면 연결 해제
-        if (oldSessionId != null) {
-            players.remove(oldSessionId);  // 기존 플레이어 삭제
-            nicknameToSession.remove(nickname);  // 기존 닉네임-세션 매핑 삭제
-            System.out.println("기존 세션 연결 해제: " + oldSessionId);
+        if (sessionId == null || nickname == null) {
+            throw new XRSizeCustomException(XRSizeErrorCode.INVALID_PLAYER);
         }
 
-        // 새로운 플레이어 생성 및 추가
+        String oldSessionId = nicknameToSession.get(nickname);
+        if (oldSessionId != null) {
+            players.remove(oldSessionId);
+            nicknameToSession.remove(nickname);
+            System.out.println("기존 세션 해제: " + oldSessionId);
+        }
+
         Player player = Player.builder()
                 .sessionId(sessionId)
                 .userId(userId)
@@ -73,20 +86,23 @@ public class GameService {
 
         players.put(sessionId, player);
         nicknameToSession.put(nickname, sessionId);
-
-        System.out.println("새로운 플레이어 추가: " + sessionId + " - " + nickname);
+        System.out.println("새 플레이어 추가: " + sessionId + " - " + nickname);
     }
 
     // 특정 방 찾기 (예외 처리 포함)
     public RoomStatus findRoom(String roomId) {
-        RoomStatus room = rooms.get(roomId);
-        if (room == null) throw new XRSizeCustomException(XRSizeErrorCode.INVALID_ROOM_ID);
-        return room;
+        return Optional.ofNullable(rooms.get(roomId))
+                .orElseThrow(() -> new XRSizeCustomException(XRSizeErrorCode.INVALID_ROOM_ID));
     }
 
     // 방 삭제
     public void removeRoom(String roomId) {
         rooms.remove(roomId);
+    }
+
+    // 세션아이디로 닉네임 조회
+    public String sessionIdToNickname(String sessionId) {
+        return players.get(sessionId).getNickname();
     }
 
     // 닉네임으로 플레이어 조회
@@ -103,11 +119,13 @@ public class GameService {
 
     // 세션 ID로 플레이어 삭제
     public void removePlayerBySessionId(String sessionId) {
-        Player player = players.remove(sessionId);
-        if (player != null) {
-            nicknameToSession.remove(player.getNickname());
-            System.out.println("Removed player: " + player.getNickname());
+        if (sessionId == null || !players.containsKey(sessionId)) {
+            throw new XRSizeCustomException(XRSizeErrorCode.INVALID_PLAYER);
         }
+
+        Player player = players.remove(sessionId);
+        nicknameToSession.remove(player.getNickname());
+        System.out.println("Removed player: " + player.getNickname());
     }
 
     // 강제 연결 종료 시 room에서 플레이어 삭제
@@ -128,7 +146,7 @@ public class GameService {
         // 플레이어를 삭제 했는데, room의 players가 비었으면 해당 방은 그냥 삭제
         if(room.getPlayers().isEmpty()){
             room.setStatus("RESULT");
-            rooms.remove(roomId);
+            removeRoom(roomId);
             System.out.println("유저가 존재하지 않는 방이므로 방 삭제!");
             // 방이 삭제 되었음으로 방 재조회 결과 반환
             selectRoomList(room.getType());
@@ -141,23 +159,30 @@ public class GameService {
         RoomStatus room = findRoom(roomId);
         Player player = room.getPlayers().get(nickname);
 
-        if("MANAGER".equals(player.getGrant())) {
-            // 남아 있는 플레이어 중 첫 번째를 선택
-            Player newManager = room.getPlayers().values().iterator().next();
-            newManager.setGrant("MANAGER");
-        }
+        boolean isManager = "MANAGER".equals(player.getGrant()); // 나가는 유저가 MANAGER인지 체크
 
+        // 플레이어 정보 초기화 및 제거
         player.setRoomId(null);
         player.setGrant(null);
         player.setStatus("WAIT");
         room.getPlayers().remove(nickname);
 
+        // 매니저가 떠났다면 남아 있는 유저 중 첫 번째 유저를 새로운 매니저로 설정
+        if (isManager && !room.getPlayers().isEmpty()) {
+            Player newManager = room.getPlayers().values().iterator().next(); // 첫 번째 유저 가져오기
+            newManager.setGrant("MANAGER");
+            System.out.println("새로운 매니저 선정: " + newManager.getNickname());
+        }
+
         System.out.println(roomId + " 방 유저 나감: " + room);
         System.out.println("방 나간 뒤 유저: " + player);
+
         if (room.getPlayers().isEmpty()) {
             System.out.println("유저가 존재하지 않는 방이므로 방 삭제!");
-            rooms.remove(roomId);
+            removeRoom(roomId);
             selectRoomList("MULTI");
+        } else if ("INGAME".equals(room.getStatus()) && room.getPlayers().size() < 2) {
+            sendResult(roomId);
         } else {
             selectRoomStatus(roomId);
         }
@@ -175,6 +200,7 @@ public class GameService {
 
     // 방 생성
     public void generateRoom(String roomId, String type, int difficulty, String title) {
+        int maxTurn = TURN_LIMITS.getOrDefault(difficulty, 10); // 기본값 10
         // 1.방 생성
         RoomStatus room = rooms.computeIfAbsent(roomId, id ->
                 RoomStatus.builder()
@@ -184,6 +210,7 @@ public class GameService {
                         .status("WAIT")
                         .type(type)
                         .difficulty(difficulty)
+                        .maxTurn(maxTurn)
                         .build());
         
         // 2. rooms에 추가
@@ -330,7 +357,27 @@ public class GameService {
         // 액션 랜덤 생성
         int actionId = this.randomActionId(player.getType());
         ActionEntity actionEntity = actionService.selectAction(actionId);
+        RoomStatus roomStatus = findRoom(player.getRoomId());
+        int requiredCount;
+        // 난이도별 필요 운동 횟수 설정
+        switch(roomStatus.getDifficulty()) {
+            case 1: // EASY
+                requiredCount = actionEntity.getEasyCount();
+                break;
+            case 2: // NORMAL
+                requiredCount = actionEntity.getNormalCount();
+                break;
+            case 3: // HARD
+                requiredCount = actionEntity.getHardCount();
+                break;
+            default:
+                requiredCount = actionEntity.getNormalCount();
+        }
         player.setAction(actionEntity);
+        player.setRequiredCount(requiredCount);
+        logger.info("setRandomAction 실행됨 {} 의 운동: {}", player.getNickname(), player.getAction().getType());
+        player.setCount(0);
+        player.setAccCount(0);
     }
 
     // 데미지 계산
@@ -344,8 +391,7 @@ public class GameService {
             if (roomStatus.getDifficulty() == 4) {
                 for (Player player : roomStatus.getPlayers().values()) {
                     int acc = player.getAccuracy();
-                    ActionEntity action = player.getAction();
-                    int requiredCount = action.getNormalCount();
+                    int requiredCount = player.getRequiredCount();
 
                     List<Monster> monster = roomStatus.getMonster();
                     Monster currentMonster = monster.get(0);
@@ -365,6 +411,7 @@ public class GameService {
                         
                         player.setDamage((int) finalDamage);
                         currentMonster.setHp(currentMonster.getHp() - player.getDamage());
+                        player.setAccCount(0);
 
                         // 몬스터 처치 시 승리 처리
                         if (currentMonster.getHp() <= 0) {
@@ -379,23 +426,7 @@ public class GameService {
             } else {
                 for (Player player : roomStatus.getPlayers().values()) {
                     int acc = player.getAccuracy();
-                    ActionEntity action = player.getAction();
-                    int requiredCount;
-                    
-                    // 난이도별 필요 운동 횟수 설정
-                    switch(roomStatus.getDifficulty()) {
-                        case 1: // EASY
-                            requiredCount = action.getEasyCount();
-                            break;
-                        case 2: // NORMAL
-                            requiredCount = action.getNormalCount();
-                            break;
-                        case 3: // HARD
-                            requiredCount = action.getHardCount();
-                            break;
-                        default:
-                            requiredCount = action.getNormalCount();
-                    }
+                    int requiredCount = player.getRequiredCount();
 
                     List<Monster> monster = roomStatus.getMonster();
                     Monster currentMonster = monster.get(face);
@@ -458,7 +489,7 @@ public class GameService {
                     loser = player;
                 }
             }
-
+ 
             // 승자/패자 처리
             if (winner != null && loser != null) {
                 winner.setSuccess("TRUE");
@@ -499,7 +530,7 @@ public class GameService {
 
         // 한계 턴 수인 10턴을 넘어가면 게임 종료
         // 챌린지에서는 턴 수 제한이 필요없어서 제외(민우)
-        if (room.getDifficulty() != 4 && room.getTurn() > 6) {
+        if (room.getDifficulty() != 4 && room.getTurn() > TURN_LIMITS.getOrDefault(room.getDifficulty(), 6)) {
             if ("MULTI".equals(room.getType())) {
                 Player winner = null;
                 int maxHp = -1;
@@ -517,11 +548,7 @@ public class GameService {
 
                 // 승자가 결정되면 나머지 플레이어는 패배 처리
                 for (Player player : room.getPlayers().values()) {
-                    if (player == winner) {
-                        player.setWinLose("WIN");
-                    } else {
-                        player.setWinLose("LOSE");
-                    }
+                    player.setWinLose(player == winner ? "WIN" : "LOSE");
                 }
             } else {
                 for (Player player : room.getPlayers().values()) {
@@ -623,19 +650,13 @@ public class GameService {
     }
 
     // 멀티 퀵매칭
-    public String quickMatch() {
-        // 전체 방이 비었으면 그냥 null 리턴
-        if(rooms.isEmpty()) {
-            return null;
-        }
-        // 방에 참가 인원이 1이고, 멀티 타입의 방인 경우에만 참가 가능
-        for(RoomStatus room : rooms.values()) {
-            if(room.getPlayers().size() != 1) continue;
-            if(!"MULTI".equals(room.getType())) continue;
-            return room.getRoomId();
-        }
-        // 그냥 끝났다는 말은 결국 방을 못찾았다는 의미이기 때문에 null 리턴
-        return null;
+    public synchronized String quickMatch() {
+        return rooms.values().parallelStream()
+                .filter(room -> room.getPlayers().size() == 1)
+                .filter(room -> "MULTI".equals(room.getType()))
+                .map(RoomStatus::getRoomId)
+                .findFirst()
+                .orElse(null);
     }
 
 }

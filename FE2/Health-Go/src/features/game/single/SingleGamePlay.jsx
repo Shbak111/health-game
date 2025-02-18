@@ -30,6 +30,7 @@ const SingleGamePlay = () => {
   const [accuracy, setAccuracy] = useState(0); // 운동 정확도 상태
   const [exerciseFrame, setExerciseFrame] = useState(null); // 웹캠 분석 이미지
   const [turn, setTurn] = useState(1);
+  const [maxTurn, setMaxTurn] = useState(10);
   const [face, setFace] = useState(0); // 필요없으면 지워도 됨
   const [turnType, setTurnType] = useState("ATTACK"); // ✅ 기본값: ATTACK
   const [showResult, setShowResult] = useState(false); // 결과 모달 상태
@@ -258,13 +259,14 @@ const SingleGamePlay = () => {
                 setMaxEnemyHP(1000);
               }
               if (difficulty === 3) {
-                setMaxEnemyHP(3000);
+                setMaxEnemyHP(2500);
               }
             }
 
             // ✅ 조건문 없이 그대로 반영
             setTimeSpend(data.status.spendTime);
             setTurn(data.status.turn);
+            setMaxTurn(data.status.maxTurn);
             setFace(data.status.face);
             setExerciseGif(`http://localhost:8080${data?.status.players?.[nickname]?.action?.path}`);
             if (data.status.turn !== 1) {
@@ -350,7 +352,7 @@ const SingleGamePlay = () => {
           if (
             data.status.actionTime === 30 &&
             data.status.turn !== turn &&
-            data.status.turn <= 6 &&
+            data.status.turn <= maxTurn &&
             data.status.status !== "RESULT"
           ) {
             stopAccuracyUpdate();
@@ -613,7 +615,7 @@ const SingleGamePlay = () => {
               <button className="resume-button" onClick={handleResume}>
                 게임 재개
               </button>
-              <button className="exit-button" onClick={() => navigate("/main")}>
+              <button className="exit-button" onClick={() => navigate("/main", {replace: true})}>
                 게임 나가기
               </button>
             </div>
@@ -624,9 +626,9 @@ const SingleGamePlay = () => {
       {/* 중앙에 운동 제한 시간 및 남은 턴 표시 */}
       <div className="single-game-timer">
         <h2>제한 시간: {timeLeft}s</h2>
-        <h2>현재 턴: {turn}/6</h2>
+        <h2>현재 턴: {turn}/{maxTurn}</h2>
       </div>
-
+      
       {/* ✅ 운동 가이드 모달 */}
       {showExerciseModal && (
         <div className="single-exercise-modal">

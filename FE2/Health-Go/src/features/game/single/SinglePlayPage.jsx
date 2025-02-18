@@ -2,7 +2,6 @@ import "./SinglePlayPage.css";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import axios from "axios";
 import BackButton from "../../../commons/button/BackButton";
 import { getStompClient } from "../../../middleware/websocketMiddleware";  // getStompClient import 추가
 import { api } from "../../../commons/api/api.js"
@@ -11,46 +10,15 @@ const SinglePlayMode = () => {
   const navigate = useNavigate();
   const [showStageInfo, setShowStageInfo] = useState(false);
   const [showChallengeInfo, setShowChallengeInfo] = useState(false);
-  const [roomId, setRoomId] = useState(null);
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 확인
   const stompClient = getStompClient();  // useSelector 대신 getStompClient() 사용
   const user = useSelector((state) => state.auth.user);  // user 정보 가져오기
 
-
-  // ✅ 페이지 마운트 시 `generateRoomId()` 실행
-  useEffect(() => {
-    if (isConnected) {
-      generateRoomId();
-    }
-  }, [isConnected]); // WebSocket 연결된 후 실행되도록 의존성 배열 추가
-
-  // ✅ 방 ID 생성 함수
-  const generateRoomId = async () => {
-    try {
-      const res = await api.get("/room/generate");
-      // const res = await axios.get("http://localhost:8080/room/generate");
-      setRoomId(res.data.roomId);
-      console.log("Generated Room ID:", res.data.roomId);
-    } catch (error) {
-      console.error("Error generating room ID:", error);
-    }
-  };
-
-  // ✅ roomId가 설정된 후에야 페이지 이동 가능하도록 변경
   const handleStageModeClick = () => {
-    if (roomId) {
-      navigate("/stage-mode", { state: { roomId } });
-    } else {
-      console.error("❌ roomId가 아직 생성되지 않았습니다.");
-    }
+    navigate("/stage-mode");
   };
 
-  const handleChallengeModeClick = () => {
-    if (!roomId) {
-      console.error("❌ roomId가 아직 생성되지 않았습니다.");
-      return;
-    }
-
+  const handleChallengeModeClick = async () => {
     if (!isConnected || !stompClient) {
       console.error("❌ WebSocket 연결이 되어있지 않습니다.");
       return;
@@ -61,34 +29,37 @@ const SinglePlayMode = () => {
       return;
     }
 
-    if (roomId && isConnected) {
-      stompClient.publish({
-        destination: "/game/solo/generate",
-        body: JSON.stringify({
-          roomid: roomId,
-          nickname: user.nickname,
-          type: "STAGE",
-          difficulty: 4
-        }),
-      });
+    if (!stompClient) return console.log('WebSocket not connected');
+    
+    try {
+      const {data} = await api.get("/room/generate");
+      const roomId = data.roomId;
       
-      console.log("✅ 챌린지 모드 방 생성 요청:", {
-        roomId,
-        type: "STAGE",
-        difficulty: 4,
-        nickname: user.nickname,
-      });
-      
-      navigate("/challenge-mode", { 
-        state: { 
-          roomId,
-          nickname: user.nickname,
-          type: "STAGE",
-          difficulty: 4
-        } 
-      });
-    } else {
-      console.error("❌ roomId가 아직 생성되지 않았습니다.");
+      if (roomId && isConnected) {
+        stompClient.publish({
+          destination: "/game/solo/generate",
+          body: JSON.stringify({
+            roomid: roomId,
+            nickname: user.nickname,
+            difficulty: 4,
+            type: "STAGE"
+          }),
+        });
+        console.log(`Published to /game/solo/join with roomId: ${roomId}`);
+
+        navigate("/challenge-mode", { 
+          state: { 
+            roomId,
+            nickname: user.nickname,
+            type: "STAGE",
+            difficulty: 4
+          } 
+        });
+      } else {
+        console.error("❌ WebSocket 연결이 되어있지 않습니다.");
+      }
+    } catch (error) {
+      console.error('Error creating room:', error);
     }
   };
 
@@ -150,10 +121,10 @@ const SinglePlayMode = () => {
       )}
 
       {/* 디버깅을 위한 콘솔 로그 추가 */}
-      <script>
+      {/* <script>
         {console.log("WebSocket 연결 상태:", isConnected)}
         {console.log("StompClient 상태:", stompClient)}
-      </script>
+      </script> */}
     </div>
   );
 };

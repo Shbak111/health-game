@@ -19,16 +19,6 @@ const RankingPage = () => {
           getMultiWinRanking()
         ]);
 
-        console.log("✅ API 응답 - 데미지 랭킹:", damageData);
-        console.log("✅ API 응답 - 멀티 승리 랭킹:", multiWinData);
-
-        if (!damageData || damageData.length === 0) {
-          console.warn("⚠ 데미지 랭킹 데이터 없음!");
-        }
-        if (!multiWinData || multiWinData.length === 0) {
-          console.warn("⚠ 멀티 승리 랭킹 데이터 없음!");
-        }
-
         setChallengeRanking(
           damageData.map((player, index) => ({
             rank: index + 1,
@@ -41,7 +31,7 @@ const RankingPage = () => {
           multiWinData.map((player, index) => ({
             rank: index + 1,
             name: player.nickname,
-            wins: player.multi_win || 0
+            point: player.multi_point || 0
           }))
         );
         
@@ -104,6 +94,31 @@ const RankingPage = () => {
         {/* 챌린지 모드 랭킹 */}
         <div className="ranking-section">
           <h2>챌린지 모드</h2>
+          <div className="podium-container">
+            {challengeRanking.slice(0, 3).map((player, index) => {
+              const order = [1, 0, 2];  // [2등, 1등, 3등] 순서
+              const position = order[index];
+              const rankClass = `podium-${index + 1}`;
+              
+              return (
+                <div key={player.rank} className="podium-item" style={{order: position}}>
+                  {/* 2등과 3등의 클래스를 다르게 지정 */}
+                  {position === 0 && <div className="podium-rank-second">2</div>}
+                  {position === 2 && <div className="podium-rank-third">3</div>}
+                  {position === 1 && <div className="crown">👑</div>}
+                  <div className={`podium-bar ${rankClass}`}>
+                    <div className="player-circle">
+                      <div className="player-icon">👤</div>
+                    </div>
+                  </div>
+                  <div className="podium-name">@{player.name}</div>
+                  <div className={`podium-score-${position === 1 ? 'first' : position === 0 ? 'second' : 'third'}`}>
+                    {player.score?.toLocaleString()}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
           <table>
             <thead>
               <tr>
@@ -113,7 +128,7 @@ const RankingPage = () => {
               </tr>
             </thead>
             <tbody>
-              {challengeDisplayed.map((player) => (
+              {challengeDisplayed.length > 0 && challengeDisplayed.map((player) => (
                 <tr key={player.rank}>
                   <td>{player.rank}</td>
                   <td>{player.name}</td>
@@ -142,20 +157,45 @@ const RankingPage = () => {
         {/* 멀티 플레이 랭킹 */}
         <div className="ranking-section">
           <h2>멀티 플레이</h2>
+          <div className="podium-container">
+            {multiplayerRanking.slice(0, 3).map((player, index) => {
+              const order = [1, 0, 2];  // [2등, 1등, 3등] 순서
+              const position = order[index];
+              const rankClass = `podium-${index + 1}`;
+              
+              return (
+                <div key={player.rank} className="podium-item" style={{order: position}}>
+                  {/* 2등과 3등의 클래스를 다르게 지정 */}
+                  {position === 0 && <div className="podium-rank-second">2</div>}
+                  {position === 2 && <div className="podium-rank-third">3</div>}
+                  {position === 1 && <div className="crown">👑</div>}
+                  <div className={`podium-bar ${rankClass}`}>
+                    <div className="player-circle">
+                      <div className="player-icon">👤</div>
+                    </div>
+                  </div>
+                  <div className="podium-name">@{player.name}</div>
+                  <div className={`podium-score-${position === 1 ? 'first' : position === 0 ? 'second' : 'third'}`}>
+                    {player.point?.toLocaleString()}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
           <table>
             <thead>
               <tr>
                 <th>순위</th>
                 <th>닉네임</th>
-                <th>승 수</th>
+                <th>포인트</th>
               </tr>
             </thead>
             <tbody>
-              {multiplayerDisplayed.map((player) => (
+              {multiplayerDisplayed.length > 0 && multiplayerDisplayed.map((player) => (
                 <tr key={player.rank}>
                   <td>{player.rank}</td>
                   <td>{player.name}</td>
-                  <td>{player.wins?.toLocaleString() || "0"}</td> {/* ✅ 안전하게 처리 */}
+                  <td>{player.point?.toLocaleString() || "0"}</td> {/* ✅ 안전하게 처리 */}
                 </tr>
               ))}
             </tbody>

@@ -512,3 +512,23 @@ body {
   width: 10%;
   height: auto;
 }
+
+.mynickname-bottom {
+  position: absolute;
+  top: 70%;
+  left: 21%;
+  font-family: "BinggraeBold";
+  font-size: 1.5rem;
+  color: white;
+  text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+}
+
+.enemynickname-bottom {
+  position: absolute;
+  top: 70%;
+  right: 21%;
+  font-family: "BinggraeBold";
+  font-size: 1.5rem;
+  color: white;
+  text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+}

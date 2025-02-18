@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./CameraSetting.css";
+import BackButton from "../../commons/button/BackButton";
 
 const CameraSetting = () => {
   const navigate = useNavigate();
@@ -19,7 +20,7 @@ const CameraSetting = () => {
     ws.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        setAccuracy(data.angle_accuracy.toFixed(2)); // 정확도 수치 업데이트
+        setAccuracy(data.ovarall_accuracy || 0); // 정확도 수치 업데이트
         setExerciseFrame(`data:image/jpeg;base64,${data.image}`); // 분석된 웹캠 이미지 업데이트
       } catch (error) {
         console.error("Error parsing exercise data:", error);
@@ -45,7 +46,7 @@ const CameraSetting = () => {
 
   return (
     <div className="camera-setting-container">
-      <button className="back-button" onClick={() => navigate("/exerciseanalysis")}>⟲</button>
+      <BackButton locate="main" />
 
       <div className="camera-box">
         <h1 className="camera-title">화상 캠 테스트</h1>
@@ -57,7 +58,11 @@ const CameraSetting = () => {
           {/* 운동 분석 화면 */}
           <div className="video-frame">
             {exerciseFrame ? (
-              <img src={exerciseFrame} alt="Exercise Analysis" className="webcam-view" />
+              <img
+                src={exerciseFrame}
+                alt="Exercise Analysis"
+                className="webcam-view"
+              />
             ) : (
               <p>웹캠 데이터를 가져오는 중...</p>
             )}
@@ -81,7 +86,8 @@ const CameraSetting = () => {
         {/* 운동 정확도 표시 */}
         <div className="accuracy-display">
           <p>
-            <strong>운동 정확도:</strong> <span>{accuracy ? `${accuracy}%` : "측정 중..."}</span>
+            <strong>운동 정확도:</strong>{" "}
+            <span>{accuracy ? `${accuracy}%` : "측정 중..."}</span>
           </p>
         </div>
       </div>
