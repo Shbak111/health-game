@@ -7,6 +7,7 @@ import vsImage from '../../../assets/images/multi-room/VS.png';
 import readyImage from '../../../assets/images/multi-room/Ready.png';
 import readySound from '../../../assets/audio/game/readySound.mp3';
 import fightSound from '../../../assets/audio/game/fightSound.mp3';
+import ExerciseGuide from '../ExerciseGuide';
 
 const WaitingRoom = () => {
   const stompClient = getStompClient();
