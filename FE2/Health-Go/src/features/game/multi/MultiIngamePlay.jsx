@@ -12,6 +12,8 @@ import SingleGameResult from "../single/SingleGameResult";
 import "./MultiIngamePlay.css";
 import { configureStore } from "@reduxjs/toolkit";
 import ExerciseGuide from "../ExerciseGuide";
+import heavyPunchSound from '../../../assets/audio/attack/heavy_punch3.mp3';
+import attackFailSound from '../../../assets/audio/attack/attack_fail.mp3';
 
 // // ✅ 운동 가이드 데이터
 // const EXERCISE_GUIDES = {
@@ -100,6 +102,10 @@ const MultiInGamePlay = () => {
   const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
   const [repCount, setRepCount] = useState(0);  // 운동 개수 count
   const [maxCount, setMaxCount] = useState(null); // 목표 운동 개수
+
+  // Audio 객체 생성
+  const [attackSound] = useState(new Audio(heavyPunchSound));
+  const [failSound] = useState(new Audio(attackFailSound));
 
   // ✅ 체력 변경 시 체력 바 업데이트
   useEffect(() => {
@@ -374,14 +380,16 @@ const MultiInGamePlay = () => {
               if (
                 data?.calculateTime?.players?.[mynickname]?.success === "TRUE"
               ) {
+                attackSound.currentTime = 0;  // 사운드 위치 초기화
+                attackSound.play();  // 공격 성공 사운드 재생
                 setSuccess(true);
                 setAttackSuccess("user-attack-success");
-                setDamageText(
-                  `-${data?.calculateTime?.players?.[mynickname]?.damage}`
-                );
+                setDamageText(`-${data?.calculateTime?.players?.[mynickname]?.damage}`);
                 setDamagePosition({ top: "30%", left: "80%" });
               } else {
                 // 공격 실패 시 애니메이션 설정
+                failSound.currentTime = 0;  // 사운드 위치 초기화
+                failSound.play();  // 공격 실패 사운드 재생
                 setFail(true);
                 setAttackSuccess("user-attack-fail");
                 setDamageText("Miss");

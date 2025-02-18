@@ -13,6 +13,7 @@ import muteIcon from '../../assets/images/muteicon.png';
 import loudIcon from '../../assets/images/loudicon.png';
 import { getInfoUser } from "../auth/authSlice";
 import buttonClickSound from '../../assets/audio/buttons/button-click.wav';
+import battleBGM from '../../assets/audio/game/BattleBGM_InGame.mp3';
   // .mp3를 .wav로 변경
 
 // 더미 데이터 사용법
@@ -31,11 +32,27 @@ const MainPage = () => {
   // Audio 객체 생성 시 button-click.wav 사용
   const [hoverSound] = useState(new Audio(buttonClickSound));
 
+  // BGM을 위한 Audio 객체 생성
+  const [bgmSound] = useState(new Audio(battleBGM));
+
   // 호버 사운드 재생 함수
   const playHoverSound = () => {
     hoverSound.currentTime = 0;
     hoverSound.play();
   };
+
+  // 컴포넌트가 마운트될 때 BGM 재생 시작
+  useEffect(() => {
+    bgmSound.loop = true;  // 반복 재생 설정
+    bgmSound.volume = 0.5;  // 볼륨 설정 (0.0 ~ 1.0)
+    bgmSound.play();
+
+    // 컴포넌트가 언마운트될 때 BGM 정지
+    return () => {
+      bgmSound.pause();
+      bgmSound.currentTime = 0;
+    };
+  }, [bgmSound]);
 
   useEffect(() => {
     const loginId = localStorage.getItem("loginId");
@@ -108,14 +125,30 @@ const MainPage = () => {
       />
 
       <div className="setting-button">
-        <img src={cameraIcon} alt="카메라 설정" className="setting-icon" onClick={handleCamera} />
-        <img src={profileIcon} alt="내 정보" className="setting-icon" onClick={handleProfile} />
+        <img
+          src={cameraIcon}
+          alt="카메라 설정"
+          className="setting-icon"
+          onClick={handleCamera}
+          onMouseEnter={playHoverSound}
+        />
+        <img
+          src={profileIcon}
+          alt="내 정보"
+          className="setting-icon"
+          onClick={handleProfile}
+          onMouseEnter={playHoverSound}
+        />
         
-        {/* 음량 설정 버튼 아래에 모달을 위치하기 위해 div 태그로 감싸기 */}
         <div className="volume-container">
-          <img src={volumeIcon} alt="음량 설정" className="setting-icon" onClick={handleVolume} />
+          <img
+            src={volumeIcon}
+            alt="음량 설정"
+            className="setting-icon"
+            onClick={handleVolume}
+            onMouseEnter={playHoverSound}
+          />
 
-          {/* 음량 설정 모달 (버튼 아래에 위치) */}
           {isVolumeModalOpen && (
             <div className="volume-modal">
               <div className="volume-modal-content">
@@ -139,7 +172,13 @@ const MainPage = () => {
           )}
         </div>
 
-        <img src={logoutIcon} alt="로그아웃" className="setting-icon" onClick={handleLogout} />
+        <img
+          src={logoutIcon}
+          alt="로그아웃"
+          className="setting-icon"
+          onClick={handleLogout}
+          onMouseEnter={playHoverSound}
+        />
       </div>
       
       <div className="button-container">
