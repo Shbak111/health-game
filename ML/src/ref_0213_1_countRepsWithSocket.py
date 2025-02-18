@@ -237,9 +237,6 @@ class ExercisePhaseAnalyzer:
         accuracy = int(max(0, 100 - (mean_diff * 2)))
         return accuracy
 
-# ------------------------------------------------------------
-# 5) FastAPI & WebSocket 서버
-# ------------------------------------------------------------
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
@@ -258,22 +255,19 @@ async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
     print("WebSocket connection established")
     
-    # 초기 운동 종류: "SQUAT" (프론트엔드에서 변경 가능)
     analyzer = ExercisePhaseAnalyzer(exercise_type="SQUAT")
     
     try:
         while True:
-            data = await websocket.receive_json()  # 클라이언트 메시지 수신
+            data = await websocket.receive_json()
             
-            # 운동 종류 변경 처리
             if 'exerciseType' in data:
                 new_type = data['exerciseType']
                 analyzer.exercise_type = new_type.upper()
-                analyzer.reset_counters()  # 운동 종류 변경 시 카운터 초기화
+                analyzer.reset_counters()  # 운동 종류 변경 시 모든 카운터와 정확도 초기화
                 print(f"Exercise type changed to: {analyzer.exercise_type}")
                 continue
 
-            # 클라이언트에서 전송된 영상 프레임 처리
             if 'frame' in data:
                 b64_frame = data['frame']
                 frame_data = base64.b64decode(b64_frame)
@@ -288,7 +282,6 @@ async def websocket_endpoint(websocket: WebSocket):
                 if result is not None:
                     await websocket.send_json(result)
 
-                # 시간 제한 체크 후 종료
                 if analyzer.is_time_over():
                     final_result = {
                         "final_message": "Time is up!",
@@ -299,10 +292,10 @@ async def websocket_endpoint(websocket: WebSocket):
                             analyzer.global_accuracy_sum / analyzer.global_accuracy_count
                         )
                     await websocket.send_json(final_result)
-                    analyzer.reset_counters()  # 제한 시간 종료 후 카운터 초기화
+                    analyzer.reset_counters()
                     break
 
-            await asyncio.sleep(0.01)  # 짧은 딜레이
+            await asyncio.sleep(0.01)
     except Exception as e:
         print(f"WebSocket error: {str(e)}")
     finally:
