@@ -28,6 +28,7 @@ public class Player {
     private int accuracy = 0;
     private int accSum = 0;
     private int accCount = 0;
+    private int requiredCount = 0;
     // 현재 운동 고유 id
     private ActionEntity action;
     private int calorie;
@@ -64,6 +65,7 @@ public class Player {
                 ", accuracy=" + accuracy +
                 ", accSum=" + accSum +
                 ", accCount=" + accCount +
+                ", requiredCount=" + requiredCount +
                 ", action=" + action +
                 ", calorie=" + calorie +
                 ", count=" + count +

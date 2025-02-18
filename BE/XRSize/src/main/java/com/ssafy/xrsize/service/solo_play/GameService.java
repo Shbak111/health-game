@@ -1,5 +1,6 @@
 package com.ssafy.xrsize.service.solo_play;
 
+import com.ssafy.xrsize.controller.GameController;
 import com.ssafy.xrsize.dto.solo_play.*;
 import com.ssafy.xrsize.entity.game.ActionEntity;
 import com.ssafy.xrsize.entity.game.StageLogEntity;
@@ -9,6 +10,8 @@ import com.ssafy.xrsize.repository.GameRepository;
 import com.ssafy.xrsize.service.user.UserService;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
@@ -28,6 +31,7 @@ public class GameService {
     private final SimpMessagingTemplate simpMessagingTemplate;
     private static final SecureRandom secureRandom = new SecureRandom();
 
+    private static final Logger logger = LoggerFactory.getLogger(GameService.class);
     // 지금 이 부분을 생성자 주입으로 바꿔야 할지 고민 중.
     private final GameRepository gameRepository;
 
@@ -35,11 +39,23 @@ public class GameService {
     private ConcurrentHashMap<String, String> nicknameToSession;
     private ConcurrentHashMap<String, RoomStatus> rooms;
 
+    // 난이도별 종료 턴 설정
+    private static final Map<Integer, Integer> TURN_LIMITS = Map.of(
+            1, 10,
+            2, 13,
+            3, 15
+    );
+
     @PostConstruct
     private void init() {
         this.players = gameRepository.getPlayers();
         this.nicknameToSession = gameRepository.getNicknameToSession();
         this.rooms = gameRepository.getRooms();
+    }
+
+    public void setRequiredCount(String roomId) {
+        Player player = players.get(roomId);
+        player.setRequiredCount(player.getAction().getNormalCount());
     }
 
     public ConcurrentHashMap<String, Player> getPlayers() {
@@ -339,7 +355,25 @@ public class GameService {
         // 액션 랜덤 생성
         int actionId = this.randomActionId(player.getType());
         ActionEntity actionEntity = actionService.selectAction(actionId);
+        RoomStatus roomStatus = findRoom(player.getRoomId());
+        int requiredCount;
+        // 난이도별 필요 운동 횟수 설정
+        switch(roomStatus.getDifficulty()) {
+            case 1: // EASY
+                requiredCount = actionEntity.getEasyCount();
+                break;
+            case 2: // NORMAL
+                requiredCount = actionEntity.getNormalCount();
+                break;
+            case 3: // HARD
+                requiredCount = actionEntity.getHardCount();
+                break;
+            default:
+                requiredCount = actionEntity.getNormalCount();
+        }
         player.setAction(actionEntity);
+        player.setRequiredCount(requiredCount);
+        logger.info("setRandomAction 실행됨 {} 의 운동: {}", player.getNickname(), player.getAction().getType());
     }
 
     // 데미지 계산
@@ -353,8 +387,7 @@ public class GameService {
             if (roomStatus.getDifficulty() == 4) {
                 for (Player player : roomStatus.getPlayers().values()) {
                     int acc = player.getAccuracy();
-                    ActionEntity action = player.getAction();
-                    int requiredCount = action.getNormalCount();
+                    int requiredCount = player.getRequiredCount();
 
                     List<Monster> monster = roomStatus.getMonster();
                     Monster currentMonster = monster.get(0);
@@ -389,23 +422,7 @@ public class GameService {
             } else {
                 for (Player player : roomStatus.getPlayers().values()) {
                     int acc = player.getAccuracy();
-                    ActionEntity action = player.getAction();
-                    int requiredCount;
-                    
-                    // 난이도별 필요 운동 횟수 설정
-                    switch(roomStatus.getDifficulty()) {
-                        case 1: // EASY
-                            requiredCount = action.getEasyCount();
-                            break;
-                        case 2: // NORMAL
-                            requiredCount = action.getNormalCount();
-                            break;
-                        case 3: // HARD
-                            requiredCount = action.getHardCount();
-                            break;
-                        default:
-                            requiredCount = action.getNormalCount();
-                    }
+                    int requiredCount = player.getRequiredCount();
 
                     List<Monster> monster = roomStatus.getMonster();
                     Monster currentMonster = monster.get(face);
@@ -468,7 +485,7 @@ public class GameService {
                     loser = player;
                 }
             }
-
+ 
             // 승자/패자 처리
             if (winner != null && loser != null) {
                 winner.setSuccess("TRUE");
@@ -509,7 +526,7 @@ public class GameService {
 
         // 한계 턴 수인 10턴을 넘어가면 게임 종료
         // 챌린지에서는 턴 수 제한이 필요없어서 제외(민우)
-        if (room.getDifficulty() != 4 && room.getTurn() > 6) {
+        if (room.getDifficulty() != 4 && room.getTurn() > TURN_LIMITS.getOrDefault(room.getDifficulty(), 6)) {
             if ("MULTI".equals(room.getType())) {
                 Player winner = null;
                 int maxHp = -1;
@@ -527,11 +544,7 @@ public class GameService {
 
                 // 승자가 결정되면 나머지 플레이어는 패배 처리
                 for (Player player : room.getPlayers().values()) {
-                    if (player == winner) {
-                        player.setWinLose("WIN");
-                    } else {
-                        player.setWinLose("LOSE");
-                    }
+                    player.setWinLose(player == winner ? "WIN" : "LOSE");
                 }
             } else {
                 for (Player player : room.getPlayers().values()) {
