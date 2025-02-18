@@ -115,6 +115,13 @@ const SingleGamePlay = () => {
     setShowPauseModal(false);
   };
 
+  useEffect(() => {
+    console.log('현재 API_URL:', API_URL);
+    // 예시 경로 생성해서 확인
+    const samplePath = '/images/characters/char1_start.png';
+    console.log('생성되는 전체 URL 예시:', `${API_URL}${samplePath}`);
+  }, []);
+  
   // ✅ 체력 변경 시 체력 바 업데이트
   useEffect(() => {
     if (playerHP !== null && maxPlayerHP !== null) {
@@ -629,8 +636,11 @@ const SingleGamePlay = () => {
             <div className="single-exercise-example">
               <img
                 src={exerciseGif}
-                alt="스쿼트 예시"
+                alt={`${exerciseGuide.title} 예시`}
                 className="single-exercise-example-img"
+                onError={(e) => {
+                  console.error('운동 GIF 로드 실패:', e.target.src);
+                }}
               />
               <p>예시 운동</p>
             </div>
@@ -675,6 +685,9 @@ const SingleGamePlay = () => {
             (defenseSuccess === "user-defense-fail" ? "user-hit" : "") ||
             (userDead ? "user-dead" : "")
           }`}
+          onError={(e) => {
+            console.error('플레이어 이미지 로드 실패:', e.target.src);
+          }}
         />
         {attackAnimation && (
           <img src={playerAttack} alt="attack-img" className="user-attack-img" />
@@ -719,6 +732,9 @@ const SingleGamePlay = () => {
             (attackSuccess === "user-attack-success" ? "enemy-hit" : "") ||
             (monsterDead ? "monster-dead" : "")
           }`}
+          onError={(e) => {
+            console.error('몬스터 이미지 로드 실패:', e.target.src);
+          }}
         />
       </div>
 
