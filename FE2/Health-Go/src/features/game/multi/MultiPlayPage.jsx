@@ -242,10 +242,11 @@ const MultiPlayPage = () => {
           </div>
           <div className="multiplay-character-info">
             <div className="multiplay-grade-info">
-              <span className="multiplay-grade">G3</span>
+            <img src={`http://localhost:8080${user.tier}`} alt="tier" className="multipage-tier-img"/>
               <span className="multiplay-nickname">{user?.nickname}</span>
             </div>
             <div className="multiplay-stats">
+              <p>현재 포인트: {user?.multiPoint}point</p>
               <p>전적: {user?.multiWin}승 {user?.multiLose}패</p>
               <p>평균 정확도: {user?.avgAccuracy}%</p>
             </div>
