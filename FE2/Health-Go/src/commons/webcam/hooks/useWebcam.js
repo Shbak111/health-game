@@ -38,12 +38,8 @@ export const useWebcam = (exerciseType) => {
         ws.onmessage = (event) => {
           try {
             const data = JSON.parse(event.data);
-            if (data.rep_count !== undefined) {
-              setRepCount(data.rep_count);
-            }
-            if (data.overall_accuracy !== undefined) {
-              setAccuracy(data.overall_accuracy);
-            }
+            setRepCount((prev) => data.rep_count || prev);
+            setAccuracy((prev) => data.overall_accuracy || prev);
             if (data.image) {
               setExerciseFrame(`data:image/jpeg;base64,${data.image}`);
             }
@@ -52,15 +48,18 @@ export const useWebcam = (exerciseType) => {
           }
         };
 
+        // ✅ 프레임 전송 함수 내부에서 videoRef, canvasRef 체크 추가
         const sendFrame = () => {
-          if (ws?.readyState === WebSocket.OPEN && videoRef.current && canvasRef.current) {
+          if (
+            ws?.readyState === WebSocket.OPEN &&
+            videoRef.current &&
+            canvasRef.current
+          ) {
             const ctx = canvasRef.current.getContext('2d');
-            if (!ctx) return;
+            if (!ctx) return; // ✅ getContext("2d")가 실패하면 실행 안 함
 
-            // 캔버스 크기 설정
             canvasRef.current.width = videoRef.current.videoWidth;
             canvasRef.current.height = videoRef.current.videoHeight;
-            
             ctx.drawImage(
               videoRef.current,
               0,
@@ -68,18 +67,13 @@ export const useWebcam = (exerciseType) => {
               canvasRef.current.width,
               canvasRef.current.height
             );
-
-            // 이미지 품질만 약간 낮춤 (0.8)
-            const dataUrl = canvasRef.current.toDataURL('image/jpeg', 0.8);
+            const dataUrl = canvasRef.current.toDataURL('image/jpeg');
             const base64Image = dataUrl.split(',')[1];
-            
             ws.send(JSON.stringify({ frame: base64Image }));
           }
         };
 
-        // 프레임 전송 간격을 약간만 늘림 (60fps → 30fps)
-        frameIntervalRef.current = setInterval(sendFrame, 33);
-
+        frameIntervalRef.current = setInterval(sendFrame, 66);
       } catch (error) {
         console.error('Error setting up webcam:', error);
       }
@@ -95,7 +89,7 @@ export const useWebcam = (exerciseType) => {
         wsRef.current.close();
       }
       if (videoRef.current?.srcObject) {
-        videoRef.current.srcObject.getTracks().forEach(track => track.stop());
+        videoRef.current.srcObject.getTracks().forEach((track) => track.stop());
       }
     };
   }, [exerciseType]);
