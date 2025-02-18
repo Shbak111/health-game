@@ -28,13 +28,13 @@ const MainPage = () => {
   const [isVolumeModalOpen, setIsVolumeModalOpen] = useState(false);
 
 
-  // useEffect(() => {
-  //   const loginId = localStorage.getItem("loginId");
-  //   if (loginId) {
-  //     console.log("🔥 Redux 상태 복원: 회원 정보 조회 실행");
-  //     dispatch(getInfoUser(loginId)); // ✅ Redux 상태 복원
-  //   }
-  // }, [dispatch]);
+  useEffect(() => {
+    const loginId = localStorage.getItem("loginId");
+    if (loginId) {
+      console.log("🔥 Redux 상태 복원: 회원 정보 조회 실행");
+      dispatch(getInfoUser(loginId)); // ✅ Redux 상태 복원
+    }
+  }, [dispatch]);
 
   // 싱글 플레이 로비로 이동
   const handleSingle = () => {

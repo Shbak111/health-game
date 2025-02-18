@@ -97,6 +97,8 @@ const MultiInGamePlay = () => {
   const [success, setSuccess] = useState(false);
   const [fail, setFail] = useState(false);
 
+  const [tier, setTier] = useState(null);
+
   // 운동 종류에 따른 state 세팅
   const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[firstExercise]);
   const [repCount, setRepCount] = useState(0);  // 운동 개수 count
@@ -290,6 +292,8 @@ const MultiInGamePlay = () => {
           // ✅ 조건문 없이 그대로 반영
           setTimeSpend(data.status.spendTime);
           setTurn(data.status.turn);
+
+          setTier(data.status.players[enemyNickname].tier);
 
           setExerciseCount(data.status.players?.[mynickname]?.count || 0);
           setMaxCount(data.status.players?.[mynickname]?.action?.easyCount || 10);
@@ -672,7 +676,10 @@ const MultiInGamePlay = () => {
             (enemyDead ? "monster-dead" : "")
           }`}
         />
-        <p className="enemynickname-bottom">{enemyNickname}</p>
+        <div>
+          <img src={`http://localhost:8080${tier}`} alt="tier" className="multigame-tier-img"/>
+          <p className="enemynickname-bottom">{enemyNickname}</p>
+        </div>
       </div>
 
       {/* 웹캠 & 운동 상태 */}
