@@ -1,6 +1,3 @@
-# 웹캠 통한 운동 개수 카운트 체크 할 코드
-# 명령어 : cd/ml/src 후 uvicorn ref_0213_1_countRepsWithSocket:app --host 0.0.0.0 --port 8000 --reload
-# 동시에 프론트 : cd fe/exercise-analysis 이동 후 npm i, npm run dev
 import os
 import cv2
 import mediapipe as mp
@@ -14,8 +11,13 @@ from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 import asyncio
 import requests
-import os
-import base64
+
+# -----------------------------------------
+# 글로벌 상수 설정
+# -----------------------------------------
+TARGET_WIDTH = 320      # 목표 이미지 너비
+TARGET_HEIGHT = 240     # 목표 이미지 높이
+JPEG_QUALITY = 25       # JPEG 품질 (낮을수록 파일 크기 작음)
 
 # ------------------------------------------------------------
 # 1) MediaPipe Pose 랜드마크 키포인트 인덱스 매핑
@@ -33,7 +35,6 @@ KEYPOINT_DICT = {
 
 # ------------------------------------------------------------
 # 2) 10가지 운동 * 5단계 별 목표각도(진리값) 정의 (예시)
-#    - 실제로는 논문/자료 기반으로 수정 권장
 # ------------------------------------------------------------
 EXERCISE_ANGLE_REF = {
     "BURPEE": {
@@ -78,7 +79,6 @@ EXERCISE_ANGLE_REF = {
         4: {"hip_angle": 140, "knee_angle": 140, "ankle_angle": 90},
         5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90}
     },
-    # 플랭크: 5단계를 동일하게 처리 (정확도만 송출)
     "PLANK": {
         1: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90},
         2: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90},
@@ -129,12 +129,11 @@ class ExercisePhaseAnalyzer:
             min_tracking_confidence=0.5
         )
         cv2.setNumThreads(4)
-
         self.exercise_type = exercise_type.upper()
-        self.reset_counters()  # 초기화 메서드 호출
+        self.reset_counters()
 
     def reset_counters(self):
-        """모든 카운터와 정확도 관련 변수를 초기화하는 메서드"""
+        """모든 카운터와 정확도 관련 변수를 초기화"""
         self.current_stage = 1
         self.rep_count = 0
         self.global_accuracy_sum = 0.0
@@ -143,7 +142,7 @@ class ExercisePhaseAnalyzer:
         self.start_time = None
 
     def start_timer(self):
-        self.start_time = time.time()  # 타이머 시작
+        self.start_time = time.time()
 
     def is_time_over(self):
         if self.start_time is None:
@@ -199,15 +198,9 @@ class ExercisePhaseAnalyzer:
                 self.current_stage = 1
                 self.current_rep_stage_accuracies = []
 
-        mp_drawing = mp.solutions.drawing_utils
-        annotated_frame = frame.copy()
-        mp_drawing.draw_landmarks(
-            annotated_frame,
-            results.pose_landmarks,
-            mp.solutions.pose.POSE_CONNECTIONS
-        )
-        resized_frame = cv2.resize(annotated_frame, (640, 480))
-        _, buffer = cv2.imencode('.jpg', resized_frame, [cv2.IMWRITE_JPEG_QUALITY, 50])
+        # 웹캠 원본 프레임을 지정된 크기로 리사이즈 후 JPEG 인코딩 (스켈레톤 그리지 않음)
+        resized_frame = cv2.resize(frame, (TARGET_WIDTH, TARGET_HEIGHT))
+        _, buffer = cv2.imencode('.jpg', resized_frame, [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY])
         base64_image = base64.b64encode(buffer).decode('utf-8')
 
         overall_accuracy = None
@@ -218,7 +211,7 @@ class ExercisePhaseAnalyzer:
             "timestamp": datetime.now().isoformat(),
             "stage": self.current_stage,
             "rep_count": self.rep_count,
-            "current_stage_accuracy": current_stage_accuracy,
+            "current_stage_accuracy": int(current_stage_accuracy),
             "overall_accuracy": overall_accuracy,
             "image": base64_image
         }
@@ -259,14 +252,9 @@ async def websocket_endpoint(websocket: WebSocket):
     print("WebSocket connection established")
     
     analyzer = ExercisePhaseAnalyzer(exercise_type="SQUAT")
-    frame_skip_counter = 0  # 프레임 스킵을 위한 카운터
-    FRAME_SKIP_RATE = 2     # 처리할 프레임 간격 (높을수록 더 많은 프레임을 건너뜀)
-    
-    # 이미지 압축 설정
-    JPEG_QUALITY = 30       # JPEG 품질 (낮을수록 더 작은 파일 크기)
-    TARGET_WIDTH = 480      # 목표 이미지 너비
-    TARGET_HEIGHT = 360     # 목표 이미지 높이
-    
+    frame_skip_counter = 0   # 프레임 스킵 카운터
+    FRAME_SKIP_RATE = 3      # 3프레임 중 1프레임 처리
+
     try:
         while True:
             try:
@@ -285,39 +273,21 @@ async def websocket_endpoint(websocket: WebSocket):
             # 프레임 처리
             if 'frame' in data:
                 frame_skip_counter += 1
-                if frame_skip_counter % FRAME_SKIP_RATE != 0:  # 일부 프레임 스킵
+                if frame_skip_counter % FRAME_SKIP_RATE != 0:
                     continue
                     
                 try:
-                    # 프레임 디코딩 최적화
+                    # 프레임 디코딩
                     frame_data = base64.b64decode(data['frame'])
                     np_arr = np.frombuffer(frame_data, np.uint8)
                     frame = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
-                    
                     if frame is None:
                         continue
                         
-                    # 프레임 크기 조정
-                    frame = cv2.resize(frame, (TARGET_WIDTH, TARGET_HEIGHT))
-                    
                     result = analyzer.analyze_frame(frame)
                     if result is None:
                         continue
                         
-                    # 이미지 인코딩 최적화
-                    _, buffer = cv2.imencode(
-                        '.jpg', 
-                        result['image'] if isinstance(result['image'], np.ndarray) else frame,
-                        [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY]
-                    )
-                    result['image'] = base64.b64encode(buffer).decode('utf-8')
-                    
-                    # 불필요한 정밀도 제거
-                    if 'current_stage_accuracy' in result:
-                        result['current_stage_accuracy'] = int(result['current_stage_accuracy'])
-                    if 'overall_accuracy' in result and result['overall_accuracy'] is not None:
-                        result['overall_accuracy'] = int(result['overall_accuracy'])
-                    
                     await websocket.send_json(result)
                     
                 except Exception as e:

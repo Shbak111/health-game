@@ -1,28 +1,28 @@
-import './MultiPlayPage.css';
-import BackButton from '../../../commons/button/BackButton';
-import { useState, useEffect } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
-import { getInfoUser } from '../../auth/authSlice';
-import axios from 'axios';
-import { api } from '../../../commons/api/api.js';
+import "./MultiPlayPage.css";
+import BackButton from "../../../commons/button/BackButton";
+import { useState, useEffect } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { getInfoUser } from "../../auth/authSlice";
+import axios from "axios";
+import { api } from "../../../commons/api/api.js";
 
-import { getStompClient } from '../../../middleware/websocketMiddleware';
+import { getStompClient } from "../../../middleware/websocketMiddleware";
 
-import change from '../../../assets/images/change.png';
-import man1 from '../../../assets/images/character/man1.png';
-import man2 from '../../../assets/images/character/man2.png';
-import man3 from '../../../assets/images/character/man3.png';
-import woman1 from '../../../assets/images/character/woman1.png';
-import woman2 from '../../../assets/images/character/woman2.png';
-import woman3 from '../../../assets/images/character/woman3.png';
-import roomButton1 from '../../../assets/images/multi-room/room-button1.png';
-import roomButton2 from '../../../assets/images/multi-room/room-button2.png';
-import roomButton3 from '../../../assets/images/multi-room/room-button3.png';
-import challengeButton from '../../../assets/images/multi-room/challenge_icon.png'
-import leftCursor from '../../../assets/images/multi-room/left-cursor.png';
-import rightCursor from '../../../assets/images/multi-room/right-cursor.png';
-import buttonClickSound from '../../../assets/audio/buttons/button-click.wav';
+import change from "../../../assets/images/change.png";
+import man1 from "../../../assets/images/character/man1.png";
+import man2 from "../../../assets/images/character/man2.png";
+import man3 from "../../../assets/images/character/man3.png";
+import woman1 from "../../../assets/images/character/woman1.png";
+import woman2 from "../../../assets/images/character/woman2.png";
+import woman3 from "../../../assets/images/character/woman3.png";
+import roomButton1 from "../../../assets/images/multi-room/room-button1.png";
+import roomButton2 from "../../../assets/images/multi-room/room-button2.png";
+import roomButton3 from "../../../assets/images/multi-room/room-button3.png";
+import challengeButton from "../../../assets/images/multi-room/challenge_icon.png";
+import leftCursor from "../../../assets/images/multi-room/left-cursor.png";
+import rightCursor from "../../../assets/images/multi-room/right-cursor.png";
+import buttonClickSound from "../../../assets/audio/buttons/button-click.wav";
 
 const MultiPlayPage = () => {
   const [rooms, setRooms] = useState([]);
@@ -30,7 +30,8 @@ const MultiPlayPage = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showMatchingModal, setShowMatchingModal] = useState(false);
   const [showNullModal, setShowNullModal] = useState(false);
-  const [roomTitle, setRoomTitle] = useState('');
+  const [roomTitle, setRoomTitle] = useState("");
+  const [characterImage, setCharacterImage] = useState(null);
   const roomsPerPage = 5;
 
   const navigate = useNavigate();
@@ -47,7 +48,10 @@ const MultiPlayPage = () => {
     5: woman2,
     6: woman3,
   };
-  const characterImage = characterImages[user.characterImg] || man1; // 기본값 설정
+
+  useEffect(() => {
+    setCharacterImage(characterImages[user?.characterImg]);
+  }, [user?.characterImg]);
 
   // WebSocket 설정
   const stompClient = getStompClient();
@@ -56,13 +60,13 @@ const MultiPlayPage = () => {
   useEffect(() => {
     if (!user?.nickname || !stompClient) return;
 
-    console.log('WebSocket 연결 설정:', user.nickname);
+    console.log("WebSocket 연결 설정:", user.nickname);
 
-    const listSubscription = stompClient.subscribe('/topic/list', (message) => {
+    const listSubscription = stompClient.subscribe("/topic/list", (message) => {
       const data = JSON.parse(message.body);
-      console.log('Received room list:', data);
+      console.log("Received room list:", data);
       if (Array.isArray(data.list)) {
-        setRooms(data.list.filter((room) => room.status === 'WAIT'));
+        setRooms(data.list.filter((room) => room.status === "WAIT"));
       }
     });
 
@@ -70,19 +74,19 @@ const MultiPlayPage = () => {
       `/topic/${user.nickname}/matching`,
       (message) => {
         const data = JSON.parse(message.body);
-        console.log('Matching Received room id:', data);
+        console.log("Matching Received room id:", data);
         if (data.roomid) {
           joinRoom(data.roomid);
         } else {
           setShowNullModal(true);
-          console.log('방 없음 모달 실행');
+          console.log("방 없음 모달 실행");
         }
       }
     );
 
     stompClient.publish({
-      destination: '/game/list',
-      body: JSON.stringify({ type: 'MULTI' }),
+      destination: "/game/list",
+      body: JSON.stringify({ type: "MULTI" }),
     });
 
     return () => {
@@ -100,133 +104,135 @@ const MultiPlayPage = () => {
 
   // 방 생성
   const createRoom = async () => {
-    if (!stompClient) return console.log('WebSocket not connected');
+    if (!stompClient) return console.log("WebSocket not connected");
 
     try {
-      const { data } = await api.get('/room/generate');
+      const { data } = await api.get("/room/generate");
       const roomId = data.roomId;
 
       stompClient.publish({
-        destination: '/game/solo/generate',
+        destination: "/game/solo/generate",
         body: JSON.stringify({
           roomid: roomId,
           nickname: user.nickname,
           userid: user.userId,
           difficulty: 2,
-          type: 'MULTI',
-          title: roomTitle || '제목 없음',
+          type: "MULTI",
+          title: roomTitle || "제목 없음",
         }),
       });
 
       setShowCreateModal(false);
 
-      navigate('/multi-wait', {
+      navigate("/multi-wait", {
         state: {
           roomId: roomId,
           flag: true,
         },
       });
     } catch (error) {
-      console.error('Error creating room:', error);
+      console.error("Error creating room:", error);
     }
   };
 
   // 방 참가
   const joinRoom = async (roomId) => {
-    if (!stompClient) return console.log('WebSocket not connected');
+    if (!stompClient) return console.log("WebSocket not connected");
 
     try {
       stompClient.publish({
-        destination: '/game/join',
+        destination: "/game/join",
         body: JSON.stringify({
           roomid: roomId,
           nickname: user.nickname,
           userid: user.userId,
-          type: 'MULTI',
+          type: "MULTI",
         }),
       });
 
-      navigate('/multi-wait', {
+      navigate("/multi-wait", {
         state: {
           roomId: roomId,
           flag: false,
         },
       });
     } catch (error) {
-      console.error('Error joining room:', error);
+      console.error("Error joining room:", error);
     }
   };
 
   useEffect(() => {
+    if (!stompClient || !isConnected) return;
+    console.log("isconnected: ", isConnected);
     stompClient.publish({
-      destination: '/game/solo/remove',
+      destination: "/game/solo/remove",
       body: JSON.stringify({
-        nickname: user.nickname,
+        nickname: user?.nickname,
       }),
     });
-  }, []);
+  }, [isConnected]);
 
   const onQuickMatching = () => {
     stompClient.publish({
-      destination: '/game/solo/quick-match',
+      destination: "/game/solo/quick-match",
     });
   };
 
   const onMoveStageMode = () => {
-    navigate('/stage-mode');
+    navigate("/stage-mode");
   };
 
   const onPlayChallenge = async () => {
     if (!isConnected || !stompClient) {
-      console.error('❌ WebSocket 연결이 되어있지 않습니다.');
+      console.error("❌ WebSocket 연결이 되어있지 않습니다.");
       return;
     }
 
     if (!user.nickname) {
       console.error(
-        '❌ 닉네임을 가져올 수 없습니다. 로그인 상태를 확인하세요.'
+        "❌ 닉네임을 가져올 수 없습니다. 로그인 상태를 확인하세요."
       );
       return;
     }
 
-    if (!stompClient) return console.log('WebSocket not connected');
+    if (!stompClient) return console.log("WebSocket not connected");
 
     try {
-      const { data } = await api.get('/room/generate');
+      const { data } = await api.get("/room/generate");
       const roomId = data.roomId;
 
       if (roomId && isConnected) {
         stompClient.publish({
-          destination: '/game/solo/generate',
+          destination: "/game/solo/generate",
           body: JSON.stringify({
             roomid: roomId,
             nickname: user.nickname,
             difficulty: 4,
-            type: 'STAGE',
+            type: "STAGE",
           }),
         });
         console.log(`Published to /game/solo/join with roomId: ${roomId}`);
 
-        navigate('/challenge-mode', {
+        navigate("/challenge-mode", {
           state: {
             roomId,
             nickname: user.nickname,
-            type: 'STAGE',
+            type: "STAGE",
             difficulty: 4,
           },
         });
       } else {
-        console.error('❌ WebSocket 연결이 되어있지 않습니다.');
+        console.error("❌ WebSocket 연결이 되어있지 않습니다.");
       }
     } catch (error) {
-      console.error('Error creating room:', error);
+      console.error("Error creating room:", error);
     }
   };
 
   // 페이지 변경 처리
   const handlePageChange = (direction) => {
     setCurrentPage((prev) =>
-      direction === 'prev'
+      direction === "prev"
         ? Math.max(1, prev - 1)
         : Math.min(prev + 1, Math.ceil(rooms.length / roomsPerPage))
     );
@@ -256,12 +262,18 @@ const MultiPlayPage = () => {
           </div>
           <div className="multiplay-character-info">
             <div className="multiplay-grade-info">
-            <img src={`http://localhost:8080${user.tier}`} alt="tier" className="multipage-tier-img"/>
+              <img
+                src={`http://localhost:8080${user?.tier}`}
+                alt="tier"
+                className="multipage-tier-img"
+              />
               <span className="multiplay-nickname">{user?.nickname}</span>
             </div>
             <div className="multiplay-stats">
               <p>현재 포인트: {user?.multiPoint}point</p>
-              <p>전적: {user?.multiWin}승 {user?.multiLose}패</p>
+              <p>
+                전적: {user?.multiWin}승 {user?.multiLose}패
+              </p>
               <p>평균 정확도: {user?.avgAccuracy}%</p>
             </div>
           </div>
@@ -306,7 +318,7 @@ const MultiPlayPage = () => {
                   className="multiplay-room-list-item clickable"
                   onClick={() => {
                     if (
-                      room.status === 'WAIT' &&
+                      room.status === "WAIT" &&
                       Object.keys(room.players || {}).length < 2
                     ) {
                       joinRoom(room.roomId);
@@ -316,7 +328,7 @@ const MultiPlayPage = () => {
                   <div className="room-number">
                     {(currentPage - 1) * roomsPerPage + index + 1}
                   </div>
-                  <div>{room.title || '제목 없음'}</div>
+                  <div>{room.title || "제목 없음"}</div>
 
                   <div className="multiplay-room-players">
                     <span className="multiplay-player-count">
@@ -326,18 +338,18 @@ const MultiPlayPage = () => {
                       {Object.keys(room.players || {}).map((nickname) => (
                         <div key={nickname} className="player-info">
                           {nickname}
-                          {room.players[nickname].grant === 'MANAGER' &&
-                            ' (방장)'}
+                          {room.players[nickname].grant === "MANAGER" &&
+                            " (방장)"}
                         </div>
                       ))}
                     </div>
                   </div>
                   <div>
-                    {room.status !== 'WAIT'
-                      ? '게임중'
+                    {room.status !== "WAIT"
+                      ? "게임중"
                       : Object.keys(room.players || {}).length >= 2
-                      ? '가득참'
-                      : '대기중'}
+                      ? "가득참"
+                      : "대기중"}
                   </div>
                 </div>
               ))}
@@ -348,10 +360,10 @@ const MultiPlayPage = () => {
                 src={leftCursor}
                 alt="previous"
                 className="multiplay-cursor-button"
-                onClick={() => handlePageChange('prev')}
+                onClick={() => handlePageChange("prev")}
                 style={{
                   opacity: currentPage === 1 ? 0.5 : 1,
-                  cursor: 'pointer',
+                  cursor: "pointer",
                 }}
               />
               <span className="multiplay-page-info">
@@ -361,13 +373,13 @@ const MultiPlayPage = () => {
                 src={rightCursor}
                 alt="next"
                 className="multiplay-cursor-button"
-                onClick={() => handlePageChange('next')}
+                onClick={() => handlePageChange("next")}
                 style={{
                   opacity:
                     currentPage >= Math.ceil(rooms.length / roomsPerPage)
                       ? 0.5
                       : 1,
-                  cursor: 'pointer',
+                  cursor: "pointer",
                 }}
               />
             </div>
@@ -394,7 +406,7 @@ const MultiPlayPage = () => {
                 className="multiplay-modal-button"
                 onClick={() => {
                   setShowCreateModal(false);
-                  setRoomTitle('');
+                  setRoomTitle("");
                 }}
               >
                 취소
@@ -427,7 +439,7 @@ const MultiPlayPage = () => {
                 className="multiplay-modal-button"
                 onClick={() => {
                   setShowNullModal(false);
-                  setRoomTitle('');
+                  setRoomTitle("");
                 }}
               >
                 취소

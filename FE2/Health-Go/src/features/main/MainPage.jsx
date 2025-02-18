@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux'; // Redux 사용
 import { logoutUser } from '../auth/authSlice'; // 로그아웃 액션 가져오기
-import { setVolume } from '../main/volumeSlice'; // ✅ 볼륨 설정 액션 가져오기
+import { setVolume, playBGM, pauseBGM } from '../main/volumeSlice'; // ✅ 볼륨 설정 액션 가져오기
 // import axios from "axios";
 import './MainPage.css';
 import cameraIcon from '../../assets/images/cameraicon.png';
@@ -26,6 +26,7 @@ const MainPage = () => {
   const dispatch = useDispatch(); // Redux 디스패치 선언
   const auth = useSelector((state) => state.auth); // ✅ 로그인 상태 확인
   const volume = useSelector((state) => state.volume.volume); // Redux에서 볼륨 가져오기
+  const isPlaying = useSelector((state) => state.volume.isPlaying);
 
   const [isVolumeModalOpen, setIsVolumeModalOpen] = useState(false);
 
@@ -43,16 +44,19 @@ const MainPage = () => {
 
   // 컴포넌트가 마운트될 때 BGM 재생 시작
   useEffect(() => {
-    bgmSound.loop = true; // 반복 재생 설정
-    bgmSound.volume = 0.5; // 볼륨 설정 (0.0 ~ 1.0)
-    bgmSound.play();
+    const timer = setTimeout(() => {
+      dispatch(playBGM());
+    }, 1000);  // 1초 후에 재생
 
-    // 컴포넌트가 언마운트될 때 BGM 정지
     return () => {
-      bgmSound.pause();
-      bgmSound.currentTime = 0;
+      clearTimeout(timer);
+      const currentPath = window.location.pathname;
+      // single, multi 페이지에서만 BGM 유지, 그 외에는 정지
+      if (!currentPath.includes('/single') && !currentPath.includes('/multi')) {
+        dispatch(pauseBGM());
+      }
     };
-  }, [bgmSound]);
+  }, [dispatch]);  // isPlaying 의존성 제거
 
   useEffect(() => {
     const loginId = localStorage.getItem("loginId");
