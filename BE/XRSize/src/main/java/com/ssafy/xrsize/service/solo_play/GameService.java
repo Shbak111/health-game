@@ -376,6 +376,8 @@ public class GameService {
         player.setAction(actionEntity);
         player.setRequiredCount(requiredCount);
         logger.info("setRandomAction 실행됨 {} 의 운동: {}", player.getNickname(), player.getAction().getType());
+        player.setCount(0);
+        player.setAccCount(0);
     }
 
     // 데미지 계산
