@@ -207,7 +207,7 @@ public class WebSocketController {
     @MessageMapping("/game/solo/start_game")
     public void startGame(Map<String, Object> request) {
         String roomId = (String) request.get("roomid");
-
+        System.out.println("게임 시작 요청 받음!!! : " + roomId);
         gameService.changePlayerAndRoomToIngame(roomId);
         // 게임 스케쥴링 시작
         gameScheduler.startGameScheduler(roomId);
