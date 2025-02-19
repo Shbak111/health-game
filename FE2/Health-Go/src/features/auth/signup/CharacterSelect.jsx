@@ -67,7 +67,7 @@ const CharacterSelect = () => {
       />
       <div className="character-card">
         <div className="character-header">
-          <img src="logo" alt="Logo" className="character-logo" />
+          <img src={logo} alt="Logo" className="character-logo" />
           <h1 className="character-title">헬스장을 <br /> 빼앗겼어요 <br /> 갑니다 헬스장</h1>
         </div>
         <div className="character-image-container">

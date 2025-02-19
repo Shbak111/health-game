@@ -24,6 +24,9 @@ import leftCursor from "../../../assets/images/multi-room/left-cursor.png";
 import rightCursor from "../../../assets/images/multi-room/right-cursor.png";
 import buttonClickSound from "../../../assets/audio/buttons/button-click.wav";
 
+//배포 환경에서 이미지 출력을 위한 환경변수
+const API_URL = import.meta.env.VITE_API_URL;
+
 const MultiPlayPage = () => {
   const [rooms, setRooms] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -262,7 +265,7 @@ const MultiPlayPage = () => {
             <hr />
             <p className="rank-text">랭크</p>
             <img
-                src={`http://localhost:8080${user?.tier}`}
+                src={`${API_URL}/images${user?.tier}`}
                 alt="tier"
                 className="multipage-tier-img"
               />

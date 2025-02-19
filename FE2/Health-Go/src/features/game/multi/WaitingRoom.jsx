@@ -201,7 +201,7 @@ const WaitingRoom = () => {
                 />
                 <div className="multiplay-player-info">
                   <div className="nickname-tier">
-                    <img src={`http://localhost:8080${player.tier}`} alt="tier" className="waiting-tier" />
+                    <img src={`${API_URL}/images${player.tier}`} alt="tier" className="waiting-tier" />
                     <p className="multiplay-nickname">{player.nickname}</p>
                   </div>
                   <p className="multiplay-stats">전적: {player.count}승</p>
@@ -238,7 +238,7 @@ const WaitingRoom = () => {
                 />
                 <div className="multiplay-player-info">
                   <div>
-                    <img src={`http://localhost:8080${player.tier}`} alt="tier" className="waiting-tier" />
+                    <img src={`${API_URL}/images${player.tier}`} alt="tier" className="waiting-tier" />
                     <p className="multiplay-nickname">{player.nickname}</p>
                   </div>
                   <p className="multiplay-stats">전적: {player.count}승</p>
