@@ -130,17 +130,27 @@ class ExercisePhaseAnalyzer:
         )
         cv2.setNumThreads(4)
         self.exercise_type = exercise_type.upper()
+        self.is_resetting = False
         self.reset_counters()
 
     def reset_counters(self):
         """모든 카운터와 정확도 관련 변수를 초기화"""
+        self.is_resetting = True # 초기화 시작
         self.current_stage = 1
         self.rep_count = 0
         self.global_accuracy_sum = 0.0
         self.global_accuracy_count = 0
         self.current_rep_stage_accuracies = []
         self.start_time = None
-
+        self.is_resetting = False  # 초기화 완료
+        return {
+            "type": "reset_complete",
+            "exercise_type": self.exercise_type,
+            "stage": self.current_stage,
+            "rep_count": self.rep_count,
+            "overall_accuracy": 0
+        }
+    
     def start_timer(self):
         self.start_time = time.time()
 
@@ -167,6 +177,8 @@ class ExercisePhaseAnalyzer:
         return np.degrees(angle)
     
     def analyze_frame(self, frame):
+        if self.is_resetting:
+            return None # 초기화 중일 때는 분석 결과를 보내지 않음
         if self.start_time is None:
             self.start_timer()
 
@@ -266,8 +278,8 @@ async def websocket_endpoint(websocket: WebSocket):
             if 'exerciseType' in data:
                 new_type = data['exerciseType']
                 analyzer.exercise_type = new_type.upper()
-                analyzer.reset_counters()
-                print(f"Exercise type changed to: {analyzer.exercise_type}")
+                reset_result = analyzer.reset_counters()  # 초기화 결과 받기
+                await websocket.send_json(reset_result)  # 초기화 완료 메시지 전송
                 continue
 
             # 프레임 처리

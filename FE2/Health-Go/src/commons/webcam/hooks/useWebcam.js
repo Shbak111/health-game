@@ -5,6 +5,7 @@ export const useWebcam = (exerciseType) => {
   const [exerciseFrame, setExerciseFrame] = useState(null);
   const [accuracy, setAccuracy] = useState(0);
   const [repCount, setRepCount] = useState(0);
+  const [isResetting, setIsResetting] = useState(false);
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const wsRef = useRef(null);
@@ -31,6 +32,8 @@ export const useWebcam = (exerciseType) => {
         ws.onopen = () => {
           console.log('Exercise WebSocket Connected');
           if (exerciseType) {
+            setIsResetting(true);
+            setRepCount(0);
             ws.send(JSON.stringify({ exerciseType }));
           }
         };
@@ -38,17 +41,23 @@ export const useWebcam = (exerciseType) => {
         ws.onmessage = (event) => {
           try {
             const data = JSON.parse(event.data);
-            setRepCount((prev) => data.rep_count || prev);
-            setAccuracy((prev) => data.overall_accuracy || prev);
-            if (data.image) {
-              setExerciseFrame(`data:image/jpeg;base64,${data.image}`);
+            if (data.type === "reset_complete") {
+              setIsResetting(false);
+              return;
+            }
+
+            if (!isResetting) {
+              setRepCount((prev) => data.rep_count || prev);
+              setAccuracy((prev) => data.overall_accuracy || prev);
+              if (data.image) {
+                setExerciseFrame(`data:image/jpeg;base64,${data.image}`);
+              }
             }
           } catch (error) {
             console.error('Error parsing exercise data:', error);
           }
         };
 
-        // ✅ 프레임 전송 함수 내부에서 videoRef, canvasRef 체크 추가
         const sendFrame = () => {
           if (
             ws?.readyState === WebSocket.OPEN &&
@@ -56,7 +65,7 @@ export const useWebcam = (exerciseType) => {
             canvasRef.current
           ) {
             const ctx = canvasRef.current.getContext('2d');
-            if (!ctx) return; // ✅ getContext("2d")가 실패하면 실행 안 함
+            if (!ctx) return;
 
             canvasRef.current.width = videoRef.current.videoWidth;
             canvasRef.current.height = videoRef.current.videoHeight;
@@ -92,7 +101,7 @@ export const useWebcam = (exerciseType) => {
         videoRef.current.srcObject.getTracks().forEach((track) => track.stop());
       }
     };
-  }, [exerciseType]);
+  }, [exerciseType, isResetting]);
 
   return {
     exerciseFrame,
@@ -102,6 +111,7 @@ export const useWebcam = (exerciseType) => {
     videoRef,
     canvasRef,
     wsRef,
+    isResetting
   };
 };
 

@@ -40,7 +40,7 @@ const SingleGamePlay = () => {
   const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
 
   //모듈화 해둔 부분 추가!!!
-  const { exerciseFrame, accuracy, repCount, setRepCount, videoRef, canvasRef } = useWebcam(exerciseGuide.eng);
+  const { exerciseFrame, accuracy, repCount, setRepCount, videoRef, canvasRef,isResetting } = useWebcam(exerciseGuide.eng);
 
   const [turn, setTurn] = useState(1);
   const [maxTurn, setMaxTurn] = useState(10);
@@ -543,7 +543,7 @@ const SingleGamePlay = () => {
 
   // 정확도가 바뀔 때마다 서버에 정확도 전송
   useEffect(() => {
-    if (isGameStarted && stompClient && isConnected) {
+    if (isGameStarted && stompClient && isConnected && !isResetting) {
       console.log(`📡 정확도 업데이트: ${accuracy}%`);
       
       console.log("전송 정확도 :", accuracy)
@@ -563,7 +563,7 @@ const SingleGamePlay = () => {
         stopAccuracyUpdate();
       };
     }
-  }, [repCount, isGameStarted, stompClient, isConnected]); // ✅ 정확도가 변경될 때마다 실행
+  }, [repCount, isGameStarted, stompClient, isConnected, isResetting]); // ✅ 정확도가 변경될 때마다 실행
   
 
   const playerAttackAnimationSrc = playerCharacter
