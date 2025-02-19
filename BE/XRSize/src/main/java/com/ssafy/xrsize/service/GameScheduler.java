@@ -5,6 +5,8 @@ import com.ssafy.xrsize.dto.solo_play.RoomStatus;
 import com.ssafy.xrsize.service.solo_play.GameService;
 import com.ssafy.xrsize.service.solo_play.StageLogService;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
@@ -20,6 +22,8 @@ public class GameScheduler {
     private final SimpMessagingTemplate simpMessagingTemplate;
     private final Map<String, ScheduledFuture<?>> roomSchedulers = new ConcurrentHashMap<>();
     private final ScheduledExecutorService scheduledExecutorService = Executors.newScheduledThreadPool(10);
+
+    private static final Logger logger = LoggerFactory.getLogger(GameScheduler.class);
 
     private final static int CHALLENGE_LIMIT = 300;
 
@@ -41,14 +45,14 @@ public class GameScheduler {
 
             // ✅ 방이 삭제되었거나 플레이어가 모두 나가면 중단
             if (currentStatus == null || currentStatus.getPlayers().isEmpty()) {
-                System.out.println("Room " + roomId + " is empty or deleted. Stopping scheduler.");
+                logger.info("Room {} is empty or deleted. Stopping scheduler.", roomId);
                 stopGameScheduler(roomId, currentStatus);
                 return;
             }
 
             // ✅ 게임 상태가 INGAME이 아닌 경우 종료
             if (!"INGAME".equals(currentStatus.getStatus())) {
-                System.out.println("Room " + roomId + " is not in INGAME state. Current state: " + currentStatus.getStatus());
+                logger.info("Room {} is not in INGAME state. Current state: {}", roomId, currentStatus.getStatus());
                 stopGameScheduler(roomId, currentStatus);
                 if("MULTI".equals(currentStatus.getType())) {
                     gameService.saveMultiResult(roomId);
@@ -65,12 +69,7 @@ public class GameScheduler {
 
     // ✅ 특정 roomId의 스케줄 중단
     public void stopGameScheduler(String roomId, RoomStatus roomStatus) {
-//        // 게임 종료 시 RESULT로 업데이트 되었음을 마지막으로 알려주기 위해서 송신 준비
-//        Map<String, Object> response = new HashMap<>();
-//        response.put("status", roomStatus);
-//        // 클라이언트로 메시지 전송
-//        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
-        System.out.println("Result for Room " + roomId + ": " + roomStatus);
+        logger.info("Result for Room {}: {}", roomId, roomStatus);
         // 제거
         ScheduledFuture<?> scheduledTask = roomSchedulers.remove(roomId);
         if (scheduledTask != null) {
@@ -96,13 +95,13 @@ public class GameScheduler {
 
         // **현재 남은 시간이 5,4,3,2,1,0일 때 모두 전송**
         simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
-        System.out.println("Broadcasting time for Room " + roomId + ": " + roomStatus);
+        logger.info("Broadcasting time for Room {}: {}", roomId, roomStatus);
 
         // **타이머가 0초일 때 추가 처리**
         if (roomStatus.getActionTime() == 0) {
             // 데미지 계산 및 로그 저장
             gameService.calculateDamage(roomId);
-            System.out.println("calculate time for Room " + roomId + ": " + roomStatus);
+            logger.info("Calculate time for Room {}: {}", roomId, roomStatus);
             simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
 
             gameService.saveStageLog(roomId);
@@ -166,10 +165,10 @@ public class GameScheduler {
         response.put("paused", roomStatus);
         simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
 
-        System.out.println("Game Paused for Room " + roomId);
+        logger.info("Game Paused for Room {}", roomId);
 
         // ✅ 방 삭제 이후에도 roomSchedulers에 남아있는지 확인
-        System.out.println("roomSchedulers.containsKey(roomId) after removal: " + roomSchedulers.containsKey(roomId));
+        logger.info("roomSchedulers.containsKey(roomId) after removal: {}", roomSchedulers.containsKey(roomId));
     }
 
     // ✅ 특정 roomId의 게임을 다시 시작
@@ -185,7 +184,7 @@ public class GameScheduler {
 
         // 스케줄러 다시 실행
         startGameScheduler(roomId);
-        System.out.println("Game Resumed for Room " + roomStatus);
+        logger.info("Game Resumed for Room {}", roomStatus);
     }
 
     // ✅ 특정 roomId의 게임이 턴이 종료되었다가 다시 시작
@@ -210,6 +209,6 @@ public class GameScheduler {
 
         // 스케줄러 다시 실행
         startGameScheduler(roomId);
-        System.out.println("Game turn Resumed for Room " + roomId);
+        logger.info("Game turn Resumed for Room {}", roomId);
     }
 }
