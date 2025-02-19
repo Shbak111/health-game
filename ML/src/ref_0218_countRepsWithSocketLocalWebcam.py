@@ -1,19 +1,23 @@
-import os
 import cv2
 import mediapipe as mp
 import numpy as np
+import asyncio
+import websockets
 import json
 import base64
 import time
 from datetime import datetime
-from fastapi import FastAPI, WebSocket
-from fastapi.middleware.cors import CORSMiddleware
-import uvicorn
-import asyncio
 
-# ------------------------------------------------------------
-# 1) MediaPipe Pose 랜드마크 키포인트 인덱스 매핑
-# ------------------------------------------------------------
+# -----------------------------------------
+# 1) 전역 상수 설정
+# -----------------------------------------
+TARGET_WIDTH = 320       # 전송할 이미지 너비
+TARGET_HEIGHT = 240      # 전송할 이미지 높이
+JPEG_QUALITY = 25        # JPEG 압축 품질 (낮을수록 파일 크기 작음)
+
+# -----------------------------------------
+# 2) MediaPipe Pose 랜드마크 인덱스 매핑
+# -----------------------------------------
 KEYPOINT_DICT = {
     'NOSE': 0,
     'LEFT_SHOULDER': 11, 'RIGHT_SHOULDER': 12,
@@ -25,75 +29,38 @@ KEYPOINT_DICT = {
     'LEFT_FOOT_INDEX': 31, 'RIGHT_FOOT_INDEX': 32
 }
 
-# ------------------------------------------------------------
-# 2) 10가지 운동 * 5단계 별 목표각도(진리값) 정의 (예시)
-# ------------------------------------------------------------
+# -----------------------------------------
+# 3) 10가지 운동 * 5단계 별 목표각도 정의
+# -----------------------------------------
 EXERCISE_ANGLE_REF = {
-    # ------------------------------------------------------------
-    # 1) 버피 (이전보다 단계 2,4 각도 완화해서 최소한의 스쿼트 동작도 인식되도록)
-    # ------------------------------------------------------------
     "BURPEE": {
-        1: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90},    # 서 있는 자세
-        2: {"hip_angle": 100, "knee_angle": 110, "ankle_angle": 90},    # 스쿼트로 살짝 내려간 상태
-        3: {"hip_angle": 150, "knee_angle": 170, "ankle_angle": 90},    # 푸시업 플랭크
-        4: {"hip_angle": 100, "knee_angle": 110, "ankle_angle": 90},    # 다시 스쿼트 근처로 올라옴
-        5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90}     # 점프 후 서기
-    },
-    # ------------------------------------------------------------
-    # 2) 점핑 잭 (단계별 각도 차이를 더 크게 두어 ‘너무 많이 카운팅’되는 문제 보완)
-    # ------------------------------------------------------------
-    "JUMPING_JACK": {
-        1: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90},    
-        2: {"hip_angle": 160, "knee_angle": 170, "ankle_angle": 95},    
-        3: {"hip_angle": 140, "knee_angle": 160, "ankle_angle": 105},   # 가장 벌린 상태
-        4: {"hip_angle": 160, "knee_angle": 170, "ankle_angle": 95},    
-        5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90}
-    },
-    # ------------------------------------------------------------
-    # 3) 푸시업 (힙-무릎 각도 범위를 좀 더 크게 조정해서 너무 쉽게 카운팅되지 않도록)
-    # ------------------------------------------------------------
-    "PUSH_UP": {
-        1: {"hip_angle": 175, "knee_angle": 180, "ankle_angle": 90},    
-        2: {"hip_angle": 150, "knee_angle": 180, "ankle_angle": 90},    
-        3: {"hip_angle": 130, "knee_angle": 180, "ankle_angle": 90},    
-        4: {"hip_angle": 150, "knee_angle": 180, "ankle_angle": 90},    
-        5: {"hip_angle": 175, "knee_angle": 180, "ankle_angle": 90}
-    },
-    # ------------------------------------------------------------
-    # 4) '시티드 니업' 신규 추가 예시 (앉아서 무릎 올리는 동작이라 가상의 예시 각도입니다)
-    #    실제 동작(의자에 앉아있나, 바닥에 앉아있나 등)에 따라 세부 조정 필요
-    # ------------------------------------------------------------
-    "SEATED_KNEE_UP": {
-        1: {"hip_angle": 90,  "knee_angle": 90, "ankle_angle": 90},    # 기본 앉은 상태
-        2: {"hip_angle": 90,  "knee_angle": 70, "ankle_angle": 90},    # 무릎 절반쯤 올림
-        3: {"hip_angle": 90,  "knee_angle": 50, "ankle_angle": 90},    # 무릎 가장 많이 올린 상태
-        4: {"hip_angle": 90,  "knee_angle": 70, "ankle_angle": 90},    
-        5: {"hip_angle": 90,  "knee_angle": 90, "ankle_angle": 90}
-    },
-    # ------------------------------------------------------------
-    # 5) 마운틴 클라이머 (무릎 당기는 각도를 더 빡세게 해서 불필요한 카운팅 줄임)
-    # ------------------------------------------------------------
-    "MOUNTAIN_CLIMBER": {
-        1: {"hip_angle": 175, "knee_angle": 180, "ankle_angle": 90},    
-        2: {"hip_angle": 130, "knee_angle": 100, "ankle_angle": 90},    # 무릎 당긴 상태
-        3: {"hip_angle": 175, "knee_angle": 180, "ankle_angle": 90},    
-        4: {"hip_angle": 130, "knee_angle": 100, "ankle_angle": 90},    # 반대쪽 무릎
-        5: {"hip_angle": 175, "knee_angle": 180, "ankle_angle": 90}
-    },
-    # ------------------------------------------------------------
-    # 6) 스쿼트 (기존 코드로 '롤백')
-    # ------------------------------------------------------------
-    "SQUAT": {
         1: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90},
-        2: {"hip_angle": 130, "knee_angle": 140, "ankle_angle": 90},
-        3: {"hip_angle": 90,  "knee_angle": 90,  "ankle_angle": 80},
-        4: {"hip_angle": 130, "knee_angle": 140, "ankle_angle": 90},
+        2: {"hip_angle": 100, "knee_angle": 110, "ankle_angle": 90},
+        3: {"hip_angle": 160, "knee_angle": 180, "ankle_angle": 90},
+        4: {"hip_angle": 100, "knee_angle": 110, "ankle_angle": 90},
         5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90}
     },
-
-    # ------------------------------------------------------------
-    # 이외 운동들은 기존 예시(또는 잘 동작하던) 값을 그대로 유지
-    # ------------------------------------------------------------
+    "JUMP_SQUAT": {
+        1: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90},
+        2: {"hip_angle": 120, "knee_angle": 130, "ankle_angle": 90},
+        3: {"hip_angle": 90,  "knee_angle": 90,  "ankle_angle": 80},
+        4: {"hip_angle": 120, "knee_angle": 130, "ankle_angle": 90},
+        5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90}
+    },
+    "JUMPING_JACK": {
+        1: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90},
+        2: {"hip_angle": 170, "knee_angle": 170, "ankle_angle": 100},
+        3: {"hip_angle": 160, "knee_angle": 160, "ankle_angle": 110},
+        4: {"hip_angle": 170, "knee_angle": 170, "ankle_angle": 100},
+        5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90}
+    },
+    "PUSH_UP": {
+        1: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90},
+        2: {"hip_angle": 150, "knee_angle": 180, "ankle_angle": 90},
+        3: {"hip_angle": 140, "knee_angle": 180, "ankle_angle": 90},
+        4: {"hip_angle": 150, "knee_angle": 180, "ankle_angle": 90},
+        5: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90}
+    },
     "DEADLIFT": {
         1: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90},
         2: {"hip_angle": 130, "knee_angle": 150, "ankle_angle": 90},
@@ -115,24 +82,38 @@ EXERCISE_ANGLE_REF = {
         4: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90},
         5: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90}
     },
+    "SQUAT": {
+        1: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90},
+        2: {"hip_angle": 130, "knee_angle": 140, "ankle_angle": 90},
+        3: {"hip_angle": 90,  "knee_angle": 90,  "ankle_angle": 80},
+        4: {"hip_angle": 130, "knee_angle": 140, "ankle_angle": 90},
+        5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90}
+    },
     "KNEE_UP": {
         1: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90},
         2: {"hip_angle": 160, "knee_angle": 120, "ankle_angle": 90},
         3: {"hip_angle": 140, "knee_angle": 90,  "ankle_angle": 90},
         4: {"hip_angle": 160, "knee_angle": 120, "ankle_angle": 90},
         5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90}
+    },
+    "MOUNTAIN_CLIMBER": {
+        1: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90},
+        2: {"hip_angle": 150, "knee_angle": 120, "ankle_angle": 90},
+        3: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90},
+        4: {"hip_angle": 150, "knee_angle": 120, "ankle_angle": 90},
+        5: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90}
     }
 }
 
-# ------------------------------------------------------------
-# 3) 단계 통과 임계 정확도(%)와 제한 시간 설정
-# ------------------------------------------------------------
-STAGE_PASS_THRESHOLD = 50   # 단계별 통과를 위한 최소 정확도(%)
-TIME_LIMIT_SECONDS = 3000     # 운동 제한 시간(초)
+# -----------------------------------------
+# 4) 단계 통과 임계 정확도(%) 및 제한 시간 설정
+# -----------------------------------------
+STAGE_PASS_THRESHOLD = 50    # 단계별 통과 최소 정확도(%)
+TIME_LIMIT_SECONDS = 300     # 운동 제한 시간(초)
 
-# ------------------------------------------------------------
-# 4) 운동 분석 클래스
-# ------------------------------------------------------------
+# -----------------------------------------
+# 5) 운동 분석 클래스
+# -----------------------------------------
 class ExercisePhaseAnalyzer:
     def __init__(self, exercise_type="SQUAT"):
         self.mp_pose = mp.solutions.pose
@@ -148,7 +129,7 @@ class ExercisePhaseAnalyzer:
         self.reset_counters()
 
     def reset_counters(self):
-        """카운터 및 정확도 관련 변수 초기화"""
+        """모든 카운터와 정확도 관련 변수를 초기화"""
         self.current_stage = 1
         self.rep_count = 0
         self.global_accuracy_sum = 0.0
@@ -160,11 +141,13 @@ class ExercisePhaseAnalyzer:
         self.start_time = time.time()
 
     def is_time_over(self):
+        """운동 제한 시간을 초과했는지 확인"""
         if self.start_time is None:
             return False
         return (time.time() - self.start_time) >= TIME_LIMIT_SECONDS
 
     def calculate_angle(self, landmarks, p1_name, p2_name, p3_name):
+        """p1-p2-p3 세 점을 이은 각도 계산"""
         p1_idx = KEYPOINT_DICT[p1_name]
         p2_idx = KEYPOINT_DICT[p2_name]
         p3_idx = KEYPOINT_DICT[p3_name]
@@ -181,21 +164,8 @@ class ExercisePhaseAnalyzer:
         angle = np.arccos(np.clip(cosine_angle, -1.0, 1.0))
         return np.degrees(angle)
     
-    def calculate_stage_accuracy(self, current_angles):
-        if self.exercise_type not in EXERCISE_ANGLE_REF:
-            return 0
-        if self.current_stage not in EXERCISE_ANGLE_REF[self.exercise_type]:
-            return 0
-
-        target_angles = EXERCISE_ANGLE_REF[self.exercise_type][self.current_stage]
-        diff_hip = abs(current_angles["hip_angle"] - target_angles["hip_angle"])
-        diff_knee = abs(current_angles["knee_angle"] - target_angles["knee_angle"])
-        diff_ankle = abs(current_angles["ankle_angle"] - target_angles["ankle_angle"])
-        mean_diff = (diff_hip + diff_knee + diff_ankle) / 3.0
-        accuracy = int(max(0, 100 - (mean_diff * 2)))
-        return accuracy
-
     def analyze_frame(self, frame):
+        """단일 프레임을 분석해 현재 단계 정확도 및 누적 정보를 업데이트"""
         if self.start_time is None:
             self.start_timer()
 
@@ -208,6 +178,7 @@ class ExercisePhaseAnalyzer:
         hip_angle = self.calculate_angle(landmarks, 'LEFT_SHOULDER', 'LEFT_HIP', 'LEFT_KNEE')
         knee_angle = self.calculate_angle(landmarks, 'LEFT_HIP', 'LEFT_KNEE', 'LEFT_ANKLE')
         ankle_angle = self.calculate_angle(landmarks, 'LEFT_KNEE', 'LEFT_ANKLE', 'LEFT_FOOT_INDEX')
+        
         current_angles = {
             "hip_angle": hip_angle,
             "knee_angle": knee_angle,
@@ -215,30 +186,28 @@ class ExercisePhaseAnalyzer:
         }
 
         current_stage_accuracy = self.calculate_stage_accuracy(current_angles)
+
+        # 조건 충족 시 다음 스테이지로 이동
         if current_stage_accuracy >= STAGE_PASS_THRESHOLD:
             self.current_rep_stage_accuracies.append(current_stage_accuracy)
             self.current_stage += 1
 
+            # 5단계를 모두 마치면 1회 반복(rep) 완료
             if self.current_stage > 5:
                 self.rep_count += 1
                 rep_accuracy = sum(self.current_rep_stage_accuracies) / len(self.current_rep_stage_accuracies)
                 self.global_accuracy_sum += rep_accuracy
                 self.global_accuracy_count += 1
+
                 self.current_stage = 1
                 self.current_rep_stage_accuracies = []
 
-        # 그림 그리기
-        mp_drawing = mp.solutions.drawing_utils
-        annotated_frame = frame.copy()
-        mp_drawing.draw_landmarks(
-            annotated_frame,
-            results.pose_landmarks,
-            mp.solutions.pose.POSE_CONNECTIONS
-        )
-        resized_frame = cv2.resize(annotated_frame, (640, 480))
-        _, buffer = cv2.imencode('.jpg', resized_frame, [cv2.IMWRITE_JPEG_QUALITY, 50])
+        # 전송을 위해 이미지도 base64로 인코딩
+        resized_frame = cv2.resize(frame, (TARGET_WIDTH, TARGET_HEIGHT))
+        _, buffer = cv2.imencode('.jpg', resized_frame, [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY])
         base64_image = base64.b64encode(buffer).decode('utf-8')
 
+        # 전체 정확도 계산
         overall_accuracy = None
         if self.global_accuracy_count > 0:
             overall_accuracy = int(self.global_accuracy_sum / self.global_accuracy_count)
@@ -247,93 +216,107 @@ class ExercisePhaseAnalyzer:
             "timestamp": datetime.now().isoformat(),
             "stage": self.current_stage,
             "rep_count": self.rep_count,
-            "current_stage_accuracy": current_stage_accuracy,
+            "current_stage_accuracy": int(current_stage_accuracy),
             "overall_accuracy": overall_accuracy,
-            "image": base64_image
+            "image": base64_image  # 서버 쪽에서 필요하다면 사용
         }
 
-# ------------------------------------------------------------
-# FastAPI 앱 및 CORS 설정
-# ------------------------------------------------------------
-app = FastAPI()
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:3000", "https://i12e202.p.ssafy.io"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+    def calculate_stage_accuracy(self, current_angles):
+        """현재 스테이지의 목표 각도와 실제 각도의 차이로 정확도 계산"""
+        if self.exercise_type not in EXERCISE_ANGLE_REF:
+            return 0
+        if self.current_stage not in EXERCISE_ANGLE_REF[self.exercise_type]:
+            return 0
 
-@app.get("/health")
-def health_check():
-    return {"status": "OK"}
+        target_angles = EXERCISE_ANGLE_REF[self.exercise_type][self.current_stage]
+        diff_hip = abs(current_angles["hip_angle"] - target_angles["hip_angle"])
+        diff_knee = abs(current_angles["knee_angle"] - target_angles["knee_angle"])
+        diff_ankle = abs(current_angles["ankle_angle"] - target_angles["ankle_angle"])
+        
+        mean_diff = (diff_hip + diff_knee + diff_ankle) / 3.0
+        # 예: mean_diff * 2 값을 100에서 빼서 정확도 환산
+        accuracy = int(max(0, 100 - (mean_diff * 2)))
+        return accuracy
 
-# ------------------------------------------------------------
-# WebSocket 엔드포인트 (로컬 웹캠 캡쳐 후 서버가 직접 프레임 전송)
-# ------------------------------------------------------------
-@app.websocket("/ws")
-async def websocket_endpoint(websocket: WebSocket):
-    await websocket.accept()
-    print("WebSocket 연결됨")
-    
-    analyzer = ExercisePhaseAnalyzer(exercise_type="SQUAT")
-    
-    # 웹캠 열기
+# -----------------------------------------
+# 6) WebSocket을 통해 로컬 웹캠 프레임 + 분석 결과 전송
+# -----------------------------------------
+async def send_webcam_frames(exercise_type="SQUAT", server_url="ws://localhost:3000/ws"):
+    """로컬 웹캠에서 프레임을 읽어 MediaPipe로 분석 후, WS로 전송"""
+    analyzer = ExercisePhaseAnalyzer(exercise_type=exercise_type)
     cap = cv2.VideoCapture(0)
-    if not cap.isOpened():
-        await websocket.send_json({"error": "웹캠을 열 수 없습니다."})
-        await websocket.close()
-        return
+
+    # 필요 시 해상도 설정 (카메라가 지원한다면)
+    # cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+    # cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+
+    frame_skip_counter = 0
+    FRAME_SKIP_RATE = 3  # 3프레임 중 1프레임만 전송
 
     try:
-        while True:
-            # 클라이언트로부터 운동 종류 변경 메시지 처리 (non-blocking)
-            try:
-                msg = await asyncio.wait_for(websocket.receive_json(), timeout=0.01)
-                if 'exerciseType' in msg:
-                    new_type = msg['exerciseType']
-                    analyzer.exercise_type = new_type.upper()
-                    analyzer.reset_counters()
-                    print(f"운동 종류 변경: {analyzer.exercise_type}")
-                    await websocket.send_json({
-                        "message": f"Exercise type changed to {analyzer.exercise_type}. Counters and accuracy reset.",
+        async with websockets.connect(server_url) as websocket:
+            print(f"WebSocket 서버 연결 성공: {server_url}")
+            
+            # 필요하면 서버에 운동 타입 정보 먼저 전송
+            # await websocket.send(json.dumps({"exerciseType": exercise_type}))
+
+            while True:
+                ret, frame = cap.read()
+                if not ret:
+                    print("카메라에서 프레임을 읽을 수 없습니다.")
+                    break
+                
+                # 프레임 스킵 (과부하 방지)
+                frame_skip_counter += 1
+                if frame_skip_counter % FRAME_SKIP_RATE != 0:
+                    continue
+
+                # MediaPipe 분석
+                result = analyzer.analyze_frame(frame)
+                if result is None:
+                    continue  # 사람 인식 실패 시 skip
+
+                # 분석 결과를 서버로 전송
+                await websocket.send(json.dumps(result))
+
+                # 필요하면 서버 응답 수신
+                try:
+                    response = await asyncio.wait_for(websocket.recv(), timeout=0.01)
+                    # 이 예시에서는 수신된 응답을 단순히 출력
+                    print("서버 응답:", response)
+                except asyncio.TimeoutError:
+                    pass
+
+                # 제한 시간 초과 체크
+                if analyzer.is_time_over():
+                    final_result = {
+                        "final_message": "Time is up!",
                         "rep_count": analyzer.rep_count,
-                        "overall_accuracy": 0
-                    })
-            except asyncio.TimeoutError:
-                pass  # 클라이언트로부터 메시지 없으면 계속 진행
+                        "overall_accuracy": int(analyzer.global_accuracy_sum / analyzer.global_accuracy_count)
+                        if analyzer.global_accuracy_count > 0 else 0
+                    }
+                    await websocket.send(json.dumps(final_result))
+                    analyzer.reset_counters()
+                    break
 
-            ret, frame = cap.read()
-            if not ret:
-                await websocket.send_json({"error": "프레임 캡쳐 실패"})
-                continue
-
-            result = analyzer.analyze_frame(frame)
-            if result is not None:
-                await websocket.send_json(result)
-
-            if analyzer.is_time_over():
-                final_result = {
-                    "final_message": "Time is up!",
-                    "rep_count": analyzer.rep_count
-                }
-                if analyzer.global_accuracy_count > 0:
-                    final_result["overall_accuracy"] = analyzer.global_accuracy_sum / analyzer.global_accuracy_count
-                await websocket.send_json(final_result)
-                analyzer.reset_counters()
-                break
-
-            await asyncio.sleep(0.01)
+                # 화면에도 보여주고 싶다면 주석 해제
+                # cv2.imshow("Local Webcam", frame)
+                # if cv2.waitKey(1) & 0xFF == ord('q'):
+                #     break
 
     except Exception as e:
-        print(f"WebSocket error: {str(e)}")
+        print(f"WebSocket 연결 에러: {str(e)}")
     finally:
         cap.release()
-        await websocket.close()
-        print("WebSocket 연결 종료")
+        cv2.destroyAllWindows()
 
-# ------------------------------------------------------------
-# uvicorn으로 실행
-# ------------------------------------------------------------
+# -----------------------------------------
+# 7) 메인 함수
+# -----------------------------------------
+def main():
+    # asyncio.run()을 통해 비동기 함수 실행
+    # 필요에 따라 exercise_type과 server_url을 바꿀 수 있음
+    asyncio.run(send_webcam_frames(exercise_type="SQUAT", server_url="ws://localhost:3000/ws"))
+
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    main()
