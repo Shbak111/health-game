@@ -73,7 +73,7 @@ public class GameService {
         if (oldSessionId != null) {
             players.remove(oldSessionId);
             nicknameToSession.remove(nickname);
-            System.out.println("기존 세션 해제: " + oldSessionId);
+            logger.info("기존 세션 해제: {}", oldSessionId);
         }
 
         String tier = "/tier/tierBronze.png"; // 기본 티어 설정
@@ -101,7 +101,7 @@ public class GameService {
 
         players.put(sessionId, player);
         nicknameToSession.put(nickname, sessionId);
-        System.out.println("새 플레이어 추가: " + sessionId + " - " + nickname);
+        logger.info("새 플레이어 추가: {} , {}, {}", sessionId, nickname, player);
     }
 
     // 특정 방 찾기 (예외 처리 포함)
@@ -140,7 +140,7 @@ public class GameService {
 
         Player player = players.remove(sessionId);
         nicknameToSession.remove(player.getNickname());
-        System.out.println("Removed player: " + player.getNickname());
+        logger.info("Removed Player: {}", player.getNickname());
     }
 
     // 강제 연결 종료 시 room에서 플레이어 삭제
@@ -156,17 +156,17 @@ public class GameService {
         // 찾아온 player에서 참가 중 이었던 roomId를 찾아내서 해당 room에서 player 삭제
         RoomStatus room = findRoom(roomId);
         exitRoom(roomId, nickname);
-        System.out.println(roomId + " 방에서 " + nickname +" 유저 삭제");
+        logger.info("{} 방에서 {} 유저 삭제", roomId, nickname);
 
         // 플레이어를 삭제 했는데, room의 players가 비었으면 해당 방은 그냥 삭제
         if(room.getPlayers().isEmpty()){
             room.setStatus("RESULT");
             removeRoom(roomId);
-            System.out.println("유저가 존재하지 않는 방이므로 방 삭제!");
+            logger.info("유저가 존재하지 않는 방이므로 방 삭제!");
             // 방이 삭제 되었음으로 방 재조회 결과 반환
             selectRoomList(room.getType());
         }
-        System.out.println("삭제 후 rooms: " + rooms);
+        logger.info("삭제 후 rooms: {}" ,rooms);
     }
 
     // 플레이어가 방에서 나가기
@@ -186,14 +186,13 @@ public class GameService {
         if (isManager && !room.getPlayers().isEmpty()) {
             Player newManager = room.getPlayers().values().iterator().next(); // 첫 번째 유저 가져오기
             newManager.setGrant("MANAGER");
-            System.out.println("새로운 매니저 선정: " + newManager.getNickname());
+            logger.info("새로운 매니저 선정: {}" ,newManager.getNickname());
         }
-
-        System.out.println(roomId + " 방 유저 나감: " + room);
-        System.out.println("방 나간 뒤 유저: " + player);
+        logger.info("{} 방 유저 나감 {}", roomId, room);
+        logger.info("방 나간 뒤 유저: {}", player);
 
         if (room.getPlayers().isEmpty()) {
-            System.out.println("유저가 존재하지 않는 방이므로 방 삭제!");
+            logger.info("유저가 존재하지 않는 방이므로 방 삭제!");
             removeRoom(roomId);
             selectRoomList("MULTI");
         } else if ("INGAME".equals(room.getStatus()) && room.getPlayers().size() < 2) {
@@ -204,12 +203,11 @@ public class GameService {
     }
 
     public void removePlayerFromAllrooms(String nickname) {
-        System.out.println("멀티 로비 진입으로 인해 모든 방에서 플레이어 제거 시도");
+        logger.info("멀티 로비 진입으로 인해 모든 방에서 플레이어 제거 시도");
         for(RoomStatus room : rooms.values()) {
             exitRoom(room.getRoomId(), nickname);
         }
-        System.out.println("플레이어가 참가된 모든 방에서 제거 후: " + rooms.values());
-
+        logger.info("플레이어가 참가된 모든 방에서 제거 후: {}", rooms.values());
         selectRoomList("MULTI");
     }
 
@@ -245,20 +243,25 @@ public class GameService {
         Map<String, Object> response = new HashMap<>();
         response.put("list", roomList);
 
-        System.out.println("조회된 방 리스트: " + roomList);
+        logger.info("조회된 방 리스트: {}", roomList);
         simpMessagingTemplate.convertAndSend("/topic/list", response);
     }
     
     // 방에 참가하기
     public void joinRoom(String roomId, Player player) {
         RoomStatus room = findRoom(roomId);
+
+        if(room.getPlayers().size() == 2) {
+            throw new XRSizeCustomException(XRSizeErrorCode.FULL_ROOM);
+        }
+
         player.setRoomId(roomId);
         player.setStatus("UNREADY");
 
         room.getPlayers().put(player.getNickname(), player);
         setFirstType(roomId);
 
-        System.out.println(roomId + " 방에 유저 참가: " + player);
+        logger.info("{} 방에 유저 참가: {}" , roomId, player);
     }
 
     // 레디, 레디 풀기
@@ -592,28 +595,27 @@ public class GameService {
     public void sendResult(String roomId) {
         RoomStatus roomStatus = findRoom(roomId);
         if (roomStatus == null) {
-            System.out.println("sendResult 실패: roomStatus가 null입니다.");
+            logger.info("sendResult 실패: roomStatus가 null입니다.");
             return;
         }
 
         Map<String, Object> response = new HashMap<>();
         Map<String, StageResult> resultList = new HashMap<>();
-        System.out.println("sendResult 호출, roomId: " + roomId);
-
+        logger.info("sendResult 호출, roomId: {}", roomId);
         try {
             if (roomStatus.getPlayers().isEmpty()) {
-                System.out.println("sendResult 실패: 플레이어 목록이 비어 있음.");
+                logger.info("sendResult 실패: 플레이어 목록이 비어 있음.");
                 return;
             }
 
             for (Player player : roomStatus.getPlayers().values()) {
-                System.out.println("플레이어 정보: " + player);
+                logger.info("플레이어 정보: {}", player);
 
                 StageResult result = stageLogService.stageStatics(roomId, player.getUserId());
 
                 // result가 null이면 기본값을 가진 StageResult 생성
                 if (result == null) {
-                    System.out.println("stageStatics 조회 결과 없음, 기본값 생성");
+                    logger.info("stageStatics 조회 결과 없음, 기본값 생성");
                     result = new StageResult();
                 }
 
@@ -625,11 +627,10 @@ public class GameService {
             }
 
             response.put("result", resultList);
-            System.out.println("게임 종료로 인한 결과 send: " + resultList);
+            logger.info("게임 종료로 인한 결과 send: {}", resultList);
 
             simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/result", response);
-            System.out.println("메시지 전송 완료: " + response);
-
+            logger.info("메시지 전송 완료: {}", response);
         } catch (Exception e) {
             simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/result", response);
             throw new XRSizeCustomException(XRSizeErrorCode.RETURN_RESULT_ERROR);
@@ -643,9 +644,9 @@ public class GameService {
         for(Player player : roomStatus.getPlayers().values()){
             try {
                 StageLogEntity logEntity = stageLogService.saveStageLog(roomStatus, player);
-                System.out.println("저장되는 log: " + logEntity);
+                logger.info("저장되는 log: {}", logEntity);
             } catch (Exception e) {
-                System.out.println("player log 생성 중 에러발생: " + player);
+                logger.info("player log 생성 중 에러발생: {}", player);
                 throw new XRSizeCustomException(XRSizeErrorCode.INTERNAL_SERVER_ERROR);
             }
         }
@@ -654,7 +655,8 @@ public class GameService {
     // 승패 계산 및 유저 반영
     public void saveMultiResult(String roomId) {
         RoomStatus room = findRoom(roomId);
-        System.out.println("멀티 결과 저장");
+        logger.info("멀티 결과 저장");
+
         for(Player player : room.getPlayers().values()) {
             if ("WIN".equals(player.getWinLose())){
                 userService.updateWin(player.getUserId(), (float) player.getAccSum() / (player.getAccCount()+1));
