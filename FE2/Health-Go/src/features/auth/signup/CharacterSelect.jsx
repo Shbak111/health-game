@@ -4,7 +4,14 @@ import { useDispatch, useSelector } from "react-redux";
 import { signUpUser, setSignupData } from "../../auth/authSlice";
 import "./CharacterSelect.css";
 import BackButton from "../../../commons/button/BackButton";
-
+import man1 from "../../../assets/images/character/man1.png";
+import man2 from "../../../assets/images/character/man2.png";
+import man3 from "../../../assets/images/character/man3.png";
+import woman1 from "../../../assets/images/character/woman1.png";
+import woman2 from "../../../assets/images/character/woman2.png";
+import woman3 from "../../../assets/images/character/woman3.png";
+import dumbellImg from "../../../assets/images/dumbell.png";
+import logo from "../../../assets/images/logo.png";
 const CharacterSelect = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -13,14 +20,7 @@ const CharacterSelect = () => {
   const signupData = useSelector((state) => state.auth.signupData);
 
   // 선택 가능한 캐릭터 이미지 리스트
-  const characters = [
-    "/src/assets/images/character/man1.png",
-    "/src/assets/images/character/man2.png",
-    "/src/assets/images/character/man3.png",
-    "/src/assets/images/character/woman1.png",
-    "/src/assets/images/character/woman2.png",
-    "/src/assets/images/character/woman3.png",
-  ];
+  const characters = [man1, man2, man3, woman1, woman2, woman3];
 
   const [selectedCharacter, setSelectedCharacter] = useState(0); 
 
@@ -67,7 +67,7 @@ const CharacterSelect = () => {
       />
       <div className="character-card">
         <div className="character-header">
-          <img src="/src/assets/images/dumbell.png" alt="Logo" className="character-logo" />
+          <img src="logo" alt="Logo" className="character-logo" />
           <h1 className="character-title">헬스장을 <br /> 빼앗겼어요 <br /> 갑니다 헬스장</h1>
         </div>
         <div className="character-image-container">
