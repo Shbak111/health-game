@@ -38,6 +38,7 @@ const MultiInGamePlay = () => {
   const location = useLocation();
   const roomId = location.state?.roomId || null;
   const firstExercise = location.state?.firstExercise || 3;
+  const firstEnemyExercise = location.state?.enemyExercise || 3;
   const user = useSelector((state) => state.auth.user);
   const mynickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기 // ✅ 현재 플레이어 닉네임 (임시 값)
 
@@ -118,9 +119,10 @@ const MultiInGamePlay = () => {
 
 
   // 상대 정보
-  const [enemmyExercise, setEnemyExercise] = useState(null);
+  const [enemyExercise, setEnemyExercise] = useState(ExerciseGuide[firstEnemyExercise]);
   const [enemyCount, setEnemyCount] = useState(null);
   const [enemyMaxCount, setEnemyMaxCount] = useState(null);
+  const [enemyAccuracy, setEnemyAccuracy] = useState(null);
 
 
   useEffect(() => {
@@ -324,8 +326,11 @@ const MultiInGamePlay = () => {
 
           setExerciseCount(data.status.players?.[mynickname]?.count || 0);
           setMaxCount(
-            data.status.players?.[mynickname]?.action?.easyCount || 10
+            data.status.players?.[mynickname]?.action?.normalCount || 10
           );
+          setEnemyCount(data.status.players?.[enemyNickname]?.count || 0);
+          setEnemyMaxCount(data.status.players?.[enemyNickname]?.action?.normalCount || 0)
+          setEnemyAccuracy(data.status.players?.[enemyNickname]?.accuracy)
 
           // 변경된 운동 종류 ML 서버에 반영
           const newExercise =
@@ -333,7 +338,6 @@ const MultiInGamePlay = () => {
           const newEnemyExercise = data?.status.players?.[enemyNickname]?.action?.actionId;
           setExerciseGuide(ExerciseGuide[newExercise]);
           setEnemyExercise(ExerciseGuide[newEnemyExercise]);
-          setEnemy
           if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
             wsRef.current.send(
               JSON.stringify({ exerciseType: exerciseGuide.eng })
@@ -769,26 +773,52 @@ const MultiInGamePlay = () => {
           )}
           <p className="single-video-label">운동 분석 화면</p>
         </div>
-        <div className="single-exercise-status">
+        <div className="multi-exercise-status">
           {!success && !fail && (
-            <div className="single-exercise-stat">
-              <p className="single-exercise-stat-p">
-                {exerciseGuide.title}{" "}
-                {exerciseGuide.eng !== "PLANK" && (
-                  <span className="single-exercise-stat-span">
-                    {repCount}/{maxCount}회
-                  </span>
-                )}
-                {exerciseGuide.eng === "PLANK" && (
-                  <span className="single-exercise-stat-span">
-                    {timeLeft}초
-                  </span>
-                )}
-              </p>
-              <p className="single-exercise-stat-p">
-                운동 정확도{" "}
-                <span className="single-exercise-stat-span">{accuracy}%</span>
-              </p>
+            <div className="multi-exercise-stat">
+              <div className="my-exercise-stat">
+                <p className="multi-exercise-stat-title">내 운동 상태</p>
+                <p className="single-exercise-stat-p">
+                  {exerciseGuide.title}{" "}
+                  {exerciseGuide.eng !== "PLANK" && (
+                    <span className="single-exercise-stat-span">
+                      {repCount}/{maxCount}회
+                    </span>
+                  )}
+                  {exerciseGuide.eng === "PLANK" && (
+                    <span className="single-exercise-stat-span">
+                      {timeLeft}초
+                    </span>
+                  )}
+                </p>
+                <p className="single-exercise-stat-p">
+                  운동 정확도{" "}
+                  <span className="single-exercise-stat-span">{accuracy}%</span>
+                </p>
+              </div>
+              <hr className="exercise-hr"/>
+              <div className="enemy-exercise-stat">
+                <p className="multi-exercise-stat-title">상대 운동 상태</p>
+                <p className="single-exercise-stat-p">
+                  {enemyExercise.title}{" "}
+                  {enemyExercise.eng !== "PLANK" && (
+                    <span className="single-exercise-stat-span">
+                      {enemyCount}/{enemyMaxCount}회
+                    </span>
+                  )}
+                  {enemyExercise.eng === "PLANK" && (
+                    <span className="single-exercise-stat-span">
+                      {timeLeft}초
+                    </span>
+                  )}
+                </p>
+                <p className="single-exercise-stat-p">
+                  운동 정확도{" "}
+                  <span className="single-exercise-stat-span">{enemyAccuracy}%</span>
+                </p>
+              </div>
+            </div>
+          )}
               <div className="exercise-status-container">
                 <ExerciseStatus
                   accuracy={accuracy}
@@ -797,8 +827,6 @@ const MultiInGamePlay = () => {
                   timeSpend={timeSpend}
                 />
               </div>
-            </div>
-          )}
           {success && <img className="success" src={SUCCESS} />}
           {fail && <img className="fail" src={FAIL} />}
         </div>

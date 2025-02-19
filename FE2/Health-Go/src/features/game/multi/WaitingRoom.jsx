@@ -23,6 +23,8 @@ const WaitingRoom = () => {
 
   // 시작 운동 종류 설정
   const [newExercise, setNewExercise] = useState(null);
+  const [enemyExercise, setEnemyExercise] = useState(null);
+  const [enemyNickname, setEnemyNickname] = useState(null);
 
   const mynickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기 // ✅ 현재 플레이어 닉네임 (임시 값)
 
@@ -46,9 +48,14 @@ const WaitingRoom = () => {
       `/topic/${roomId}/status`,
       (message) => {
         const data = JSON.parse(message.body);
+        const players = data.status.players;
         setRoomInfo(data.status);
         console.log("방 상태 업데이트: ", data);
+        setEnemyNickname(
+          Object.keys(players).find((nickname) => nickname !== mynickname)
+        );
         setNewExercise(data?.status.players?.[mynickname]?.action?.actionId);
+        setEnemyExercise(data?.status.players?.[enemyNickname]?.action?.actionId);
       }
     );
 
@@ -57,6 +64,7 @@ const WaitingRoom = () => {
       (message) => {
         const flagData = JSON.parse(message.body);
         console.log("🚩 flag 상태 업데이트:", flagData);
+        console.log("ddd", enemyExercise)
 
         if (flagData.flag === true) {
           const audio = new Audio(fightSound);
@@ -66,6 +74,7 @@ const WaitingRoom = () => {
             state: {
               roomId: roomId,
               firstExercise: newExercise,
+              enemyExercise: enemyExercise,
             },
             replace: true,
           });
@@ -94,7 +103,7 @@ const WaitingRoom = () => {
       flagSubscribe.unsubscribe();
       statusSubscribe.unsubscribe();
     };
-  }, [roomId, stompClient, newExercise, isConnected]);
+  }, [roomId, stompClient, newExercise, isConnected, enemyExercise]);
 
   const onExit = () => {
     stompClient.publish({
