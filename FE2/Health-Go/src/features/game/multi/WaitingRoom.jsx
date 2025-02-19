@@ -239,6 +239,7 @@ const WaitingRoom = () => {
                 <img
                   src={`http://localhost:8080${player.standingImg}`}
                   alt={`${player.nickname} Character`}
+                  className="waiting-enemy-img"
                 />
                 <div className="multiplay-player-info">
                   <div>

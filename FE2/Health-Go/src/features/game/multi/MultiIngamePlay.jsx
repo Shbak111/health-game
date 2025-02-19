@@ -711,7 +711,7 @@ const MultiInGamePlay = () => {
           <img
             src={enemyAttack}
             alt="attack-img"
-            className="monster-attack-img"
+            className="enemy-attack-img"
           />
         )}
         {attackSuccess !== null && (

@@ -229,6 +229,7 @@ body {
 
 .character-enemy {
   right: 20%;
+  transform: scaleX(-1)
 }
 
 .player {
@@ -380,7 +381,7 @@ body {
 }
 
 .user-attack-img,
-.monster-attack-img {
+.enemy-attack-img {
   position: absolute;
   width: auto;
   max-width: 20vw;
@@ -404,9 +405,10 @@ body {
   }
 }
 
-.monster-attack-img {
+.enemy-attack-img {
   margin: auto;
   animation: monster-attack-move 0.8s linear forwards;
+  transform: scaleX(-1)
 }
 
 @keyframes monster-attack-move {
