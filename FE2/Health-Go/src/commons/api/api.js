@@ -167,5 +167,19 @@ export const getDamageRanking = async () => {
   }
 };
 
+// 로그인 한 유저의 랭킹 조회
+export const getUserRanking = async () => {
+  console.log("프로필 페이지용 랭킹 조회");
+
+  try {
+    const response = await api.get('/ranking/my-rank');
+    console.log("서버에서 받은 유저 개인의 랭킹 :", response.data);
+    return response.data;
+  } catch (error) {
+    console.error("유저 랭킹 조회 실패 :", error);
+    throw error;
+  }
+}
+
 
 export default api;
