@@ -58,8 +58,8 @@
     background: black;
     color: white;
     font-family: "BinggraeBold";
-    letter-spacing: 0.8rem;
-    font-size: 2.5rem;
+    letter-spacing: 0.5rem;
+    font-size: 1.5rem;
     text-align: center;
     padding: 15px;
     border-radius: 10px;
@@ -75,7 +75,6 @@
   
   /* 스탯 정보 */
   .stats {
-    margin-top: 20px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 15px;
@@ -96,6 +95,9 @@
   }
   
   .stat-value {
+    display: flex;
+    justify-content: center;
+    align-content: center;
     background: #d1c4e9;
     padding: 10px 15px;
     border-radius: 10px;
@@ -225,6 +227,9 @@
 }
 
 .tier-img {
-  width: 20%;
-  height: auto;
+  width: auto;
+  /* width: 100%; */
+  /* height: auto; */
+  height: 4vh;
+  margin-right: 3%;
 }

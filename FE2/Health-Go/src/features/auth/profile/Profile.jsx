@@ -25,7 +25,8 @@ const Profile = () => {
   const [nicknameChecked, setNicknameChecked] = useState(false); // ✅ 닉네임 중복 확인 여부
 
   const [nicknameSuccessMessage, setNicknameSuccessMessage] = useState("");
-  const [nicknameErrorMessage, setNicknameErrorMessage] = useState("");
+  const [nicknameErrorMessage, setNicknameErrorMessage] = useState(""); // 닉네임 중복 메세지
+  const [nicknameValidMessage, setNicknameValidMessage] = useState(""); // 닉네임 유효성 검사 메시지
 
   useEffect(() => {
     console.log("🔥 Profile 페이지 마운트됨");
@@ -71,7 +72,7 @@ const Profile = () => {
     return <p>⏳ 회원 정보 로딩 중...</p>;
   }
 
-  console.log("✅ 최종 렌더링되는 회원 정보:", user);
+  // console.log("✅ 최종 렌더링되는 회원 정보:", user);
 
 
   const handleCharacterUpdate = () => {
@@ -93,9 +94,31 @@ const Profile = () => {
     setIsModalOpen(false);
   };
 
-  // 닉네임 중복 검사
+  // ✅ 닉네임 유효성 검사 함수
+  const validateNickname = (nickname) => {
+    if (nickname.length < 2) {
+      return "❌ 닉네임은 최소 2자 이상이어야 합니다.";
+    }
+    if (nickname.length > 10) {
+      return "❌ 닉네임은 최대 10자까지만 가능합니다.";
+    }
+    return ""; // ✅ 유효성 검사 통과
+  };
+
+  // ✅ 닉네임 중복 검사 + 유효성 검사
   const handleNicknameCheckDuplicate = async () => {
-    console.log(newNickname)
+    console.log("newnick", newNickname);
+
+    // ✅ 유효성 검사 실행
+    const validationMessage = validateNickname(newNickname);
+    if (validationMessage) {
+      setNicknameValidMessage(validationMessage);
+      setNicknameErrorMessage(validationMessage);  // 🚨 에러 메시지로 설정
+      setNicknameSuccessMessage("");  // ✅ 성공 메시지 초기화
+      setNicknameChecked(false);
+      return; // 🚨 유효하지 않으면 중복 확인 요청 보내지 않음
+    }
+
     try {
       setNicknameSuccessMessage("");
       setNicknameErrorMessage("");  // 🔥 메시지 초기화 후 요청 시작
@@ -114,8 +137,7 @@ const Profile = () => {
       console.error("🔥 닉네임 중복 확인 실패:", error);
       setNicknameErrorMessage("❌ 이미 사용 중인 닉네임입니다.");
     }
-  }
-  
+  };
 
   // ✅ 닉네임 변경 요청
   const handleNicknameUpdate = () => {
@@ -125,14 +147,14 @@ const Profile = () => {
     }
 
     try {
-      dispatch(updateUserInfoSlice({loginId, userData:{nickname: newNickname}}));
+      dispatch(updateUserInfoSlice({ loginId, userData: { nickname: newNickname } }));
       alert("닉네임이 변경되었습니다.");
       closeModal();
       navigate("/profile");
     } catch (error) {
       console.log("에러 :", error);
     }
-  }
+  };
 
   // 🔥 캐릭터 이미지 매핑 (character_img 값에 따라 다른 이미지 선택)
   const characterImages = {
@@ -161,7 +183,7 @@ const Profile = () => {
         {/* 우측: 유저 정보 */}
         <div className="info-section">
           <div className="title">
-            <h2>{user.nickname}님</h2>
+            <h2>{user.nickname} 님</h2>
             <img src={change} alt="change_button" className="nickname-change-button" onClick={openModal}/>
           </div>
 
@@ -176,7 +198,7 @@ const Profile = () => {
             </div>
             <div className="stat-row">
               <span>챌린지 모드</span>
-              <span className="stat-value">{user.damageSum}</span>
+              <span className="stat-value">{user.damageSum} ({user.challengeRank}등)</span>
             </div>
             <div className="stat-row">
               <span>멀티 모드</span>
