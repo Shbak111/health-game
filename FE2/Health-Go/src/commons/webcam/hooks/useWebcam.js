@@ -11,6 +11,7 @@ export const useWebcam = (exerciseType) => {
   const wsRef = useRef(null);
   const frameIntervalRef = useRef(null);
 
+  // WebSocket 설정을 위한 별도의 useEffect
   useEffect(() => {
     let ws = null;
 
@@ -32,8 +33,6 @@ export const useWebcam = (exerciseType) => {
         ws.onopen = () => {
           console.log('Exercise WebSocket Connected');
           if (exerciseType) {
-            setIsResetting(true);
-            setRepCount(0);
             ws.send(JSON.stringify({ exerciseType }));
           }
         };
@@ -101,7 +100,16 @@ export const useWebcam = (exerciseType) => {
         videoRef.current.srcObject.getTracks().forEach((track) => track.stop());
       }
     };
-  }, [exerciseType, isResetting]);
+  }, []); // WebSocket 설정은 한 번만 실행
+
+  // exerciseType이 변경될 때만 실행되는 별도의 useEffect
+  useEffect(() => {
+    if (wsRef.current?.readyState === WebSocket.OPEN && exerciseType) {
+      setIsResetting(true);
+      setRepCount(0);
+      wsRef.current.send(JSON.stringify({ exerciseType }));
+    }
+  }, [exerciseType]);
 
   return {
     exerciseFrame,
