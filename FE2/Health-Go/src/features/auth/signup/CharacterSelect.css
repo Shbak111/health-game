@@ -115,7 +115,10 @@ html, body {
 }
 
 .character-select-button:hover {
-  background: #555;
+  /* background: #555; */
+  background-color: #333;
+  color: #fff;
+  transition: all 0.3s ease;  /* 부드러운 전환 효과 */
 }
 
 
@@ -139,4 +142,20 @@ html, body {
 
 .character-change-button:hover {
   background: #555;
+}
+
+.character-left-arrow, .character-right-arrow {
+  position: absolute;
+  background: none;
+  border: none;
+  font-size: 2rem;
+  cursor: pointer;
+}
+
+.character-left-arrow {
+  left: 40%;
+}
+
+.character-right-arrow {
+  right: 40%;
 }

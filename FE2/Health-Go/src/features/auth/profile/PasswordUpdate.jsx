@@ -89,7 +89,9 @@ const ProfileUpdate = () => {
 
   return (
     <div className='profile-update-container'>
-      <BackButton />
+      <BackButton 
+        locate="profile"
+      />
       <div className="profile-update-box">
         <div className="profile-update-header">
           <img

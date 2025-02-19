@@ -6,9 +6,12 @@ import { useSelector } from "react-redux";
 import lockicon from "../../../assets/images/lockicon.png";
 import { getStompClient } from "../../../middleware/websocketMiddleware";
 import { api } from "../../../commons/api/api.js";
+import { useDispatch } from "react-redux";
+import { getInfoUser } from "../../auth/authSlice.js";
 
 const StageMode = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 확인
   const userNickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기
   const maxDiff = useSelector((state) => state.auth.user?.maxDiff);
@@ -20,9 +23,21 @@ const StageMode = () => {
   // Normal 모드 클리어 여부 상태값
   const [isNormalCleared, setIsNormalCleared] = useState(false);
 
+  // useEffect(() => {
+  //   console.log("user: ", user);
+
+  //   // if (user === null) {
+  //   //   navigate("/main")
+  //   // }
+  // }, [user]);
+
   useEffect(() => {
-    console.log("user: ", user);
-  }, [user]);
+    const loginId = localStorage.getItem("loginId");
+    if (loginId) {
+      console.log("🔥 Redux 상태 복원: 회원 정보 조회 실행");
+      dispatch(getInfoUser(loginId)); // ✅ Redux 상태 복원
+    }
+  }, [dispatch]);
 
   useEffect(() => {
     if (maxDiff === "NORMAL") {
@@ -105,12 +120,10 @@ const StageMode = () => {
         {/* Normal 모드 카드(Easy 모드 클리어 전까지 비활성화) */}
         <div
           className={`stage-mode-card challenge-mode description ${
-            !isEasyCleared ? "disabled" : ""
+            !(maxDiff === "NORMAL" || maxDiff === "HARD") ? "disabled" : ""
           }`}
           onClick={() => {
-            if (isEasyCleared) {
-              onJoinClick(2);
-            }
+            onJoinClick(2);
           }}
         >
           <h2>Normal</h2>
@@ -121,7 +134,7 @@ const StageMode = () => {
             <li>제한 턴 수 13</li>
           </ul>
           <span className="stage-play-button">Play!</span>
-          {!isEasyCleared && (
+          { !(maxDiff === "NORMAL" || maxDiff === "HARD") && (
             <span className="stage-lock">
               <img src={lockicon} alt="lock" className="stage-lock-icon" />
             </span>
@@ -132,7 +145,7 @@ const StageMode = () => {
         {/* Hard 모드 카드(Normal 모드 클리어 전까지 비활성화) */}
         <div
           className={`stage-mode-card challenge-mode description ${
-            !isNormalCleared ? "disabled" : ""
+            maxDiff !== "HARD" ? "disabled" : ""
           }`}
           onClick={() => isNormalCleared && onJoinClick(3)}
         >
@@ -144,7 +157,7 @@ const StageMode = () => {
             <li>제한 턴 수 15</li>
           </ul>
           <span className="stage-play-button">Play!</span>
-          {!isNormalCleared && (
+          {maxDiff !== "HARD" && (
             <span className="stage-lock">
               <img src={lockicon} alt="lock" className="stage-lock-icon" />
             </span>

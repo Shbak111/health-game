@@ -83,16 +83,33 @@ const connectToWebSocket = (store, userId, characterImg) => {
     },
     onDisconnect: () => {
       console.log("❌ WebSocket Disconnected (Middleware)");
-      if (store) {
-        store.dispatch(disconnectWebSocket()); // ✅ Redux 상태 업데이트
-      } else {
-        console.error("❌ Redux store가 정의되지 않음 (onDisconnect)");
-      }
-      sessionStorage.removeItem("websocketConnected"); // ✅ 연결 종료 시 세션 스토리지 삭제
+      handleWebSocketDisconnect(store);
+      // if (store) {
+      //   store.dispatch(disconnectWebSocket()); // ✅ Redux 상태 업데이트
+      // } else {
+      //   console.error("❌ Redux store가 정의되지 않음 (onDisconnect)");
+      // }
+      // sessionStorage.removeItem("websocketConnected"); // ✅ 연결 종료 시 세션 스토리지 삭제
     },
   });
 
+  // ✅ WebSocket 연결 종료 감지 (onclose)
+  socket.onclose = () => {
+    console.log("🔴 WebSocket 연결 종료 감지됨 (onclose 호출)");
+    handleWebSocketDisconnect(store);
+  };
+
   stompClient.activate();
+};
+
+// ✅ WebSocket 끊기면 자동 로그아웃 및 로그인 페이지 이동
+const handleWebSocketDisconnect = (store) => {
+  if (store) {
+    console.log("🚨 WebSocket 연결 끊김 → 강제 로그아웃");
+    store.dispatch(logoutUser()); // ✅ Redux 로그아웃 실행
+    sessionStorage.clear(); // ✅ 세션 스토리지 초기화
+    window.location.href = "/login";
+  }
 };
 
 const websocketMiddleware = (store) => (next) => (action) => {

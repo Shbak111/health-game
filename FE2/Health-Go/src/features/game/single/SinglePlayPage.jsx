@@ -1,20 +1,31 @@
 import "./SinglePlayPage.css";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import BackButton from "../../../commons/button/BackButton";
 import { getStompClient } from "../../../middleware/websocketMiddleware";  // getStompClient import 추가
 import { api } from "../../../commons/api/api.js"
 import buttonClickSound from '../../../assets/audio/buttons/button-click.wav';  // 추가
+import { getInfoUser } from "../../auth/authSlice.js";
 
 const SinglePlayMode = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [showStageInfo, setShowStageInfo] = useState(false);
   const [showChallengeInfo, setShowChallengeInfo] = useState(false);
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 확인
   const stompClient = getStompClient();  // useSelector 대신 getStompClient() 사용
   const user = useSelector((state) => state.auth.user);  // user 정보 가져오기
   const [hoverSound] = useState(new Audio(buttonClickSound));  // 추가
+
+
+  useEffect(() => {
+    const loginId = localStorage.getItem("loginId");
+    if (loginId) {
+      console.log("🔥 Redux 상태 복원: 회원 정보 조회 실행");
+      dispatch(getInfoUser(loginId)); // ✅ Redux 상태 복원
+    }
+  }, [dispatch]);
 
   const handleStageModeClick = () => {
     navigate("/stage-mode");
@@ -117,7 +128,7 @@ const SinglePlayMode = () => {
             <button className="stage-close-button" onClick={() => setShowStageInfo(false)}>✖</button>
             <h2>스테이지 모드</h2>
             <p>• 스테이지 모드는 <strong>EASY, NORMAL, HARD</strong> 난이도로 이루어져 있습니다.</p>
-            <p>• 난이도 별로 운동의 횟수가 점차 늘어납니다.</p>
+            <p>• 난이도 별로 운동의 횟수와 턴이 점차 늘어납니다.</p>
             <p>• 스스로 운동 자세를 교정하기에 적합하며, 처음 게임을 접하시는 분들께 추천합니다.</p>
           </div>
         </div>

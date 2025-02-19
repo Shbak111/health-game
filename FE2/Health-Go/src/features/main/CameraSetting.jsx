@@ -32,7 +32,7 @@ const CameraSetting = () => {
     ws.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        setAccuracy(data.ovarall_accuracy || 0); // 정확도 수치 업데이트
+        setAccuracy(data.overall_accuracy ||0 ); // 개수 하나의 정확도 수치 업데이트
         setExerciseFrame(`data:image/jpeg;base64,${data.image}`); // 분석된 웹캠 이미지 업데이트
       } catch (error) {
         console.error("Error parsing exercise data:", error);

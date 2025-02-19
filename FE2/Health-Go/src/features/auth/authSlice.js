@@ -7,7 +7,8 @@ import {
   getUserInfo,
   updateUserInfo,
   getDamageRanking,
-  getMultiWinRanking
+  getMultiWinRanking,
+  getUserRanking
 } from "../../commons/api/api";
 import api from "../../commons/api/api";
 
@@ -136,8 +137,10 @@ export const getInfoUser = createAsyncThunk(
     try {
       console.log("🔥 회원 정보 조회 요청:", loginId);
       const response = await getUserInfo(loginId);
+      const rankResponse = await getUserRanking();
       console.log("✅ 회원 정보 조회 응답:", response);
-      return response;
+      console.log("회원 랭킹 조희 응답:", rankResponse)
+      return {response, rankResponse};
     } catch (error) {
       console.error("🔥 회원 정보 조회 실패:", error);
       return thunkAPI.rejectWithValue(error.response?.data || "회원 정보 조회 실패");
@@ -268,18 +271,19 @@ const authSlice = createSlice({
       .addCase(getInfoUser.fulfilled, (state, action) => {
         console.log("✅ Redux에 저장된 회원 정보:", action.payload);
         state.user = {
-          loginId: action.payload?.loginId || "unknown",
-          nickname: action.payload?.nickname || "unknown",
-          userId: action.payload?.id || 0, // ✅ userId 추가
-          characterImg: action.payload?.characterImg || 1, // ✅ characterImg 추가
+          loginId: action.payload?.response?.loginId || "unknown",
+          nickname: action.payload?.response?.nickname || "unknown",
+          userId: action.payload?.response?.id || 0, // ✅ userId 추가
+          characterImg: action.payload?.response?.characterImg || 1, // ✅ characterImg 추가
           accessToken: state.token, // ✅ 기존 토큰 유지
-          avgAccuracy: action.payload?.avgAccuracy || 0,
-          damageSum: action.payload?.damageSum || 0,
-          maxDiff: action.payload?.maxDiff || "EASY",
-          multiPoint: action.payload?.multiPoint || 0,
-          multiWin: action.payload?.multiWin || 0, 
-          multiLose: action.payload?.multiLose || 0, 
-          tier: action.payload?.tier || "",
+          avgAccuracy: action.payload?.response?.avgAccuracy || 0,
+          damageSum: action.payload?.response?.damageSum || 0,
+          maxDiff: action.payload?.response?.maxDiff || "EASY",
+          multiPoint: action.payload?.response?.multiPoint || 0,
+          multiWin: action.payload?.response?.multiWin || 0, 
+          multiLose: action.payload?.response?.multiLose || 0, 
+          tier: action.payload?.response?.tier || "",
+          challengeRank: action.payload?.rankResponse?.damageRank || 1,
         };
 
         // ✅ 세션 스토리지에도 저장
