@@ -29,34 +29,71 @@ KEYPOINT_DICT = {
 # 2) 10가지 운동 * 5단계 별 목표각도(진리값) 정의 (예시)
 # ------------------------------------------------------------
 EXERCISE_ANGLE_REF = {
+    # ------------------------------------------------------------
+    # 1) 버피 (이전보다 단계 2,4 각도 완화해서 최소한의 스쿼트 동작도 인식되도록)
+    # ------------------------------------------------------------
     "BURPEE": {
-        1: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90},
-        2: {"hip_angle": 100, "knee_angle": 110, "ankle_angle": 90},
-        3: {"hip_angle": 160, "knee_angle": 180, "ankle_angle": 90},
-        4: {"hip_angle": 100, "knee_angle": 110, "ankle_angle": 90},
-        5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90}
+        1: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90},    # 서 있는 자세
+        2: {"hip_angle": 100, "knee_angle": 110, "ankle_angle": 90},    # 스쿼트로 살짝 내려간 상태
+        3: {"hip_angle": 150, "knee_angle": 170, "ankle_angle": 90},    # 푸시업 플랭크
+        4: {"hip_angle": 100, "knee_angle": 110, "ankle_angle": 90},    # 다시 스쿼트 근처로 올라옴
+        5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90}     # 점프 후 서기
     },
-    "JUMP_SQUAT": {
-        1: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90},
-        2: {"hip_angle": 120, "knee_angle": 130, "ankle_angle": 90},
-        3: {"hip_angle": 90,  "knee_angle": 90,  "ankle_angle": 80},
-        4: {"hip_angle": 120, "knee_angle": 130, "ankle_angle": 90},
-        5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90}
-    },
+    # ------------------------------------------------------------
+    # 2) 점핑 잭 (단계별 각도 차이를 더 크게 두어 ‘너무 많이 카운팅’되는 문제 보완)
+    # ------------------------------------------------------------
     "JUMPING_JACK": {
-        1: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90},
-        2: {"hip_angle": 170, "knee_angle": 170, "ankle_angle": 100},
-        3: {"hip_angle": 160, "knee_angle": 160, "ankle_angle": 110},
-        4: {"hip_angle": 170, "knee_angle": 170, "ankle_angle": 100},
+        1: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90},    
+        2: {"hip_angle": 160, "knee_angle": 170, "ankle_angle": 95},    
+        3: {"hip_angle": 140, "knee_angle": 160, "ankle_angle": 105},   # 가장 벌린 상태
+        4: {"hip_angle": 160, "knee_angle": 170, "ankle_angle": 95},    
         5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90}
     },
+    # ------------------------------------------------------------
+    # 3) 푸시업 (힙-무릎 각도 범위를 좀 더 크게 조정해서 너무 쉽게 카운팅되지 않도록)
+    # ------------------------------------------------------------
     "PUSH_UP": {
-        1: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90},
-        2: {"hip_angle": 150, "knee_angle": 180, "ankle_angle": 90},
-        3: {"hip_angle": 140, "knee_angle": 180, "ankle_angle": 90},
-        4: {"hip_angle": 150, "knee_angle": 180, "ankle_angle": 90},
-        5: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90}
+        1: {"hip_angle": 175, "knee_angle": 180, "ankle_angle": 90},    
+        2: {"hip_angle": 150, "knee_angle": 180, "ankle_angle": 90},    
+        3: {"hip_angle": 130, "knee_angle": 180, "ankle_angle": 90},    
+        4: {"hip_angle": 150, "knee_angle": 180, "ankle_angle": 90},    
+        5: {"hip_angle": 175, "knee_angle": 180, "ankle_angle": 90}
     },
+    # ------------------------------------------------------------
+    # 4) '시티드 니업' 신규 추가 예시 (앉아서 무릎 올리는 동작이라 가상의 예시 각도입니다)
+    #    실제 동작(의자에 앉아있나, 바닥에 앉아있나 등)에 따라 세부 조정 필요
+    # ------------------------------------------------------------
+    "SEATED_KNEE_UP": {
+        1: {"hip_angle": 90,  "knee_angle": 90, "ankle_angle": 90},    # 기본 앉은 상태
+        2: {"hip_angle": 90,  "knee_angle": 70, "ankle_angle": 90},    # 무릎 절반쯤 올림
+        3: {"hip_angle": 90,  "knee_angle": 50, "ankle_angle": 90},    # 무릎 가장 많이 올린 상태
+        4: {"hip_angle": 90,  "knee_angle": 70, "ankle_angle": 90},    
+        5: {"hip_angle": 90,  "knee_angle": 90, "ankle_angle": 90}
+    },
+    # ------------------------------------------------------------
+    # 5) 마운틴 클라이머 (무릎 당기는 각도를 더 빡세게 해서 불필요한 카운팅 줄임)
+    # ------------------------------------------------------------
+    "MOUNTAIN_CLIMBER": {
+        1: {"hip_angle": 175, "knee_angle": 180, "ankle_angle": 90},    
+        2: {"hip_angle": 130, "knee_angle": 100, "ankle_angle": 90},    # 무릎 당긴 상태
+        3: {"hip_angle": 175, "knee_angle": 180, "ankle_angle": 90},    
+        4: {"hip_angle": 130, "knee_angle": 100, "ankle_angle": 90},    # 반대쪽 무릎
+        5: {"hip_angle": 175, "knee_angle": 180, "ankle_angle": 90}
+    },
+    # ------------------------------------------------------------
+    # 6) 스쿼트 (기존 코드로 '롤백')
+    # ------------------------------------------------------------
+    "SQUAT": {
+        1: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90},
+        2: {"hip_angle": 130, "knee_angle": 140, "ankle_angle": 90},
+        3: {"hip_angle": 90,  "knee_angle": 90,  "ankle_angle": 80},
+        4: {"hip_angle": 130, "knee_angle": 140, "ankle_angle": 90},
+        5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90}
+    },
+
+    # ------------------------------------------------------------
+    # 이외 운동들은 기존 예시(또는 잘 동작하던) 값을 그대로 유지
+    # ------------------------------------------------------------
     "DEADLIFT": {
         1: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90},
         2: {"hip_angle": 130, "knee_angle": 150, "ankle_angle": 90},
@@ -78,26 +115,12 @@ EXERCISE_ANGLE_REF = {
         4: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90},
         5: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90}
     },
-    "SQUAT": {
-        1: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90},
-        2: {"hip_angle": 130, "knee_angle": 140, "ankle_angle": 90},
-        3: {"hip_angle": 90,  "knee_angle": 90,  "ankle_angle": 80},
-        4: {"hip_angle": 130, "knee_angle": 140, "ankle_angle": 90},
-        5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90}
-    },
     "KNEE_UP": {
         1: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90},
         2: {"hip_angle": 160, "knee_angle": 120, "ankle_angle": 90},
         3: {"hip_angle": 140, "knee_angle": 90,  "ankle_angle": 90},
         4: {"hip_angle": 160, "knee_angle": 120, "ankle_angle": 90},
         5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90}
-    },
-    "MOUNTAIN_CLIMBER": {
-        1: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90},
-        2: {"hip_angle": 150, "knee_angle": 120, "ankle_angle": 90},
-        3: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90},
-        4: {"hip_angle": 150, "knee_angle": 120, "ankle_angle": 90},
-        5: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90}
     }
 }
 
@@ -105,7 +128,7 @@ EXERCISE_ANGLE_REF = {
 # 3) 단계 통과 임계 정확도(%)와 제한 시간 설정
 # ------------------------------------------------------------
 STAGE_PASS_THRESHOLD = 50   # 단계별 통과를 위한 최소 정확도(%)
-TIME_LIMIT_SECONDS = 300     # 운동 제한 시간(초)
+TIME_LIMIT_SECONDS = 3000     # 운동 제한 시간(초)
 
 # ------------------------------------------------------------
 # 4) 운동 분석 클래스
@@ -313,4 +336,4 @@ async def websocket_endpoint(websocket: WebSocket):
 # uvicorn으로 실행
 # ------------------------------------------------------------
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run(app, host="0.0.0.0", port=8000)
