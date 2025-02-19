@@ -91,7 +91,7 @@ const ChallengeMode = () => {
   const [exerciseGuide, setExerciseGuide] = useState(ExerciseGuide[1]);
 
   // 모듈화된 useWebcam 훅 적용: exerciseGuide.eng를 인자로 전달
-  const { exerciseFrame, accuracy, repCount, setRepCount, videoRef, canvasRef } =
+  const { exerciseFrame, accuracy, repCount, setRepCount, videoRef, canvasRef,isResetting } =
     useWebcam(exerciseGuide.eng);
 
   const [maxCount, setMaxCount] = useState(null);
@@ -267,14 +267,8 @@ const ChallengeMode = () => {
           );
 
           // 변경된 운동 종류 ML 서버에 반영
-          const newExercise =
-            data?.status.players?.[mynickname]?.action?.actionId;
+          const newExercise = data?.status.players?.[mynickname]?.action?.actionId;
           setExerciseGuide(ExerciseGuide[newExercise]);
-          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-            wsRef.current.send(
-              JSON.stringify({ exerciseType: exerciseGuide.eng })
-            );
-          }
 
           console.log('🔄 백에서 받은 데이터: ', data.status);
         }
@@ -417,7 +411,7 @@ const ChallengeMode = () => {
 
   // ✅ 게임 시작 시 1초마다 최신 정확도를 서버로 전송
   useEffect(() => {
-    if (isGameStarted && stompClient && isConnected) {
+    if (isGameStarted && stompClient && isConnected && !isResetting) {
       console.log(`✅ 정확도 전송 시작!`);
 
       console.log(`📡 정확도 업데이트: ${accuracy}%`);
@@ -439,7 +433,7 @@ const ChallengeMode = () => {
         stopAccuracyUpdate(); // ✅ 게임이 멈추거나 언마운트될 때 정확도 전송 중지
       };
     }
-  }, [isGameStarted, turn]); // ✅ 정확도 전송을 의존성에서 분리
+  }, [isGameStarted, turn, isResetting]); // ✅ 정확도 전송을 의존성에서 분리
 
   //사용자 및 몬스터의 공격 이펙트를 동적으로 받아오기 위한 코드
   const playerAttackAnimationSrc = playerCharacter

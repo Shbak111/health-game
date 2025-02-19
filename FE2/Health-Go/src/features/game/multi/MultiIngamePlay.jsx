@@ -98,7 +98,7 @@ const MultiInGamePlay = () => {
   const [maxCount, setMaxCount] = useState(null); // 목표 운동 개수
 
   // useWebcam 훅 사용
-  const { exerciseFrame, accuracy, repCount, setRepCount, videoRef, canvasRef } =
+  const { exerciseFrame, accuracy, repCount, setRepCount, videoRef, canvasRef, isResetting } =
     useWebcam(exerciseGuide.eng);
 
   // Audio 객체 생성
@@ -263,14 +263,8 @@ const MultiInGamePlay = () => {
           );
 
           // 변경된 운동 종류 ML 서버에 반영
-          const newExercise =
-            data?.status.players?.[mynickname]?.action?.actionId;
+          const newExercise = data?.status.players?.[mynickname]?.action?.actionId;
           setExerciseGuide(ExerciseGuide[newExercise]);
-          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-            wsRef.current.send(
-              JSON.stringify({ exerciseType: exerciseGuide.eng })
-            );
-          }
 
           setTurnType(data.status.players?.[mynickname].type); 
 
@@ -504,7 +498,7 @@ const MultiInGamePlay = () => {
 
   // ✅ 게임 시작 시 1초마다 최신 정확도를 서버로 전송
   useEffect(() => {
-    if (isGameStarted && stompClient && isConnected) {
+    if (isGameStarted && stompClient && isConnected && !isResetting) {
       console.log(`✅ 정확도 전송 시작!`);
       console.log(`📡 정확도 업데이트: ${accuracy}%`);
       console.log("전송 정확도 :", accuracy);
@@ -523,7 +517,7 @@ const MultiInGamePlay = () => {
         stopAccuracyUpdate(); 
       };
     }
-  }, [isGameStarted, turn]); 
+  }, [isGameStarted, turn, isResetting]); 
 
   // 사망 사운드 재생 함수
   const playDeathSound = (characterType) => {
