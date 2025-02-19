@@ -34,8 +34,8 @@ KEYPOINT_DICT = {
 
 # -----------------------------------------
 # 3) 운동별 5단계 목표각도(진리값) 정의
-#    - back_angle: 상체와 하체 연결 각도
-#    - JUMPING_JACK은 추가로 어깨 측면 각도(left/right_shoulder_lateral_angle)도 정의
+#    - 각 단계별로 필요한 관절각(도)을 정의
+#    - 아래는 예시이며, JUMPING_JACK만 팔 각도로만 다시 정의.
 # -----------------------------------------
 EXERCISE_ANGLE_REF = {
     "BURPEE": {
@@ -52,53 +52,36 @@ EXERCISE_ANGLE_REF = {
         4: {"hip_angle": 120, "knee_angle": 130, "ankle_angle": 90,  "back_angle": 150},
         5: {"hip_angle": 180, "knee_angle": 180, "ankle_angle": 90,  "back_angle": 180}
     },
+
+    # --- 점핑 잭(JUMPING_JACK)만 수정해서 팔 각도만 체크 ---
     "JUMPING_JACK": {
         # 1) 차렷 (팔·다리 모음): 기본 자세
         1: {
-            "hip_angle": 180,
-            "knee_angle": 180,
-            "ankle_angle": 90,
-            "back_angle": 180,
-            "left_shoulder_lateral_angle": 30,   # 팔 내림 상태
+            "left_shoulder_lateral_angle": 30,
             "right_shoulder_lateral_angle": 30
         },
-        # 2) 양팔을 좌우 90도 벌리기 (수평 T자), 다리 약간 벌림
+        # 2) 양팔을 좌우 90도 벌리기 (수평 T자)
         2: {
-            "hip_angle": 170,
-            "knee_angle": 170,
-            "ankle_angle": 100,
-            "back_angle": 180,
-            "left_shoulder_lateral_angle": 90,   # 옆으로 들었을 때
+            "left_shoulder_lateral_angle": 90,
             "right_shoulder_lateral_angle": 90
         },
-        # 3) 팔을 머리 위로 올리기 (A자 형태), 다리 계속 벌림
+        # 3) 팔을 머리 위로 올리기 (A자 형태)
         3: {
-            "hip_angle": 160,
-            "knee_angle": 160,
-            "ankle_angle": 100,
-            "back_angle": 180,
-            "left_shoulder_lateral_angle": 150,  # 머리 위로 올렸을 때
+            "left_shoulder_lateral_angle": 150,
             "right_shoulder_lateral_angle": 150
         },
-        # 4) 다시 양팔을 좌우 90도 (T자), 다리 계속 벌림
+        # 4) 다시 양팔을 좌우 90도 (T자)
         4: {
-            "hip_angle": 170,
-            "knee_angle": 170,
-            "ankle_angle": 100,
-            "back_angle": 180,
             "left_shoulder_lateral_angle": 90,
             "right_shoulder_lateral_angle": 90
         },
         # 5) 차렷 자세로 복귀 (팔·다리 모음)
         5: {
-            "hip_angle": 180,
-            "knee_angle": 180,
-            "ankle_angle": 90,
-            "back_angle": 180,
             "left_shoulder_lateral_angle": 30,
             "right_shoulder_lateral_angle": 30
         }
     },
+
     "PUSH_UP": {
         1: {"hip_angle": 170, "knee_angle": 180, "ankle_angle": 90, "back_angle": 180,
             "left_elbow_angle": 180, "right_elbow_angle": 180},
@@ -234,19 +217,13 @@ class ExercisePhaseAnalyzer:
 
         landmarks = results.pose_landmarks.landmark
         
-        # ---- (기본) 힙, 무릎, 발목 각도 ----
+        # ---- (기본) 힙, 무릎, 발목, 팔, 등 각도 계산 (필요시 사용) ----
         hip_angle = self.calculate_angle(landmarks, 'LEFT_SHOULDER', 'LEFT_HIP', 'LEFT_KNEE')
         knee_angle = self.calculate_angle(landmarks, 'LEFT_HIP', 'LEFT_KNEE', 'LEFT_ANKLE')
         ankle_angle = self.calculate_angle(landmarks, 'LEFT_KNEE', 'LEFT_ANKLE', 'LEFT_FOOT_INDEX')
-
-        # ---- (추가) 팔(엘보) 각도: 왼팔/오른팔 ----
         left_elbow_angle = self.calculate_angle(landmarks, 'LEFT_SHOULDER', 'LEFT_ELBOW', 'LEFT_WRIST')
         right_elbow_angle = self.calculate_angle(landmarks, 'RIGHT_SHOULDER', 'RIGHT_ELBOW', 'RIGHT_WRIST')
-
-        # ---- (추가) 상체와 하체를 잇는 "백 앵글" ----
         back_angle = self.calculate_angle(landmarks, 'LEFT_SHOULDER', 'LEFT_HIP', 'LEFT_ANKLE')
-
-        # ---- (추가) 어깨 측면 각도 (shoulder lateral angle) ----
         left_shoulder_lateral_angle = self.calculate_angle(landmarks, 'LEFT_HIP', 'LEFT_SHOULDER', 'LEFT_ELBOW')
         right_shoulder_lateral_angle = self.calculate_angle(landmarks, 'RIGHT_HIP', 'RIGHT_SHOULDER', 'RIGHT_ELBOW')
 
@@ -312,6 +289,7 @@ class ExercisePhaseAnalyzer:
 
         target_angles = EXERCISE_ANGLE_REF[self.exercise_type][self.current_stage]
         
+        # 현재 스테이지에서 필요한 키만 비교
         common_keys = set(current_angles.keys()) & set(target_angles.keys())
         if not common_keys:
             return 0
