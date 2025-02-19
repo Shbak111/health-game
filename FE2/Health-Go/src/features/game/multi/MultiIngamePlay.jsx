@@ -116,6 +116,13 @@ const MultiInGamePlay = () => {
   const [attackSound] = useState(new Audio(heavyPunchSound));
   const [failSound] = useState(new Audio(attackFailSound));
 
+
+  // 상대 정보
+  const [enemmyExercise, setEnemyExercise] = useState(null);
+  const [enemyCount, setEnemyCount] = useState(null);
+  const [enemyMaxCount, setEnemyMaxCount] = useState(null);
+
+
   useEffect(() => {
     if (!isConnected) {
       navigate("/multi", {
@@ -323,7 +330,10 @@ const MultiInGamePlay = () => {
           // 변경된 운동 종류 ML 서버에 반영
           const newExercise =
             data?.status.players?.[mynickname]?.action?.actionId;
+          const newEnemyExercise = data?.status.players?.[enemyNickname]?.action?.actionId;
           setExerciseGuide(ExerciseGuide[newExercise]);
+          setEnemyExercise(ExerciseGuide[newEnemyExercise]);
+          setEnemy
           if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
             wsRef.current.send(
               JSON.stringify({ exerciseType: exerciseGuide.eng })
