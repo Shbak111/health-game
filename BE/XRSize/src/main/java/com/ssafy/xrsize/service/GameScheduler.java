@@ -28,24 +28,35 @@ public class GameScheduler {
     public void startGameScheduler(String roomId) {
         RoomStatus roomStatus = gameService.findRoom(roomId);
 
+        if (roomStatus == null || !"INGAME".equals(roomStatus.getStatus())) {
+            return; // 유효하지 않은 상태라면 실행하지 않음
+        }
+
         if (roomSchedulers.containsKey(roomId)) {
             return; // 이미 스케줄링 중이라면 중복 실행 방지
         }
 
         ScheduledFuture<?> scheduledTask = scheduledExecutorService.scheduleAtFixedRate(() -> {
-            // 플레이어가 강제종료 되거나 뭐 그러면 scheduled 종료
-            if(roomStatus == null || roomStatus.getPlayers().isEmpty()) {
-                gameService.removeRoom(roomId);
+            RoomStatus currentStatus = gameService.findRoom(roomId); // ✅ 최신 상태 가져오기
+
+            // ✅ 방이 삭제되었거나 플레이어가 모두 나가면 중단
+            if (currentStatus == null || currentStatus.getPlayers().isEmpty()) {
+                System.out.println("Room " + roomId + " is empty or deleted. Stopping scheduler.");
+                stopGameScheduler(roomId, currentStatus);
                 return;
             }
-            if (!"INGAME".equals(roomStatus.getStatus())) {
-                stopGameScheduler(roomId, roomStatus);
-                if("MULTI".equals(roomStatus.getType())) {
+
+            // ✅ 게임 상태가 INGAME이 아닌 경우 종료
+            if (!"INGAME".equals(currentStatus.getStatus())) {
+                System.out.println("Room " + roomId + " is not in INGAME state. Current state: " + currentStatus.getStatus());
+                stopGameScheduler(roomId, currentStatus);
+                if("MULTI".equals(currentStatus.getType())) {
                     gameService.saveMultiResult(roomId);
                 }
                 gameService.sendResult(roomId);
-                return; // 게임이 종료되면 스케줄 종료
+                return;
             }
+
             updateStatus(roomId, roomStatus);
         }, 0, 1, TimeUnit.SECONDS);
 
@@ -63,7 +74,7 @@ public class GameScheduler {
         // 제거
         ScheduledFuture<?> scheduledTask = roomSchedulers.remove(roomId);
         if (scheduledTask != null) {
-            scheduledTask.cancel(false); // 실행 중인 작업을 즉시 취소하지 않고 안전하게 종료
+            scheduledTask.cancel(true); // 실행 중인 작업을 즉시 취소하지 않고 안전하게 종료
         }
     }
 
@@ -147,7 +158,7 @@ public class GameScheduler {
         // 현재 실행 중인 스케줄러 중단
         ScheduledFuture<?> scheduledTask = roomSchedulers.remove(roomId);
         if (scheduledTask != null) {
-            scheduledTask.cancel(false); // 현재 실행 중인 작업을 즉시 취소하지 않고 안전하게 종료
+            scheduledTask.cancel(true); // 현재 실행 중인 작업을 즉시 취소하지 않고 안전하게 종료
         }
 
         // 클라이언트에게 상태 업데이트 전송
@@ -156,6 +167,9 @@ public class GameScheduler {
         simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
 
         System.out.println("Game Paused for Room " + roomId);
+
+        // ✅ 방 삭제 이후에도 roomSchedulers에 남아있는지 확인
+        System.out.println("roomSchedulers.containsKey(roomId) after removal: " + roomSchedulers.containsKey(roomId));
     }
 
     // ✅ 특정 roomId의 게임을 다시 시작
