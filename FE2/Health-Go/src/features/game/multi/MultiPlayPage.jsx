@@ -259,14 +259,18 @@ const MultiPlayPage = () => {
         <div className="multiplay-character-panel">
           <div className="multiplay-character-image">
             <img src={characterImage} alt="Character" />
-          </div>
-          <div className="multiplay-character-info">
-            <div className="multiplay-grade-info">
-              <img
+            <hr />
+            <p className="rank-text">랭크</p>
+            <img
                 src={`http://localhost:8080${user?.tier}`}
                 alt="tier"
                 className="multipage-tier-img"
               />
+              <hr />
+          </div>
+          <div className="multiplay-character-info">
+            <p className="my-profile-text">내 정보</p>
+            <div className="multiplay-grade-info">
               <span className="multiplay-nickname">{user?.nickname}</span>
             </div>
             <div className="multiplay-stats">
