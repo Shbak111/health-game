@@ -183,7 +183,7 @@ const Profile = () => {
         {/* 우측: 유저 정보 */}
         <div className="info-section">
           <div className="title">
-            <h2>{user.nickname}님</h2>
+            <h2>{user.nickname} 님</h2>
             <img src={change} alt="change_button" className="nickname-change-button" onClick={openModal}/>
           </div>
 
@@ -198,7 +198,7 @@ const Profile = () => {
             </div>
             <div className="stat-row">
               <span>챌린지 모드</span>
-              <span className="stat-value">{user.damageSum}</span>
+              <span className="stat-value">{user.damageSum} ({user.challengeRank}등)</span>
             </div>
             <div className="stat-row">
               <span>멀티 모드</span>

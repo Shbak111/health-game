@@ -227,7 +227,7 @@ const ChallengeMode = () => {
         }),
       });
       console.log(`🚪 플레이어 ${mynickname}가 방 ${roomId}에서 퇴장`);
-      navigate(-1, { replace: true });
+      navigate("/main", { replace: true });
     }
   };
 
@@ -239,6 +239,12 @@ const ChallengeMode = () => {
   useEffect(() => {
     console.log('a', stompClient);
     console.log('b', isConnected);
+
+    // if (!isConnected) {
+    //   console.log("연결 끊김..ㅠ")
+    //   onExitRoom();
+    // }
+
     console.log('c', roomId);
     if (stompClient && isConnected && roomId) {
       console.log(`🔗 게임 WebSocket 구독 시작: /topic/${roomId}/status`);
@@ -481,7 +487,7 @@ const ChallengeMode = () => {
       )}
 
       {/* 중앙에 운동 제한 시간 및 남은 턴 표시 */}
-      <div className="single-game-timer">
+      <div className="challenge-game-timer">
         <h2>현재 턴: {turn}/10</h2>
         <h2>제한 시간: {timeLeft}s</h2>
       </div>
@@ -496,7 +502,7 @@ const ChallengeMode = () => {
       </div>
 
       {/* 나와 상대 플레이어어 */}
-      <div className="battle-scene">
+      <div className="challenge-battle-scene">
         <img src={playerCharacter} alt="Player" className="character-player" />
         {attackAnimation && (
           <img

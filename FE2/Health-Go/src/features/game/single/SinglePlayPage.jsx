@@ -1,20 +1,31 @@
 import "./SinglePlayPage.css";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import BackButton from "../../../commons/button/BackButton";
 import { getStompClient } from "../../../middleware/websocketMiddleware";  // getStompClient import 추가
 import { api } from "../../../commons/api/api.js"
 import buttonClickSound from '../../../assets/audio/buttons/button-click.wav';  // 추가
+import { getInfoUser } from "../../auth/authSlice.js";
 
 const SinglePlayMode = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [showStageInfo, setShowStageInfo] = useState(false);
   const [showChallengeInfo, setShowChallengeInfo] = useState(false);
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 확인
   const stompClient = getStompClient();  // useSelector 대신 getStompClient() 사용
   const user = useSelector((state) => state.auth.user);  // user 정보 가져오기
   const [hoverSound] = useState(new Audio(buttonClickSound));  // 추가
+
+
+  useEffect(() => {
+    const loginId = localStorage.getItem("loginId");
+    if (loginId) {
+      console.log("🔥 Redux 상태 복원: 회원 정보 조회 실행");
+      dispatch(getInfoUser(loginId)); // ✅ Redux 상태 복원
+    }
+  }, [dispatch]);
 
   const handleStageModeClick = () => {
     navigate("/stage-mode");
