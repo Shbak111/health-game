@@ -1,5 +1,6 @@
 package com.ssafy.xrsize.controller.solo_play;
 
+import com.ssafy.xrsize.controller.GameController;
 import com.ssafy.xrsize.dto.solo_play.Player;
 import com.ssafy.xrsize.dto.solo_play.RoomStatus;
 import com.ssafy.xrsize.exception.XRSizeCustomException;
@@ -8,6 +9,8 @@ import com.ssafy.xrsize.service.GameScheduler;
 import com.ssafy.xrsize.service.solo_play.MonsterService;
 import com.ssafy.xrsize.service.solo_play.GameService;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,42 +37,36 @@ public class WebSocketController {
     private final GameService gameService;
     private final GameScheduler gameScheduler;
 
-    // 연결 종료 이벤트 발생시 해당 메서드 실행
+    private static final Logger logger = LoggerFactory.getLogger(WebSocketController.class);
+
     @EventListener
     public void handleWebSocketDisconnect(SessionDisconnectEvent event) {
         StompHeaderAccessor headerAccessor = StompHeaderAccessor.wrap(event.getMessage());
         String sessionId = headerAccessor.getSessionId();
         String nickname = gameService.sessionIdToNickname(sessionId);
 
-        System.out.println("WebSocket disconnected: sessionId = " + sessionId);
+        logger.info("WebSocket disconnected: sessionId = {}", sessionId);
 
-        // 연결 끊기면 방 업데이트 해주는 코드
-        // 근데 지금은 단순하게 player가 빠진 rooomStatus 데이터를 제공하기만 함
-        // 그래서 이런 경우에 즉, INGAME인 상태에 players의 size가 2이하가 되면 남아 있는 플레이어에게 승리 저장,
-        // 지금 지워지는 유저에게는 패배를 저장하는 로직을 실행 시키면 될듯?
         Player player = gameService.getPlayerByNickname(nickname);
 
-        if(!"WAIT".equals(player.getStatus())) {
+        if (!"WAIT".equals(player.getStatus())) {
             gameService.sendResult(player.getRoomId());
         }
 
-        // 연결 종료 시 플레이어 상태가 WAIT이 아니었으면, 방 참가 중이라는 뜻이기 때문에 해당 room에서도 삭제
         try {
             gameService.removePlayerFromRooms(sessionId);
         } catch (Exception e) {
             throw new XRSizeCustomException(XRSizeErrorCode.INVALID_ROOM_ID);
         }
-        // 연결 종료 시 sessionId에 해당하는 플레이어 데이터 정리
+
         try {
             gameService.removePlayerBySessionId(sessionId);
         } catch (Exception e) {
             throw new XRSizeCustomException(XRSizeErrorCode.INVALID_PLAYER);
         }
 
-        // 연결 종료 후 현재 플레이어들 log 용 코드
-        Map<String, Player> players = gameService.getPlayers();
-        System.out.println("Removed player with sessionId: " + sessionId);
-        System.out.println("current users: " + players);
+        logger.info("Removed player with sessionId: {}", sessionId);
+        logger.info("Current users: {}", gameService.getPlayers());
     }
 
     // 웹소켓 초기 연결 시
@@ -81,9 +78,8 @@ public class WebSocketController {
         int character = (int) request.get("character");
 
         gameService.addPlayer(sessionId, nickname, userId, character);
-        System.out.println("added player: " + gameService.getPlayerByNickname(nickname));
+        logger.info("Added player: {}", gameService.getPlayerByNickname(nickname));
 
-        // 클라이언트로 메시지 전송
         simpMessagingTemplate.convertAndSend("/topic/hello", "Hello! " + nickname + " You entered the game");
     }
 
@@ -99,30 +95,23 @@ public class WebSocketController {
         int difficulty = (int) request.get("difficulty");
         String type = (String) request.get("type");
 
-        // 대기하면서 플레이어를 검색
         Player player = gameService.getPlayerByNickname(nickname);
 
-        System.out.println("try join game: " + roomId + " nickname: " + nickname);
-        System.out.println(player);
+        logger.info("Try join game: {} | nickname: {}", roomId, nickname);
+        logger.info("Player: {}", player);
 
-        // 싱글 플레이 기준 방 생성자는 항상 MANAGER 임
         player.setGrant("MANAGER");
-        // 방 생성
         gameService.generateRoom(roomId, type, difficulty, title);
-        // 방 참가
         gameService.joinRoom(roomId, player);
 
-        // 방에 참가 한 후
         Map<String, Object> statResponse = new HashMap<>();
-        // 참가자 등 최소한의 정보를 가진 roomStatus 업데이트
         RoomStatus room = gameService.findRoom(roomId);
         statResponse.put("status", room);
-        System.out.println("참가 후 방 정보: " + room);
-        // 클라이언트로 메시지 전송
+        logger.info("Joined room: {}", room);
+
         simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", statResponse);
-        // 방 생성 후 리스트 반환
         gameService.selectRoomList(type);
-        
+
         return ResponseEntity.ok(roomId + " generate success");
     }
 
@@ -130,7 +119,6 @@ public class WebSocketController {
     @MessageMapping("/game/list")
     public void selectRooms(Map<String, Object> request) {
         String type = (String) request.get("type");
-
         gameService.selectRoomList(type);
     }
 
@@ -142,13 +130,15 @@ public class WebSocketController {
         String sessionId = headerAccessor.getSessionId();
         String nickname = gameService.sessionIdToNickname(sessionId);
         Player player = gameService.getPlayerByNickname(nickname);
-        
+
         // 권한 참가자로 설정
         player.setGrant("PARTICIPANT");
         // 참가하고자 하는 방에 참가
         gameService.joinRoom(roomId, player);
         // 방 상태 전파
         gameService.selectRoomStatus(roomId);
+        // 방 리스트 업데이트
+        gameService.selectRoomList("MULTI");
     }
 
     // 그냥 방 스탯 단순 조회
@@ -172,12 +162,10 @@ public class WebSocketController {
         try {
             response.put("status", gameService.findRoom(roomId));
         } catch (Exception e) {
-            System.out.println("이미 존재하지 않는 방입니다.");
+            logger.warn("Room does not exist: {}", roomId);
         }
-        // 방에 아직 있을 모든 클라이언트에게 메시지 전송
-        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
 
-        // 나간 플레이어에게 메세지 전송
+        simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", response);
         simpMessagingTemplate.convertAndSend("/topic/" + nickname + "/hello", "방 나가기 성공");
     }
 
@@ -196,7 +184,7 @@ public class WebSocketController {
         String roomId = (String) request.get("roomid");
         String sessionId = headerAccessor.getSessionId();
         String nickname = gameService.sessionIdToNickname(sessionId);
-        
+
         // 준비 상태 변경
         gameService.readyGame(roomId, nickname);
         // 변경된 준비 상태 전파
@@ -207,14 +195,13 @@ public class WebSocketController {
     @MessageMapping("/game/solo/start_game")
     public void startGame(Map<String, Object> request) {
         String roomId = (String) request.get("roomid");
-        System.out.println("게임 시작 요청 받음!!! : " + roomId);
+        logger.info("게임 시작 요청 받음: {}", roomId);
         gameService.changePlayerAndRoomToIngame(roomId);
-        // 게임 스케쥴링 시작
         gameScheduler.startGameScheduler(roomId);
 
         simpMessagingTemplate.convertAndSend("/topic/" + roomId + "/status", "game start");
     }
-    
+
     // 멀티 플레이의 경우 인게임 페이지로 진입하는 것을 알려줘야 함. 그러기 위한 메서드
     @MessageMapping("/game/solo/flag")
     public void listenStartFlag(Map<String, Object> request) {
@@ -251,7 +238,7 @@ public class WebSocketController {
         String nickname = gameService.sessionIdToNickname(sessionId);
         // 참가할 수 있는 방 아이디 가져오기
         String roomId = gameService.quickMatch();
-        System.out.println("퀵매칭 결과: " + roomId);
+        logger.info("큌매칭 결과: {}", roomId);
         // 결과 roomId를 리턴 (null or String)
         Map<String, Object> response = new HashMap<>();
         response.put("roomid", roomId);
