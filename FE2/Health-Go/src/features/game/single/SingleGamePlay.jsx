@@ -15,7 +15,7 @@ import knockoutSoundEffect from '../../../assets/audio/attack/knocking_out.mp3';
 import ExerciseGuide from "../ExerciseGuide";
 import countDownSound from '../../../assets/audio/game/countDown.mp3';
 import { useWebcam } from '../../../commons/webcam/hooks/useWebcam';
-import shield from "../../../assets/images/shield.png";
+import shieldImage from "../../../assets/images/shield.png";
 //사진 import를 위해 환경변수를 이용한 경로 지정
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -436,7 +436,7 @@ const SingleGamePlay = () => {
                 setDefenseSuccess("user-defense-success");
                 setDamageText("방어 성공!");
                 setDamagePosition({ top: "30%", left: "30%" });
-                setShield(shield)
+                setShield(shieldImage)
               } else {
                 // 방어 실패 시 애니메이션과 사운드 설정
                 knockoutSound.currentTime = 0;
@@ -722,7 +722,7 @@ const SingleGamePlay = () => {
             {damageText}
           </span>
         )}
-        {defenseSuccess === "user-defense-success" && <img src={shield} alt="shield" className="shield-img" />}
+        {defenseSuccess === "user-defense-success" && <img src={shieldImage} alt="shield" className="shield-img" />}
         {defenseSuccess !== null && (
           <span
             className={`damage-text ${
