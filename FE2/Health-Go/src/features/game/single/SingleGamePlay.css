@@ -335,6 +335,7 @@ body {
 .single-webcam-view {
   height: 50%;
   border-radius: 1rem;
+  transform: scaleX(-1)
 }
 
 .single-video-label {
