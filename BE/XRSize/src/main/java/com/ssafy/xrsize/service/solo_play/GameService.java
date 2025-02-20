@@ -43,7 +43,7 @@ public class GameService {
     // 난이도별 종료 턴 설정
     private static final Map<Integer, Integer> TURN_LIMITS = Map.of(
             1, 5,
-            2, 6,
+            2, 3,
             3, 7
     );
 

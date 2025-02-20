@@ -43,6 +43,9 @@ const ChallengeMode = () => {
 
   // 챌린지 모드 전용 상태
   const [player, setPlayer] = useState(false);
+
+  const [maxTurn, setMaxTurn] = useState(10);
+
   const [remainingTime, setRemainingTime] = useState(300);
 
   const [playerCharacter, setPlayerCharacter] = useState(null);
@@ -50,8 +53,8 @@ const ChallengeMode = () => {
 
   // 게임 진행 관련 상태
   const [turn, setTurn] = useState(1);
-  const [maxTurn, setMaxTurn] = useState(1);
-  const [nextExercise, setNextExercise] = useState('스쿼트');
+  // const [maxTurn, setMaxTurn] = useState(1);
+  // const [nextExercise, setNextExercise] = useState('스쿼트');
   const [exerciseCount, setExerciseCount] = useState(0); // 수행한 운동 횟수
   const [showResult, setShowResult] = useState(false); // 결과 모달 상태
   const [timeLeft, setTimeLeft] = useState(30); // ✅ 운동 제한시간 30초
@@ -476,7 +479,10 @@ const ChallengeMode = () => {
 
       {/* 나와 상대 플레이어어 */}
       <div className="challenge-battle-scene">
-        <img src={playerCharacter} alt="Player" className="character-player" />
+        <div className="single-player-box">
+          <img src={playerCharacter} alt="Player" className="single-character-player" />
+          <p className="challenge-nickname">{mynickname}</p>
+        </div>
         {attackAnimation && (
           <img
             src={playerAttackAnimationSrc}
@@ -511,13 +517,16 @@ const ChallengeMode = () => {
           </span>
         )}
 
-        <img
-          src={enemyCharacter}
-          alt="Enemy"
-          className={`character-enemy ${
-            attackSuccess === 'user-attack-success' ? 'enemy-hit' : ''
-          }`}
-        />
+        <div className="single-monster-box">
+          <img
+            src={enemyCharacter}
+            alt="Enemy"
+            className={`single-character-enemy ${
+              attackSuccess === 'user-attack-success' ? 'enemy-hit' : ''
+            }`}
+          />
+          <p className="challenge-nickname">Challenge Boss</p>
+        </div>
       </div>
 
       {/* 웹캠 & 운동 상태 */}
@@ -582,6 +591,9 @@ const ChallengeMode = () => {
         <div className="pause-modal">
           <h2>정말 그만하고 나가시겠습니까???</h2>
           <div className="pause-modal-buttons">
+            <button className="resume-button" onClick={() => setshowExitModal(false)}>
+              취소
+            </button>
             <button className="exit-button" onClick={onExitRoom}>
               게임 나가기
             </button>

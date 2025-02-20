@@ -294,8 +294,9 @@ body {
   background-color: white;
   border-radius: 5px;
   white-space: nowrap;
-  width: fit-content; /* 박스 크기를 내용에 맞게 자동 조절 */
+  width: 110%; /* 박스 크기를 내용에 맞게 자동 조절 */
   max-width: 250px; /* 최대 너비 제한 */
+  font-size: 1.5rem;
 }
 
 .player {
@@ -334,6 +335,7 @@ body {
 .single-webcam-view {
   height: 50%;
   border-radius: 1rem;
+  transform: scaleX(-1)
 }
 
 .single-video-label {
@@ -437,28 +439,28 @@ body {
 
 .user-attack-img {
   margin: auto;
-  animation: user-attack-move 0.8s linear forwards;
+  animation: user-attack-move 1.5s linear forwards;
 }
 
 @keyframes user-attack-move {
   0% {
-    left: 30%;
+    left: 35%;
     opacity: 1;
   }
   100% {
-    left: 45%;
+    left: 50%;
     opacity: 1;
   }
 }
 
 .monster-attack-img {
   margin: auto;
-  animation: monster-attack-move 0.8s linear forwards;
+  animation: monster-attack-move 1.5s linear forwards;
 }
 
 @keyframes monster-attack-move {
   0% {
-    left: 40%;
+    left: 50%;
     opacity: 1;
   }
   100% {
@@ -589,7 +591,7 @@ body {
 
 /* 플레이어 피격 애니메이션 */
 .user-hit {
-  animation: user-hit 0.3s ease-in-out;
+  animation: user-hit 0.5s ease-in-out;
 }
 
 @keyframes user-hit {
@@ -603,7 +605,7 @@ body {
 
 /* 몬스터 피격 애니메이션 */
 .enemy-hit {
-  animation: enemy-hit 0.3s ease-in-out;
+  animation: enemy-hit 0.5s ease-in-out;
 }
 
 @keyframes enemy-hit {
@@ -623,7 +625,7 @@ body {
   top: 10%;
   left: 50%;
   transform: translateX(-50%);
-  animation: damage-float 1s ease-in-out;
+  animation: damage-float 2s ease-in-out;
 }
 
 @keyframes damage-float {

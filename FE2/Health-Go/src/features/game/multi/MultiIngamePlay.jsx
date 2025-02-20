@@ -749,6 +749,7 @@ const MultiInGamePlay = () => {
         <div className="multi-exercise-status">
           {!success && !fail && (
             <div className="multi-exercise-stat">
+              <div className="multi-exercise-stat-container">
               <div className="my-exercise-stat">
                 <p className="multi-exercise-stat-title">내 운동 상태</p>
                 <p className="single-exercise-stat-p">
@@ -792,18 +793,19 @@ const MultiInGamePlay = () => {
                   </span>
                 </p>
               </div>
-            </div>
-          )}
-          <div className="exercise-status-container">
-            <ExerciseStatus
-              accuracy={accuracy}
-              isGameStarted={isGameStarted}
-              timeLeft={timeLeft}
-              timeSpend={timeSpend}
-            />
-          </div>
-          {success && <img className="success" src={SUCCESS} />}
-          {fail && <img className="fail" src={FAIL} />}
+              </div>
+              <div className="exercise-status-container">
+                <ExerciseStatus
+                  accuracy={accuracy}
+                  isGameStarted={isGameStarted}
+                  timeLeft={timeLeft}
+                  timeSpend={timeSpend}
+                  />
+              </div>
+                  </div>
+                )}
+                {success && <img className="success" src={SUCCESS} />}
+                {fail && <img className="fail" src={FAIL} />}
         </div>
       </div>
 

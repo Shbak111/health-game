@@ -19,6 +19,8 @@ public class DamageRankingDTO {
     @JsonProperty("damage_sum") // ✅ JSON 응답에서 damage_sum을 유지하도록 설정
     private float damageSum;
 
+    private int characterImg;
+
     private int ranking;
 }
 

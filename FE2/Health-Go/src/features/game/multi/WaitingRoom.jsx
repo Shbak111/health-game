@@ -213,9 +213,9 @@ const WaitingRoom = () => {
                     <img src={`${API_URL}/images${player.tier}`} alt="tier" className="waiting-tier" />
                     <p className="multiplay-nickname">{player.nickname}</p>
                   </div>
-                  <p className="multiplay-stats">전적: {player.count}승</p>
+                  <p className="multiplay-stats">전적: {user?.multiWin}승 {user?.multiLose}패</p>
                   <p className="multiplay-accuracy">
-                    평균 정확도: {player.accuracy}%
+                    평균 정확도: {user?.avgAccuracy}%
                   </p>
                   <p className="multiplay-status">
                     {player.status === "READY" ? "준비 완료" : "대기 중"}
