@@ -3,6 +3,12 @@ import BackButton from '../../commons/button/BackButton';
 import buttonSound from '../../assets/audio/buttons/buttonSwitch.mp3';
 import { useState, useEffect } from 'react';
 import { getDamageRanking, getMultiWinRanking } from '../../commons/api/api';
+import man1 from '../../assets/images/character/man1.png';
+import man2 from '../../assets/images/character/man2.png';
+import man3 from '../../assets/images/character/man3.png';
+import woman1 from '../../assets/images/character/woman1.png';
+import woman2 from '../../assets/images/character/woman2.png';
+import woman3 from '../../assets/images/character/woman3.png';
 
 const RankingPage = () => {
   const [challengeRanking, setChallengeRanking] = useState([]);
@@ -10,6 +16,9 @@ const RankingPage = () => {
   const [challengePage, setChallengePage] = useState(0);
   const [multiplayerPage, setMultiplayerPage] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+
+  
+
 
   useEffect(() => {
     const fetchRankings = async () => {
@@ -20,17 +29,31 @@ const RankingPage = () => {
         ]);
 
         setChallengeRanking(
-          damageData.map((player, index) => ({
-            rank: index + 1,
-            name: player.nickname,
-            score: player.damage_sum || 0
-          }))
+          damageData.map((player, index) => {
+            // 캐릭터 이미지 매핑
+            const characterImages = {
+              1: man1,
+              2: man2,
+              3: man3,
+              4: woman1,
+              5: woman2,
+              6: woman3,
+            };
+            
+            return {
+              rank: index + 1,
+              name: player.nickname,
+              score: player.damage_sum || 0,
+              characterImg: characterImages[player.characterImg] || man1 // 기본값으로 man1 설정
+            };
+          })
         );
 
         setMultiplayerRanking(
           multiWinData.map((player, index) => ({
             rank: index + 1,
             name: player.nickname,
+            tier: player.tier,
             point: player.multi_point || 0
           }))
         );
@@ -108,7 +131,11 @@ const RankingPage = () => {
                   {position === 1 && <div className="crown">👑</div>}
                   <div className={`podium-bar ${rankClass}`}>
                     <div className="player-circle">
-                      <div className="player-icon">👤</div>
+                      <img 
+                        src={player.characterImg}
+                        alt="character"
+                        className="podium-character-icon"
+                      />
                     </div>
                   </div>
                   <div className="podium-name">@{player.name}</div>
@@ -132,7 +159,7 @@ const RankingPage = () => {
                 <tr key={player.rank}>
                   <td>{player.rank}</td>
                   <td>{player.name}</td>
-                  <td>{player.score?.toLocaleString() || "0"}</td> {/* ✅ 안전하게 처리 */}
+                  <td>{player.score?.toLocaleString() || "0"}</td>
                 </tr>
               ))}
             </tbody>
@@ -171,7 +198,11 @@ const RankingPage = () => {
                   {position === 1 && <div className="crown">👑</div>}
                   <div className={`podium-bar ${rankClass}`}>
                     <div className="player-circle">
-                      <div className="player-icon">👤</div>
+                      <img 
+                        src={`http://localhost:8080${player.tier}`}
+                        alt="tier"
+                        className="podium-tier-icon"
+                      />
                     </div>
                   </div>
                   <div className="podium-name">@{player.name}</div>
@@ -194,7 +225,14 @@ const RankingPage = () => {
               {multiplayerDisplayed.length > 0 && multiplayerDisplayed.map((player) => (
                 <tr key={player.rank}>
                   <td>{player.rank}</td>
-                  <td>{player.name}</td>
+                  <td>
+                    <img 
+                      src={`http://localhost:8080${player.tier}`}
+                      alt="tier" 
+                      className="tier-icon"
+                    />
+                    {player.name}
+                  </td>
                   <td>{player.point?.toLocaleString() || "0"}</td> {/* ✅ 안전하게 처리 */}
                 </tr>
               ))}

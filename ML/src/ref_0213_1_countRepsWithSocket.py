@@ -16,6 +16,7 @@ import asyncio
 import requests
 import os
 import base64
+from fastapi import WebSocketDisconnect
 
 # ------------------------------------------------------------
 # 1) MediaPipe Pose 랜드마크 키포인트 인덱스 매핑
@@ -336,10 +337,14 @@ async def websocket_endpoint(websocket: WebSocket):
 
             await asyncio.sleep(0.01)
             
+    except WebSocketDisconnect:
+        print("WebSocket disconnected")
     except Exception as e:
         print(f"WebSocket error: {str(e)}")
     finally:
-        await websocket.close()
+        # 연결이 이미 닫혔는지 확인
+        if not websocket.client_state.disconnected:
+            await websocket.close()
         print("WebSocket connection closed")
 
 if __name__ == "__main__":
