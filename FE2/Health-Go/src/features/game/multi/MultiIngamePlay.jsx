@@ -31,6 +31,7 @@ const MultiInGamePlay = () => {
   const firstExercise = location.state?.firstExercise || 3;
   const firstEnemyExercise = location.state?.enemyExercise || 3;
   const user = useSelector((state) => state.auth.user);
+  const [maxTurn, setMaxTurn] = useState(10);
   const mynickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기 // ✅ 현재 플레이어 닉네임 (임시 값)
 
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 가져오기
@@ -106,13 +107,13 @@ const MultiInGamePlay = () => {
   const [attackSound] = useState(new Audio(heavyPunchSound));
   const [failSound] = useState(new Audio(attackFailSound));
 
-
   // 상대 정보
-  const [enemyExercise, setEnemyExercise] = useState(ExerciseGuide[firstEnemyExercise]);
+  const [enemyExercise, setEnemyExercise] = useState(
+    ExerciseGuide[firstEnemyExercise]
+  );
   const [enemyCount, setEnemyCount] = useState(null);
   const [enemyMaxCount, setEnemyMaxCount] = useState(null);
   const [enemyAccuracy, setEnemyAccuracy] = useState(null);
-
 
   useEffect(() => {
     if (!isConnected) {
@@ -265,7 +266,7 @@ const MultiInGamePlay = () => {
           // ✅ 조건문 없이 그대로 반영
           setTimeSpend(data.status.spendTime);
           setTurn(data.status.turn);
-
+          setMaxTurn(data.status.maxTurn);
           setTier(data.status.players[enemyNickname].tier);
 
           setExerciseCount(data.status.players?.[mynickname]?.count || 0);
@@ -273,11 +274,19 @@ const MultiInGamePlay = () => {
             data.status.players?.[mynickname]?.action?.normalCount || 10
           );
           setEnemyCount(data.status.players?.[enemyNickname]?.count || 0);
-          setEnemyMaxCount(data.status.players?.[enemyNickname]?.action?.normalCount || 0)
-          setEnemyAccuracy(data.status.players?.[enemyNickname]?.accuracy)
+          setEnemyMaxCount(
+            data.status.players?.[enemyNickname]?.action?.normalCount || 0
+          );
+          setEnemyAccuracy(data.status.players?.[enemyNickname]?.accuracy);
 
-          setExerciseGuide(ExerciseGuide[data?.status.players?.[mynickname]?.action?.actionId]);
-          setEnemyExercise(ExerciseGuide[data?.status.players?.[enemyNickname]?.action?.actionId]);
+          setExerciseGuide(
+            ExerciseGuide[data?.status.players?.[mynickname]?.action?.actionId]
+          );
+          setEnemyExercise(
+            ExerciseGuide[
+              data?.status.players?.[enemyNickname]?.action?.actionId
+            ]
+          );
 
           if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
             wsRef.current.send(
@@ -311,7 +320,7 @@ const MultiInGamePlay = () => {
           if (
             data.status.actionTime === 30 &&
             data.status.turn !== turn &&
-            data.status.turn <= 13 &&
+            data.status.turn <= maxTurn &&
             data.status.status !== "RESULT"
           ) {
             stopAccuracyUpdate();
@@ -604,7 +613,9 @@ const MultiInGamePlay = () => {
       {/* 중앙에 운동 제한 시간 및 남은 턴 표시 */}
       <div className="single-game-timer">
         <h2>제한 시간: {timeLeft}s</h2>
-        <h2>현재 턴: {turn}/6</h2>
+        <h2>
+          현재 턴: {turn}/{maxTurn}
+        </h2>
       </div>
 
       <button className="multi-exit-button" onClick={onExitRoom}>
@@ -760,7 +771,7 @@ const MultiInGamePlay = () => {
                   <span className="single-exercise-stat-span">{accuracy}%</span>
                 </p>
               </div>
-              <hr className="exercise-hr"/>
+              <hr className="exercise-hr" />
               <div className="enemy-exercise-stat">
                 <p className="multi-exercise-stat-title">상대 운동 상태</p>
                 <p className="single-exercise-stat-p">
@@ -778,19 +789,21 @@ const MultiInGamePlay = () => {
                 </p>
                 <p className="single-exercise-stat-p">
                   운동 정확도{" "}
-                  <span className="single-exercise-stat-span">{enemyAccuracy}%</span>
+                  <span className="single-exercise-stat-span">
+                    {enemyAccuracy}%
+                  </span>
                 </p>
               </div>
             </div>
           )}
-              <div className="exercise-status-container">
-                <ExerciseStatus
-                  accuracy={accuracy}
-                  isGameStarted={isGameStarted}
-                  timeLeft={timeLeft}
-                  timeSpend={timeSpend}
-                />
-              </div>
+          <div className="exercise-status-container">
+            <ExerciseStatus
+              accuracy={accuracy}
+              isGameStarted={isGameStarted}
+              timeLeft={timeLeft}
+              timeSpend={timeSpend}
+            />
+          </div>
           {success && <img className="success" src={SUCCESS} />}
           {fail && <img className="fail" src={FAIL} />}
         </div>
