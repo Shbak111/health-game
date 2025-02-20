@@ -252,8 +252,26 @@ body {
   height: 45vh;
 }
 
-.character-player, .character-enemy {
+.single-player-box, .single-monster-box {
+  display: flex;
+  flex-direction: column;
   position: absolute;
+  align-items: center;
+  width: auto;
+  height: 35vh;
+  top: -10%;
+}
+
+.single-player-box {
+  left: 20%;
+}
+
+.single-monster-box {
+  right: 20%;
+}
+
+.single-character-player, .single-character-enemy {
+  /* position: absolute; */
   width: auto;
   height: 35vh;
 }
@@ -266,6 +284,18 @@ body {
 .character-enemy {
   top: -10%;
   right: 20%;
+}
+
+.single-nickname {
+  display: flex;
+  justify-content: center;
+  align-items: center; /* 세로 중앙 정렬 */
+  gap: 5px;
+  background-color: white;
+  border-radius: 5px;
+  white-space: nowrap;
+  width: fit-content; /* 박스 크기를 내용에 맞게 자동 조절 */
+  max-width: 250px; /* 최대 너비 제한 */
 }
 
 .player {
