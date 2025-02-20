@@ -42,9 +42,9 @@ public class GameService {
 
     // 난이도별 종료 턴 설정
     private static final Map<Integer, Integer> TURN_LIMITS = Map.of(
-            1, 10,
-            2, 13,
-            3, 15
+            1, 5,
+            2, 6,
+            3, 7
     );
 
     @PostConstruct
@@ -213,7 +213,7 @@ public class GameService {
 
     // 방 생성
     public void generateRoom(String roomId, String type, int difficulty, String title) {
-        int maxTurn = TURN_LIMITS.getOrDefault(difficulty, 10); // 기본값 10
+        int maxTurn = TURN_LIMITS.getOrDefault(difficulty, 3); // 기본값 10
         // 1.방 생성
         RoomStatus room = rooms.computeIfAbsent(roomId, id ->
                 RoomStatus.builder()
@@ -421,12 +421,12 @@ public class GameService {
                     } else {
                         player.setSuccess("TRUE");
                         player.setCombo(player.getCombo() + 1); // 성공 시 콤보 증가
-                        
+
                         // 콤보에 따른 데미지 계산 (콤보당 20% 추가 데미지)
                         double baseDamage = (player.getAccSum() / player.getAccCount()) * 15;
-                        double comboMultiplier = 1 + (player.getCombo() ); // 콤보당 100% 추가
+                        double comboMultiplier = 1 + (player.getCombo()); // 콤보당 100% 추가
                         double finalDamage = baseDamage * comboMultiplier;
-                        
+
                         player.setDamage((int) finalDamage);
                         currentMonster.setHp(currentMonster.getHp() - player.getDamage());
                         player.setAccCount(0);
@@ -449,7 +449,6 @@ public class GameService {
                     List<Monster> monster = roomStatus.getMonster();
                     Monster currentMonster = monster.get(face);
 
-                    // 정확도가 5% 이상이고 필요한 운동 횟수를 달성했는지 확인
                     if (acc < 5 || player.getCount() < requiredCount) {
                         player.setSuccess("FALSE");
                         if ("DEFENSE".equals(player.getType())) {
@@ -471,7 +470,6 @@ public class GameService {
                             if (currentMonster.getHp() <= 0) {
                                 currentMonster.setHp(0);
                                 if (face == 2) {
-                                    // 여기엔 user의 max_diff를 업데이트 하는 로직이 들어가야 함.
                                     userService.updateMaxDifficulty(player.getUserId(), roomStatus.getDifficulty());
                                     player.setWinLose("WIN");
                                     endGame(roomId);
@@ -486,29 +484,43 @@ public class GameService {
             }
         }
         else if ("MULTI".equals(roomStatus.getType())) {
-            int maxAcc = Integer.MIN_VALUE;
+            int countMet = 0;
             Player winner = null;
             Player loser = null;
 
-            // 가장 높은 accuracy를 가진 플레이어 찾기
             for (Player player : roomStatus.getPlayers().values()) {
-                if (player.getAccuracy() > maxAcc) {
-                    maxAcc = player.getAccuracy();
-                    winner = player;
-                } else if (player.getAccuracy() == maxAcc && "DEFENSE".equals(player.getType())) {
-                    // 동일한 accuracy면 DEFENSE 타입인 플레이어가 승리
-                    winner = player;
+                if (player.getCount() >= player.getRequiredCount()) {
+                    countMet++;
                 }
             }
 
-            // 승자가 결정되면 나머지 플레이어 중 loser 찾기
+            if (countMet == 2) {
+                winner = roomStatus.getPlayers().values().stream()
+                        .max(Comparator.comparingInt(Player::getAccuracy)
+                                .thenComparing(p -> "DEFENSE".equals(p.getType()) ? 1 : 0))
+                        .orElse(null);
+            } else if (countMet == 1) {
+                for (Player player : roomStatus.getPlayers().values()) {
+                    if (player.getCount() >= player.getRequiredCount()) {
+                        winner = player;
+                        break;
+                    }
+                }
+            } else {
+                for (Player player : roomStatus.getPlayers().values()) {
+                    if ("DEFENSE".equals(player.getType())) {
+                        winner = player;
+                        break;
+                    }
+                }
+            }
+
             for (Player player : roomStatus.getPlayers().values()) {
                 if (player != winner) {
                     loser = player;
                 }
             }
- 
-            // 승자/패자 처리
+
             if (winner != null && loser != null) {
                 winner.setSuccess("TRUE");
                 loser.setSuccess("FALSE");
@@ -516,30 +528,25 @@ public class GameService {
                 if ("ATTACK".equals(winner.getType())) {
                     int damage = winner.getAccuracy() * 6;
                     winner.setDamage(damage);
-                    loser.setHp(Math.max(0, loser.getHp() - damage)); // HP가 0 이하로 내려가지 않도록 처리
+                    loser.setHp(Math.max(0, loser.getHp() - damage));
                 } else if ("DEFENSE".equals(winner.getType())) {
                     winner.setDamage(0);
-                    loser.setDamage(0); // 공격자의 데미지 0
-                    winner.setHp(winner.getHp()); // 방어자는 HP 유지
+                    loser.setDamage(0);
+                    winner.setHp(winner.getHp());
                 }
 
                 winner.setCalorie(winner.getCalorie() + winner.getAction().getCalorie());
                 loser.setCalorie(loser.getCalorie() + loser.getAction().getCalorie());
 
-                // 진쪽이 hp가 0이면 끝.
                 if(loser.getHp() == 0) {
-                    // 여기에 multi 결과 user에 반영하는 로직이 추가 되어야 함.
-                    // winner에게 win 1 증가, loser에게 lose 1증가
-                    // 각각 평균 정확도 업데이트, rank point 업데이트
-                    //
                     winner.setWinLose("WIN");
                     loser.setWinLose("LOSE");
                     endGame(roomId);
                 }
             }
         }
-
     }
+
 
     // 턴 증가
     public void increaseTurn(String roomId) {
@@ -548,7 +555,7 @@ public class GameService {
 
         // 한계 턴 수인 10턴을 넘어가면 게임 종료
         // 챌린지에서는 턴 수 제한이 필요없어서 제외(민우)
-        if (room.getDifficulty() != 4 && room.getTurn() > TURN_LIMITS.getOrDefault(room.getDifficulty(), 6)) {
+        if (room.getDifficulty() != 4 && room.getTurn() > TURN_LIMITS.getOrDefault(room.getDifficulty(), 5)) {
             if ("MULTI".equals(room.getType())) {
                 Player winner = null;
                 int maxHp = -1;

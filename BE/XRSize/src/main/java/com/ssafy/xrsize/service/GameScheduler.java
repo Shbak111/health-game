@@ -131,7 +131,8 @@ public class GameScheduler {
                 for (Player player : roomStatus.getPlayers().values()) {
                     gameService.setRandomAction(player);
                 }
-                if (turn == 10) {
+                // 챌린지 모드 턴 수 조절
+                if (turn == 3) {
                     gameService.endGame(roomId);
                     return;
                 }
