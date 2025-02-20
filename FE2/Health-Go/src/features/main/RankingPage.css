@@ -52,6 +52,9 @@ body {
 
 /* 챌린지 모드 및 멀티 플레이 섹션 */
 .ranking-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
   width: 45%;
   min-width: 18.75rem; /* 300px */
   max-width: 37.5rem; /* 600px */
@@ -137,11 +140,8 @@ td:first-child {
 td:nth-child(2) {
   gap: 10px;
   width: 100%;
-}
-
-td:nth-child(2)::before {
-  content: "👤";
-  font-size: 1.25rem; /* 20px */
+  display: flex;
+  align-items: center;
 }
 
 /* 점수 열 */
@@ -280,15 +280,6 @@ tr:hover td {
   margin-left: 0px;
 }
 
-.player-circle {
-  width: 60px;
-  height: 60px;
-  background: #FFC107;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 
 .player-icon {
   font-size: 35px;
@@ -443,4 +434,26 @@ tr:hover td {
   .ranking-title {
     width: 80%;
   }
+}
+
+/* 티어 이미지를 위한 스타일 */
+.tier-icon {
+  width: 1.25rem;  /* 20px */
+  height: 1.25rem;
+  margin-right: 0.625rem;  /* 10px */
+  object-fit: contain;
+}
+
+/* 시상대의 티어 아이콘 스타일 */
+.podium-tier-icon {
+  width: 4rem;  /* player-icon과 동일한 크기 */
+  height: 4rem;
+  object-fit: contain;
+}
+
+/* 시상대의 캐릭터 아이콘 스타일 */
+.podium-character-icon {
+  width: 5.5rem;  /* player-icon과 동일한 크기 */
+  height: 5.5rem;
+  object-fit: contain;
 }

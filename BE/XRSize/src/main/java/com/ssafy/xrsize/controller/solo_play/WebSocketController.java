@@ -228,6 +228,7 @@ public class WebSocketController {
             player.setAccCount(player.getAccCount() + 1);
             player.setAccuracy((player.getAccSum() / player.getAccCount()));
             player.setCount(count);  // 운동 횟수 업데이트
+            logger.info("{} 유저 현재 acc: {} , 현재 count: {}", player.getNickname(), player.getAccuracy(), player.getCount());
         }
     }
 

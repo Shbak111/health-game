@@ -76,13 +76,14 @@ public class RankingService {
         int rank = 1;
 
         for (Object[] row : results) {
-            logger.info("📝 damage_sum 데이터 → user_id: {}, nickname: {}, damage_sum: {}",
-                    row[0], row[1], row[2]);
+            logger.info("📝 damage_sum 데이터 → user_id: {}, nickname: {}, damage_sum: {}, characterImg: {}",
+                    row[0], row[1], row[2], row[3]);
 
             rankingList.add(new DamageRankingDTO(
                     ((Number) row[0]).intValue(), // user_id
                     (String) row[1], // nickname
                     ((Number) row[2]).floatValue(), // damage_sum
+                    ((Number) row[3]).intValue(), // characterImg
                     rank++
             ));
         }

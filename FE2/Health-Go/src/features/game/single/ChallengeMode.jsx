@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import SUCCESS from '../../../assets/images/SUCCESS.png';
 import FAIL from '../../../assets/images/FAIL.png';
 import ExerciseStatus from '../single/ExerciseStatus';
-import SingleGameResult from '../single/SingleGameResult';
+import ChallengeGameResult from '../single/ChallengeGameResult';
 import './ChallengeMode.css';
 import countDownSound from '../../../assets/audio/game/countDown.mp3';
 import battleBGM from '../../../assets/audio/game/BattleBGM1.mp3';
@@ -51,6 +51,7 @@ const ChallengeMode = () => {
   const [accuracy, setAccuracy] = useState(0); // 운동 정확도 상태
   const [exerciseFrame, setExerciseFrame] = useState(null); // 웹캠 분석 이미지
   const [turn, setTurn] = useState(1);
+  const [maxTurn, setMaxTurn] = useState(1);
   const [nextExercise, setNextExercise] = useState('스쿼트');
   const [exerciseCount, setExerciseCount] = useState(0); // 수행한 운동 횟수
   const [showResult, setShowResult] = useState(false); // 결과 모달 상태
@@ -607,7 +608,7 @@ const ChallengeMode = () => {
 
       {/* 게임 결과 모달 */}
       {showResult && (
-        <SingleGameResult
+        <ChallengeGameResult
           isWin={winorlose}
           accuracy={avgAcc}
           calories={calorie}
