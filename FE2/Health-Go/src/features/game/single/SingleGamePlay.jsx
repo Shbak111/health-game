@@ -358,7 +358,7 @@ const SingleGamePlay = () => {
             if (data.calculateTime) {
               console.log("🎯 새로운 턴이 시작됩니다!", data.calculateTime);
               setPlayerAttack(`${API_URL}/images${data?.calculateTime.players?.[nickname]?.attackAni}`)
-              setMonsterAttack(`${API_URL}/images${data?.calculateTime.monster?.[data.calculateTime.face]?.attackAni}`)
+              setMonsterAttack(`${API_URL}/images/monsters/${data?.calculateTime.monster?.[data.calculateTime.face]?.type?.toLowerCase()}${data?.calculateTime.face + 1}_attack_animation.png`)
               
               // 추가적으로 데미지 관련 UI 업데이트 등 가능
               setTimeLeft(data.calculateTime.actionTime);
