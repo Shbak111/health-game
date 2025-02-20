@@ -438,7 +438,7 @@ const ChallengeMode = () => {
         stopAccuracyUpdate(); // ✅ 게임이 멈추거나 언마운트될 때 정확도 전송 중지
       };
     }
-  }, [isGameStarted, turn, isResetting]); // ✅ 정확도 전송을 의존성에서 분리
+  }, [isGameStarted, turn, repCount, isResetting]); // ✅ 정확도 전송을 의존성에서 분리
 
   //사용자 및 몬스터의 공격 이펙트를 동적으로 받아오기 위한 코드
   const playerAttackAnimationSrc = playerCharacter
@@ -584,6 +584,7 @@ const ChallengeMode = () => {
           isWin={winorlose}
           accuracy={avgAcc}
           calories={calorie}
+          accDamage={accDamage}
         />
       )}
 

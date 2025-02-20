@@ -233,3 +233,7 @@
   height: 4vh;
   margin-right: 3%;
 }
+
+.profile-update-success-message, .profile-update-error-message {
+  margin-bottom: 8%;
+}

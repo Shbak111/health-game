@@ -2,7 +2,7 @@ import "./SingleGameResult.css";
 import { useNavigate } from "react-router-dom";
 import PropTypes from "prop-types";
 
-const ChallengeGameResult = ({ accuracy, calories }) => {
+const ChallengeGameResult = ({ accuracy, calories, accDamage }) => {
   const navigate = useNavigate();
 
   const handleToMain = () => {
@@ -22,6 +22,10 @@ const ChallengeGameResult = ({ accuracy, calories }) => {
           <div className="result-item">
             <p className="result-label">소모 칼로리</p>
             <span>{calories}kcal</span>
+          </div>
+          <div className="result-item">
+            <p className="result-label">누적 데미지</p>
+            <span>{accDamage}</span>
           </div>
         </div>
 
