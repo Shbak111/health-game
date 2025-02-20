@@ -17,7 +17,7 @@ import requests  # 2번 코드에 있던 import (사용 안 해도 그대로 둠
 # ------------------------------------------------------------
 TARGET_WIDTH = 640
 TARGET_HEIGHT = 480
-JPEG_QUALITY = 70
+JPEG_QUALITY = 40
 
 # ------------------------------------------------------------
 # 2) MediaPipe Pose 랜드마크 키포인트 인덱스 매핑
@@ -339,7 +339,7 @@ async def websocket_endpoint(websocket: WebSocket):
     
     analyzer = ExercisePhaseAnalyzer(exercise_type="SQUAT")
     frame_skip_counter = 0
-    FRAME_SKIP_RATE = 3  # 3프레임마다 1프레임만 처리 (원하는 대로 조정 가능)
+    FRAME_SKIP_RATE = 1  # n프레임마다 1프레임만 처리 (원하는 대로 조정 가능)
 
     try:
         while True:
