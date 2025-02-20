@@ -332,12 +332,9 @@ const MultiInGamePlay = () => {
           setEnemyMaxCount(data.status.players?.[enemyNickname]?.action?.normalCount || 0)
           setEnemyAccuracy(data.status.players?.[enemyNickname]?.accuracy)
 
-          // 변경된 운동 종류 ML 서버에 반영
-          const newExercise =
-            data?.status.players?.[mynickname]?.action?.actionId;
-          const newEnemyExercise = data?.status.players?.[enemyNickname]?.action?.actionId;
-          setExerciseGuide(ExerciseGuide[newExercise]);
-          setEnemyExercise(ExerciseGuide[newEnemyExercise]);
+          setExerciseGuide(ExerciseGuide[data?.status.players?.[mynickname]?.action?.actionId]);
+          setEnemyExercise(ExerciseGuide[data?.status.players?.[enemyNickname]?.action?.actionId]);
+
           if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
             wsRef.current.send(
               JSON.stringify({ exerciseType: exerciseGuide.eng })
@@ -620,7 +617,7 @@ const MultiInGamePlay = () => {
         stopAccuracyUpdate(); // ✅ 게임이 멈추거나 언마운트될 때 정확도 전송 중지
       };
     }
-  }, [isGameStarted, turn]); // ✅ 정확도 전송을 의존성에서 분리
+  }, [isGameStarted, turn, repCount]); // ✅ 정확도 전송을 의존성에서 분리
 
   // 사망 사운드 재생 함수
   const playDeathSound = (characterType) => {
