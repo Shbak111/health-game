@@ -144,6 +144,7 @@ public class GameScheduler {
             if (roomStatus.getDifficulty() == 4) {
                 for (Player player : roomStatus.getPlayers().values()) {
                     gameService.setRandomAction(player);
+
                 }
                 // 챌린지 모드 턴 수 조절
                 if (turn == 3) {

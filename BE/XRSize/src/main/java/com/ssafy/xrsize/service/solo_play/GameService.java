@@ -297,6 +297,7 @@ public class GameService {
             player.setAccuracy(0);
             player.setAccSum(0);
             player.setAccCount(0);
+            player.setCombo(0);
             player.setWinLose(null);
             player.setCalorie(0);
             player.setCount(0);
