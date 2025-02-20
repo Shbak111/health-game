@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import "./CameraSetting.css";
 import BackButton from "../../commons/button/BackButton";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 const CameraSetting = () => {
   const navigate = useNavigate();
   const [accuracy, setAccuracy] = useState(null); // 운동 정확도 상태
@@ -109,8 +111,8 @@ const CameraSetting = () => {
           {/* 유튜브 예제 운동 */}
           <div className="video-frame">
             <img
-              src="http://localhost:8080/actions/squat.gif"
-              alt="squatg-gif"
+              src={`${API_URL}/images/actions/squat.gif`}
+              alt="squat-gif"
               className="example-video"
             />
             <p className="video-label">예시 운동 - 스쿼트</p>
