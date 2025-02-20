@@ -20,7 +20,7 @@ import defenseSuccessSound from "../../../assets/audio/attack/straight_punch.mp3
 import maleDeathSound from "../../../assets/audio/defense/death_male2.mp3";
 import femaleDeathSound from "../../../assets/audio/defense/death_female3.mp3";
 import { useWebcam } from '../../../commons/webcam/hooks/useWebcam';
-
+import shieldImage from "../../../assets/images/shield.png";
 // 사진 import를 위해 환경변수를 이용한 경로 지정
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -427,9 +427,7 @@ const MultiInGamePlay = () => {
                 setDefenseSuccess("user-defense-success");
                 setDamageText("방어 성공!");
                 setDamagePosition({ top: "30%", left: "30%" });
-                setShield(
-                  `${API_URL}/images${data?.calculateTime.players?.[mynickname]?.defenseAni}`
-                );
+                setShield(shieldImage)
 
                 // 방어 성공 사운드 재생
                 const audio = new Audio(defenseSuccessSound);
@@ -690,7 +688,7 @@ const MultiInGamePlay = () => {
 
         {/* 방어 성공 시 방패 */}
         {defenseSuccess === "user-defense-success" && (
-          <img src={shield} alt="shield" className="shield-img" />
+          <img src={shieldImage} alt="shield" className="shield-img" />
         )}
 
         {/* 방어 성공/실패 시 데미지 텍스트 */}

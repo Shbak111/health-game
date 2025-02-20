@@ -705,7 +705,7 @@ const SingleGamePlay = () => {
         {/* {attackAnimation && speakText("공격 들어간다잉!")} */}
         {defenseAnimation && (
           <img
-          src={monsterAttackAnimationSrc}
+          src={monsterAttack} // 여기가 보스 공격 이미지 부분인 것 같다.
           alt="attack-img"
           className="monster-attack-img"
           />
