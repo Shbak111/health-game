@@ -611,6 +611,9 @@ const ChallengeMode = () => {
         <div className="pause-modal">
           <h2>정말 그만하고 나가시겠습니까???</h2>
           <div className="pause-modal-buttons">
+            <button className="resume-button" onClick={() => setshowExitModal(false)}>
+              취소
+            </button>
             <button className="exit-button" onClick={onExitRoom}>
               게임 나가기
             </button>
