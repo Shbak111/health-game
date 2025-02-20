@@ -40,6 +40,8 @@ const ChallengeMode = () => {
 
   const [player, setPlayer] = useState(false);
 
+  const [maxTurn, setMaxTurn] = useState(10);
+
   const [remainingTime, setRemainingTime] = useState(300);
 
   const [playerCharacter, setPlayerCharacter] = useState(null);
@@ -278,6 +280,7 @@ const ChallengeMode = () => {
           setTimeSpend(data.status.spendTime);
 
           setTurn(data.status.turn);
+          setMaxTurn(data.status.maxTurn);
 
           setRemainingTime(data.remainingTime);
 
@@ -488,7 +491,7 @@ const ChallengeMode = () => {
 
       {/* 중앙에 운동 제한 시간 및 남은 턴 표시 */}
       <div className="challenge-game-timer">
-        <h2>현재 턴: {turn}/10</h2>
+        <h2>현재 턴: {turn}/{maxTurn}</h2>
         <h2>제한 시간: {timeLeft}s</h2>
       </div>
 
@@ -503,7 +506,10 @@ const ChallengeMode = () => {
 
       {/* 나와 상대 플레이어어 */}
       <div className="challenge-battle-scene">
-        <img src={playerCharacter} alt="Player" className="character-player" />
+        <div className="single-player-box">
+          <img src={playerCharacter} alt="Player" className="single-character-player" />
+          <p className="challenge-nickname">{mynickname}</p>
+        </div>
         {attackAnimation && (
           <img
             src={playerAttack}
@@ -538,13 +544,16 @@ const ChallengeMode = () => {
           </span>
         )}
 
-        <img
-          src={enemyCharacter}
-          alt="Enemy"
-          className={`character-enemy ${
-            attackSuccess === 'user-attack-success' ? 'enemy-hit' : ''
-          }`}
-        />
+        <div className="single-monster-box">
+          <img
+            src={enemyCharacter}
+            alt="Enemy"
+            className={`single-character-enemy ${
+              attackSuccess === 'user-attack-success' ? 'enemy-hit' : ''
+            }`}
+          />
+          <p className="challenge-nickname">Challenge Boss</p>
+        </div>
       </div>
 
       {/* 웹캠 & 운동 상태 */}
