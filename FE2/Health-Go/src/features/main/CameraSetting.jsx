@@ -20,7 +20,7 @@ const CameraSetting = () => {
     ws.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        setAccuracy(data.overall_accuracy ||0 ); // 개수 하나의 정확도 수치 업데이트
+        setAccuracy(data.overall_accuracy || 0); // 개수 하나의 정확도 수치 업데이트
         setExerciseFrame(`data:image/jpeg;base64,${data.image}`); // 분석된 웹캠 이미지 업데이트
       } catch (error) {
         console.error("Error parsing exercise data:", error);
@@ -51,7 +51,10 @@ const CameraSetting = () => {
       <div className="camera-box">
         <h1 className="camera-title">화상 캠 테스트</h1>
         <p className="camera-instruction">
-          • 정확한 동작 인지를 위해 예시 운동을 따라해보며 캠 위치를 조절하세요
+          • 정확한 동작 인지를 위해 스쿼트를 따라해보며 캠 위치를 조절하세요{" "}
+          <br />
+          • 정확도는 한 번의 운동 동작에 대한 정확도를 나타냅니다 <br />
+          • 정확도가 50% 이상일 때 운동이 인정됩니다 <br />
         </p>
 
         <div className="video-container">
@@ -71,15 +74,12 @@ const CameraSetting = () => {
 
           {/* 유튜브 예제 운동 */}
           <div className="video-frame">
-            <iframe
+            <img
+              src="http://localhost:8080/actions/squat.gif"
+              alt="squatg-gif"
               className="example-video"
-              src="https://www.youtube.com/embed/3141MY-PIDs?start=10&autoplay=1&mute=1"
-              title="예시 운동"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            ></iframe>
-            <p className="video-label">예시 운동</p>
+            />
+            <p className="video-label">예시 운동 - 스쿼트</p>
           </div>
         </div>
 
