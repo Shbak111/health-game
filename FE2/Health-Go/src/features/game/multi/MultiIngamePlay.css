@@ -217,7 +217,7 @@ body {
 }
 
 .character-player,
-.character-enemy {
+.multi-character-enemy {
   position: absolute;
   width: auto;
   height: 35vh;
@@ -227,7 +227,8 @@ body {
   left: 20%;
 }
 
-.character-enemy {
+.multi-character-enemy {
+  top: -10%;
   right: 20%;
   transform: scaleX(-1)
 }

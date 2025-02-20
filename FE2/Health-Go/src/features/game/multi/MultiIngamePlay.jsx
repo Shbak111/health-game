@@ -744,7 +744,7 @@ const MultiInGamePlay = () => {
         <img
           src={enemyCharacter}
           alt="Enemy"
-          className={`character-enemy ${
+          className={`multi-character-enemy ${
             (attackSuccess === "user-attack-success" ? "enemy-hit" : "") ||
             (enemyDead ? "monster-dead" : "")
           }`}
