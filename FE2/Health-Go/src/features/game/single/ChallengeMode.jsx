@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import SUCCESS from '../../../assets/images/SUCCESS.png';
 import FAIL from '../../../assets/images/FAIL.png';
 import ExerciseStatus from '../single/ExerciseStatus';
-import SingleGameResult from '../single/SingleGameResult';
+import ChallengeGameResult from '../single/ChallengeGameResult';
 import './ChallengeMode.css';
 import countDownSound from '../../../assets/audio/game/countDown.mp3';
 import battleBGM from '../../../assets/audio/game/BattleBGM1.mp3';
@@ -600,7 +600,7 @@ const ChallengeMode = () => {
 
       {/* 게임 결과 모달 */}
       {showResult && (
-        <SingleGameResult
+        <ChallengeGameResult
           isWin={winorlose}
           accuracy={avgAcc}
           calories={calorie}
