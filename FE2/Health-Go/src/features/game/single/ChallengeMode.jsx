@@ -473,7 +473,7 @@ const ChallengeMode = () => {
         stopAccuracyUpdate(); // ✅ 게임이 멈추거나 언마운트될 때 정확도 전송 중지
       };
     }
-  }, [isGameStarted, turn]); // ✅ 정확도 전송을 의존성에서 분리
+  }, [isGameStarted, turn, repCount]); // ✅ 정확도 전송을 의존성에서 분리
 
   return (
     <div className="singlegameplay-container">
@@ -612,6 +612,7 @@ const ChallengeMode = () => {
           isWin={winorlose}
           accuracy={avgAcc}
           calories={calorie}
+          accDamage={accDamage}
         />
       )}
 
