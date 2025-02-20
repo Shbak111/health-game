@@ -262,11 +262,11 @@ const MultiPlayPage = () => {
             <hr />
             <p className="rank-text">랭크</p>
             <img
-                src={`http://localhost:8080${user?.tier}`}
-                alt="tier"
-                className="multipage-tier-img"
-              />
-              <hr />
+              src={`http://localhost:8080${user?.tier}`}
+              alt="tier"
+              className="multipage-tier-img"
+            />
+            <hr />
           </div>
           <div className="multiplay-character-info">
             <p className="my-profile-text">내 정보</p>
@@ -274,7 +274,7 @@ const MultiPlayPage = () => {
               <span className="multiplay-nickname">{user?.nickname}</span>
             </div>
             <div className="multiplay-stats">
-              <p>현재 포인트: {user?.multiPoint}point</p>
+              <p>랭크 포인트: {user?.multiPoint}point</p>
               <p>
                 전적: {user?.multiWin}승 {user?.multiLose}패
               </p>
