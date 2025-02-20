@@ -727,7 +727,7 @@ const MultiInGamePlay = () => {
           <img
             src={enemyAttackAnimationSrc}
             alt="attack-img"
-            className="monster-attack-img"
+            className="enemy-attack-img"
           />
         )}
       </div>
