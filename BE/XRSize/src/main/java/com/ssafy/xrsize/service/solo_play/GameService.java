@@ -608,7 +608,7 @@ public class GameService {
 
         Map<String, Object> response = new HashMap<>();
         Map<String, StageResult> resultList = new HashMap<>();
-        logger.info("sendResult 호출, roomId: {}", roomId);
+        logger.info("sendResult 호출, roomId: {}, status: {}", roomId, roomStatus.getStatus());
         try {
             if (roomStatus.getPlayers().isEmpty()) {
                 logger.info("sendResult 실패: 플레이어 목록이 비어 있음.");

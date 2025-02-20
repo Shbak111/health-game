@@ -2,11 +2,14 @@ package com.ssafy.xrsize.service;
 
 import com.ssafy.xrsize.dto.solo_play.Player;
 import com.ssafy.xrsize.dto.solo_play.RoomStatus;
+import com.ssafy.xrsize.repository.GameRepository;
 import com.ssafy.xrsize.service.solo_play.GameService;
 import com.ssafy.xrsize.service.solo_play.StageLogService;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
@@ -19,15 +22,19 @@ import java.util.concurrent.*;
 public class GameScheduler {
 
     private final GameService gameService;
+    private final GameRepository gameRepository;
     private final SimpMessagingTemplate simpMessagingTemplate;
-    private final Map<String, ScheduledFuture<?>> roomSchedulers = new ConcurrentHashMap<>();
-    private final ScheduledExecutorService scheduledExecutorService = Executors.newScheduledThreadPool(10);
+    private Map<String, ScheduledFuture<?>> roomSchedulers;
+    private final ScheduledExecutorService scheduledExecutorService;
 
     private static final Logger logger = LoggerFactory.getLogger(GameScheduler.class);
 
-    private final static int CHALLENGE_LIMIT = 300;
+    @PostConstruct
+    private void init() {
+        this.roomSchedulers = gameRepository.getRoomSchedulers();
+    }
 
-    private int remaining_time;
+
     // ✅ 게임 시작 시 특정 roomId에 대한 스케줄 실행
     public void startGameScheduler(String roomId) {
         RoomStatus roomStatus = gameService.findRoom(roomId);
@@ -37,9 +44,11 @@ public class GameScheduler {
         }
 
         if (roomSchedulers.containsKey(roomId)) {
-            return; // 이미 스케줄링 중이라면 중복 실행 방지
+//            stopGameScheduler(roomId, roomStatus);
+            return;
         }
 
+        logger.info("스케쥴러 등록! {}", roomId);
         ScheduledFuture<?> scheduledTask = scheduledExecutorService.scheduleAtFixedRate(() -> {
             RoomStatus currentStatus = gameService.findRoom(roomId); // ✅ 최신 상태 가져오기
 
@@ -51,7 +60,7 @@ public class GameScheduler {
             }
 
             // ✅ 게임 상태가 INGAME이 아닌 경우 종료
-            if (!"INGAME".equals(currentStatus.getStatus())) {
+            if ("RESULT".equals(currentStatus.getStatus()) ) {
                 logger.info("Room {} is not in INGAME state. Current state: {}", roomId, currentStatus.getStatus());
                 stopGameScheduler(roomId, currentStatus);
                 if("MULTI".equals(currentStatus.getType())) {
@@ -64,7 +73,12 @@ public class GameScheduler {
             updateStatus(roomId, roomStatus);
         }, 0, 1, TimeUnit.SECONDS);
 
-        roomSchedulers.put(roomId, scheduledTask);
+        // ✅ 중복 실행 방지를 위해 `putIfAbsent()` 사용
+        ScheduledFuture<?> existingTask = roomSchedulers.putIfAbsent(roomId, scheduledTask);
+        if (existingTask != null) {
+            logger.info("{} 방 중복 실행 취소!", roomId);
+            scheduledTask.cancel(true); // 이미 존재하는 경우 새로 만든 스케줄을 취소
+        }
     }
 
     // ✅ 특정 roomId의 스케줄 중단
@@ -180,6 +194,11 @@ public class GameScheduler {
         // "PAUSED" 상태가 아니라면 재개할 필요 없음
         if (!"PAUSED".equals(roomStatus.getStatus())) return;
 
+        // 중복 실행 방지: 기존 스케줄러가 있으면 중단
+        if (roomSchedulers.containsKey(roomId)) {
+            return;
+        }
+
         // 게임 상태를 다시 "INGAME"으로 변경
         roomStatus.setStatus("INGAME");
 
@@ -195,6 +214,11 @@ public class GameScheduler {
 
         // "PAUSED" 상태가 아니라면 재개할 필요 없음
         if (!"PAUSED".equals(roomStatus.getStatus())) return;
+
+        // 중복 실행 방지: 기존 스케줄러가 있으면 중단
+        if (roomSchedulers.containsKey(roomId)) {
+            return;
+        }
 
         // 게임 상태를 다시 "INGAME"으로 변경
         roomStatus.setStatus("INGAME");
