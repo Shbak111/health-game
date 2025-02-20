@@ -73,11 +73,11 @@ const CharacterUpdate = () => {
           <h1 className="character-title">헬스장을 <br /> 빼앗겼어요 <br /> 갑니다 헬스장</h1>
         </div>
         <div className="character-image-container">
-          <button className="character-arrow" onClick={handlePrevious}>
+          <button className="character-left-arrow" onClick={handlePrevious}>
             &lt;
           </button>
           <img src={characters[selectedCharacter]} alt="Character" className="character-image" />
-          <button className="character-arrow" onClick={handleNext}>
+          <button className="character-right-arrow" onClick={handleNext}>
             &gt;
           </button>
         </div>

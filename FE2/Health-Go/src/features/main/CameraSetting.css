@@ -51,10 +51,11 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    flex-wrap: wrap;
+    /* flex-wrap: wrap; */
     gap: 1.5rem;  /* 🔹 간격 축소 */
     margin-top: 1rem;
     width: 100%;
+    height: 45%;
     max-width: 900px;  /* 🔹 컨테이너 크기 축소 */
   }
   
@@ -63,7 +64,7 @@
     background: #ccc;
     padding: 1rem;
     border-radius: 15px;
-    width: 60%;  /* 🔹 기존 45% → 40%로 줄이기 */
+    width: 50%;
     height: 90%;
     max-width: 400px;
     text-align: center;

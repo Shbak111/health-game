@@ -141,7 +141,10 @@ html, body {
 }
 
 .character-change-button:hover {
-  background: #555;
+  /* background: #555; */
+  background-color: #333;
+  color: #fff;
+  transition: all 0.3s ease;  /* 부드러운 전환 효과 */
 }
 
 .character-left-arrow, .character-right-arrow {
