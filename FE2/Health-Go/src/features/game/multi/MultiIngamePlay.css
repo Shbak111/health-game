@@ -286,8 +286,7 @@ body {
 
 .multi-exercise-stat {
   display: flex;
-  flex-direction: row;
-  
+  flex-direction: column;
   justify-content: space-between;
   text-align: center;
 }
@@ -295,6 +294,12 @@ body {
 .multi-exercise-stat-title {
   color: orange;
   font-size: 2rem;
+}
+
+.multi-exercise-stat-container {
+  display: flex;
+  justify-content: space-between;
+  text-align: center;
 }
 
 .my-exercise-stat {
@@ -392,29 +397,29 @@ body {
 
 .user-attack-img {
   margin: auto;
-  animation: user-attack-move 0.8s linear forwards;
+  animation: user-attack-move 1.5s linear forwards;
 }
 
 @keyframes user-attack-move {
   0% {
-    left: 30%;
+    left: 35%;
     opacity: 1;
   }
   100% {
-    left: 45%;
+    left: 50%;
     opacity: 1;
   }
 }
 
 .enemy-attack-img {
   margin: auto;
-  animation: monster-attack-move 0.8s linear forwards;
+  animation: monster-attack-move 1.5s linear forwards;
   transform: scaleX(-1)
 }
 
 @keyframes monster-attack-move {
   0% {
-    left: 40%;
+    left: 50%;
     opacity: 1;
   }
   100% {
