@@ -51,8 +51,8 @@ const ChallengeMode = () => {
   const [accuracy, setAccuracy] = useState(0); // 운동 정확도 상태
   const [exerciseFrame, setExerciseFrame] = useState(null); // 웹캠 분석 이미지
   const [turn, setTurn] = useState(1);
-  const [maxTurn, setMaxTurn] = useState(1);
-  const [nextExercise, setNextExercise] = useState('스쿼트');
+  // const [maxTurn, setMaxTurn] = useState(1);
+  // const [nextExercise, setNextExercise] = useState('스쿼트');
   const [exerciseCount, setExerciseCount] = useState(0); // 수행한 운동 횟수
   const [showResult, setShowResult] = useState(false); // 결과 모달 상태
   const [timeLeft, setTimeLeft] = useState(30); // ✅ 운동 제한시간 30초
