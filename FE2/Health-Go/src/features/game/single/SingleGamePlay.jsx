@@ -688,17 +688,17 @@ const SingleGamePlay = () => {
 
       {/* 캐릭터와 몬스터 */}
       <div className="battle-scene">
-        <img
-          src={playerCharacter}
-          alt="Player"
-          className={`character-player ${
-            (defenseSuccess === "user-defense-fail" ? "user-hit" : "") ||
-            (userDead ? "user-dead" : "")
-          }`}
-          onError={(e) => {
-            console.error('플레이어 이미지 로드 실패:', e.target.src);
-          }}
-        />
+        <div className="single-player-box">
+          <img
+            src={playerCharacter}
+            alt="Player"
+            className={`single-character-player ${
+              (defenseSuccess === "user-defense-fail" ? "user-hit" : "") ||
+              (userDead ? "user-dead" : "")
+            }`}
+          />
+          <p className="single-nickname">{nickname}</p>
+        </div>
         {attackAnimation && (
           <img src={playerAttackAnimationSrc} alt="attack-img" className="user-attack-img" />
         )}
@@ -735,17 +735,17 @@ const SingleGamePlay = () => {
             {damageText}
           </span>
         )}
-        <img
-          src={monsterCharacter}
-          alt="Enemy"
-          className={`character-enemy ${
-            (attackSuccess === "user-attack-success" ? "enemy-hit" : "") ||
-            (monsterDead ? "monster-dead" : "")
-          }`}
-          onError={(e) => {
-            console.error('몬스터 이미지 로드 실패:', e.target.src);
-          }}
-        />
+        <div className="single-monster-box">
+          <img
+            src={monsterCharacter}
+            alt="Enemy"
+            className={`single-character-enemy ${
+              (attackSuccess === "user-attack-success" ? "enemy-hit" : "") ||
+              (monsterDead ? "monster-dead" : "")
+            }`}
+          />
+          <p className="single-nickname">Phase {face + 1}</p>
+        </div>
       </div>
 
       {/* 웹캠 & 운동 상태 */}

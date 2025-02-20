@@ -308,3 +308,7 @@ h3 {
   height: auto;
   max-height: 200px;
 }
+
+.waiting-enemy-img {
+  transform: scaleX(-1)
+}

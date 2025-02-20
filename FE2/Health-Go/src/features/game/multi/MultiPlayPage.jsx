@@ -277,7 +277,7 @@ const MultiPlayPage = () => {
               <span className="multiplay-nickname">{user?.nickname}</span>
             </div>
             <div className="multiplay-stats">
-              <p>현재 포인트: {user?.multiPoint}point</p>
+              <p>랭크 포인트: {user?.multiPoint}point</p>
               <p>
                 전적: {user?.multiWin}승 {user?.multiLose}패
               </p>
