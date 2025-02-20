@@ -31,7 +31,7 @@ const MultiInGamePlay = () => {
   const firstExercise = location.state?.firstExercise || 3;
   const firstEnemyExercise = location.state?.enemyExercise || 3;
   const user = useSelector((state) => state.auth.user);
-  const mynickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기
+  const mynickname = useSelector((state) => state.auth.user?.nickname); // ✅ Redux에서 현재 로그인한 유저 닉네임 가져오기 // ✅ 현재 플레이어 닉네임 (임시 값)
 
   const isConnected = useSelector((state) => state.websocket.isConnected); // ✅ WebSocket 연결 상태 가져오기
   const stompClient = getStompClient(); // ✅ Redux에서 WebSocket 클라이언트 가져오기
@@ -276,11 +276,16 @@ const MultiInGamePlay = () => {
           setEnemyMaxCount(data.status.players?.[enemyNickname]?.action?.normalCount || 0)
           setEnemyAccuracy(data.status.players?.[enemyNickname]?.accuracy)
 
-          // 변경된 운동 종류 ML 서버에 반영
-          const newExercise = data?.status.players?.[mynickname]?.action?.actionId;
-          setExerciseGuide(ExerciseGuide[newExercise]);
+          setExerciseGuide(ExerciseGuide[data?.status.players?.[mynickname]?.action?.actionId]);
+          setEnemyExercise(ExerciseGuide[data?.status.players?.[enemyNickname]?.action?.actionId]);
 
-          setTurnType(data.status.players?.[mynickname].type);
+          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+            wsRef.current.send(
+              JSON.stringify({ exerciseType: exerciseGuide.eng })
+            );
+          }
+
+          setTurnType(data.status.players?.[mynickname].type); // ✅ 백엔드에서 받은 공격/방어 턴 반영
 
           setPlayerCharacter(
             `${API_URL}/images${data?.status.players?.[mynickname]?.standingImg}`
@@ -290,9 +295,12 @@ const MultiInGamePlay = () => {
           );
 
           if (myData) {
+            // ✅ 첫 번째 턴이라면 maxPlayerHP를 설정
+            console.log("턴정보", data.status.turn);
             setPlayerHP(myData.hp);
           }
 
+          // ✅ 몬스터 체력 업데이트
           if (enemyData) {
             setEnemyHP(enemyData.hp);
           }
@@ -332,6 +340,7 @@ const MultiInGamePlay = () => {
                 `${API_URL}/images${data?.calculateTime.players?.[enemyNickname]?.attackAni}`
               );
 
+              // 추가적으로 데미지 관련 UI 업데이트 등 가능
               setTimeLeft(data.calculateTime.actionTime);
             }
 
@@ -551,7 +560,7 @@ const MultiInGamePlay = () => {
         stopAccuracyUpdate(); // ✅ 게임이 멈추거나 언마운트될 때 정확도 전송 중지
       };
     }
-  }, [isGameStarted, turn, isResetting]);
+  }, [isGameStarted, turn, repCount, isResetting]); // ✅ 정확도 전송을 의존성에서 분리
 
   // 사망 사운드 재생 함수
   const playDeathSound = (characterType) => {
